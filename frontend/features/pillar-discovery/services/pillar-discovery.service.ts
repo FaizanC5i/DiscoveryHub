@@ -5,7 +5,9 @@
  * Use the shared API client (lib/api/client) like the other services. Keep the return types the same.
  */
 import type { PillarId } from "@/features/discovery/types/discovery.types";
+import { placeholderDataDiscovery } from "../data/data-discovery-data";
 import { placeholderUserDiscovery } from "../data/placeholder-data";
+import { placeholderTechDiscovery } from "../data/tech-discovery-data";
 import type { PhaseArtifact, PhaseId, PillarDiscovery, RelevantSource } from "../types/pillar-discovery.types";
 
 /**
@@ -14,12 +16,12 @@ import type { PhaseArtifact, PhaseId, PillarDiscovery, RelevantSource } from "..
  * Backend: GET /api/projects/{projectId}/discovery/{pillarId}
  */
 export async function getPillarDiscovery(projectId: string, pillarId: PillarId): Promise<PillarDiscovery> {
-  // PLACEHOLDER: replace with the API call. Only User Discovery has a design so far.
+  // PLACEHOLDER: replace with the API call.
   void projectId;
-  if (pillarId !== "USER") {
-    throw new Error("This discovery area is not available yet. Only User Discovery has been designed.");
-  }
-  return placeholderUserDiscovery;
+  if (pillarId === "USER") return placeholderUserDiscovery;
+  if (pillarId === "TECH") return placeholderTechDiscovery;
+  if (pillarId === "DATA") return placeholderDataDiscovery;
+  throw new Error("This discovery area is not available yet.");
 }
 
 /**
