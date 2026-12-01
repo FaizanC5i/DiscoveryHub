@@ -33,18 +33,18 @@ CHUNK_TEXTS = [
     "Monthly stock counts are reconciled by hand.",
 ]
 
-# Answers the fake agent gives for each chunk text: (quote, checkpoint_id, reason).
+# Answers the fake agent gives for each chunk text: (quote, checkpoint code, reason).
 ANSWERS = {
     CHUNK_TEXTS[0]: [
-        ("The ERP runs on a fixed on-premise server and cannot be upgraded before 2027.", 303,
+        ("The ERP runs on a fixed on-premise server and cannot be upgraded before 2027.", "USR-01",
          "An explicit infrastructure restriction with a time limit."),
     ],
     CHUNK_TEXTS[1]: [
-        ("Staff log in to the intranet with a single shared account per warehouse.", 304,
+        ("Staff log in to the intranet with a single shared account per warehouse.", "USR-02",
          "Documents shared warehouse credentials."),
     ],
     CHUNK_TEXTS[2]: [
-        ("the dashboard is out of date", 301, "The dashboard is an existing system used for order status."),
+        ("the dashboard is out of date", "USR-03", "The dashboard is an existing system used for order status."),
     ],
     CHUNK_TEXTS[3]: [],
 }
@@ -62,12 +62,12 @@ def fake_agent(monkeypatch):
         entries = []
         for chunk in payload["context_chunks"]:
             matches = []
-            for quote, checkpoint_id, reason in ANSWERS.get(chunk["chunk_text"], []):
+            for quote, checkpoint_code, reason in ANSWERS.get(chunk["chunk_text"], []):
                 if chunk["chunk_text"] == state["bad_quote_for"]:
                     quote = "a sentence that is not in this chunk"
-                checkpoint = next(c for c in payload["discovery_checkpoints"] if c["id"] == checkpoint_id)
+                checkpoint = next(c for c in payload["discovery_checkpoints"] if c["code"] == checkpoint_code)
                 matches.append({
-                    "checkpoint_id": checkpoint_id,
+                    "checkpoint_id": checkpoint["id"],
                     "checkpoint_code": checkpoint["code"],
                     "pillar_name": checkpoint["pillar_name"],
                     "evidence_quote": quote,
@@ -228,14 +228,14 @@ def test_mapping_endpoints_return_the_saved_matches(seeded, fake_agent):
 
     by_content = seeded["user"].client.get(f"/api/context-content/{seeded['content_id']}/mappings").json()
     by_project = seeded["user"].client.get(
-        f"/api/projects/{seeded['project_id']}/mappings", params={"checkpoint_code": "TECH04"}
+        f"/api/projects/{seeded['project_id']}/mappings", params={"checkpoint_code": "USR-02"}
     ).json()
 
     assert len(by_content) == 3
-    assert {row["checkpoint_code"] for row in by_content} == {"TECH03", "TECH04", "TECH01"}
-    assert all(row["pillar_name"] == "Tech Discovery" for row in by_content)
+    assert {row["checkpoint_code"] for row in by_content} == {"USR-01", "USR-02", "USR-03"}
+    assert all(row["pillar_name"] == "User Discovery" for row in by_content)
     assert len(by_project) == 1
-    assert by_project[0]["checkpoint_code"] == "TECH04"
+    assert by_project[0]["checkpoint_code"] == "USR-02"
     assert by_project[0]["reason"] == "Documents shared warehouse credentials."
 
 

@@ -33,6 +33,7 @@ from app.db.models import (
     ProposalEvidence,
 )
 from app.db.session import get_session_factory
+from checkpoint_lookup import FIRST_USER_CHECKPOINT, checkpoint_id_for
 
 CHUNK_TEXT = "Warehouse supervisors check order status several times per shift."
 
@@ -65,7 +66,7 @@ def answer_setup(make_user):
         db.add(chunk)
         db.flush()
         helper_id = db.query(Agent.id).filter(Agent.agent_code == "HELPER_AGENT").scalar()
-        checkpoint_id = db.query(DiscoveryCheckpoint.id).filter(DiscoveryCheckpoint.code == "TECH01").scalar()
+        checkpoint_id = checkpoint_id_for(FIRST_USER_CHECKPOINT)
         run = AgentRun(project_id=project_id, agent_id=helper_id, status="succeeded", chunk_count=1)
         db.add(run)
         db.flush()

@@ -11,24 +11,36 @@ import { FEATURED } from "../constants/featuredCheckpoints";
 import { useUserDiscovery } from "../hooks/useUserDiscovery";
 import type { CheckpointCard } from "../types/userDiscovery";
 import { CheckpointReviewPanel } from "./CheckpointReviewPanel";
+import { type ReviewState, reviewStateOf } from "../utils/cardStatus";
 
 const FEATURED_CODES = new Set<string>(Object.values(FEATURED));
 
 type Filter = "open" | "all";
 
+/** Left accent per review state: red = not answered, yellow = needs approval, green = approved. */
+const ACCENT: Record<ReviewState, string> = {
+  "not-answered": "border-l-(--color-status-error)",
+  "needs-approval": "border-l-(--color-status-warning)",
+  approved: "border-l-(--color-status-success)",
+};
+
 function isApproved(card: CheckpointCard): boolean {
   return card.current_answer?.status === "APPROVED";
 }
 
-function gapOf(card: CheckpointCard): { label: string; tone: "error" | "warning" | "brand" | "success" } {
-  if (isApproved(card) && card.pending_proposal) return { label: "New proposal", tone: "brand" };
-  if (isApproved(card)) return { label: "Answered", tone: "success" };
-  if (card.chunk_count === 0) return { label: "Critical gap", tone: "error" };
-  if (card.pending_proposal?.agent_status === "Needs Clarification") {
-    return { label: "Clarification needed", tone: "warning" };
+function gapOf(card: CheckpointCard): { label: string; tone: "error" | "warning" | "success" } {
+  switch (reviewStateOf(card)) {
+    case "approved":
+      return { label: "Answered", tone: "success" };
+    case "needs-approval":
+      return card.pending_proposal?.agent_status === "Needs Clarification"
+        ? { label: "Clarification needed", tone: "warning" }
+        : { label: "Needs approval", tone: "warning" };
+    case "not-answered":
+      return card.chunk_count === 0
+        ? { label: "Critical gap", tone: "error" }
+        : { label: "Not answered", tone: "error" };
   }
-  if (card.pending_proposal) return { label: "Ready to review", tone: "brand" };
-  return { label: "Recommended", tone: "warning" };
 }
 
 function missingTextOf(card: CheckpointCard): string {
@@ -43,10 +55,13 @@ function sourcesOf(card: CheckpointCard): string[] {
 
 interface UserDiscoveryChecklistProps {
   projectId: number;
+  /** "carousel": cards scroll sideways on the page. "stack": cards stack and scroll down (used in the modal). */
+  layout?: "carousel" | "stack";
 }
 
 /** Same layout as the pillar checklist: summary tags, open/all toggle, horizontal question cards. */
-export function UserDiscoveryChecklist({ projectId }: UserDiscoveryChecklistProps) {
+export function UserDiscoveryChecklist({ projectId, layout = "carousel" }: UserDiscoveryChecklistProps) {
+  const stacked = layout === "stack";
   const ud = useUserDiscovery(projectId);
   const [openId, setOpenId] = useState<number | null>(null);
   const [filter, setFilter] = useState<Filter>("open");
@@ -145,17 +160,27 @@ export function UserDiscoveryChecklist({ projectId }: UserDiscoveryChecklistProp
         <ul
           aria-label="Checklist questions"
           tabIndex={0}
-          className="-mx-1 flex snap-x gap-4 overflow-x-auto px-1 pb-3 focus-visible:outline-2 focus-visible:outline-border-brand-strong"
+          className={cn(
+            "focus-visible:outline-2 focus-visible:outline-border-brand-strong",
+            stacked
+              ? "flex flex-col gap-4"
+              : "-mx-1 flex snap-x gap-4 overflow-x-auto px-1 pb-3",
+          )}
         >
           {visible.map((card) => {
             const gap = gapOf(card);
             const approved = isApproved(card);
             const sources = sourcesOf(card);
             return (
-              <li key={card.checkpoint.id} className="flex shrink-0">
+              <li key={card.checkpoint.id} className={stacked ? "flex" : "flex shrink-0"}>
                 <article
                   aria-labelledby={`question-${card.checkpoint.id}`}
-                  className="flex w-90 shrink-0 snap-start flex-col gap-3 rounded-card border border-border-disabled bg-surface p-5"
+                  data-review-state={reviewStateOf(card)}
+                  className={cn(
+                    "flex flex-col gap-3 rounded-card border border-l-4 border-border-disabled bg-surface p-5",
+                    stacked ? "w-full" : "w-90 shrink-0 snap-start",
+                    ACCENT[reviewStateOf(card)],
+                  )}
                 >
                   <div className="flex items-center justify-between gap-3">
                     <p className="text-caption font-semibold text-fg-muted">

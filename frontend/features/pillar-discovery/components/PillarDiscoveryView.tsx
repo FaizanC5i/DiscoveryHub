@@ -11,6 +11,7 @@ import type { PhaseId } from "../types/pillar-discovery.types";
 import { getPillarProgress } from "../utils/pillar-progress";
 import { ChecklistCard } from "./ChecklistCard";
 import { GuidedDesignThinking } from "./GuidedDesignThinking";
+import { PillarChecklist } from "./PillarChecklist";
 import { PillarSubNav } from "./PillarSubNav";
 import { WorkflowNote } from "./WorkflowNote";
 
@@ -20,14 +21,17 @@ interface PillarDiscoveryViewProps {
   sources: Source[];
 }
 
-/** Full-screen pillar page (User Discovery). Uses the same context library as the other project pages. */
+/** Full-screen pillar page (User, Tech and Data Discovery). Uses the same context library as the other project pages. */
 export function PillarDiscoveryView({ projectId, pillarId, sources }: PillarDiscoveryViewProps) {
   const { pillar, error, retry, uploadArtifact } = usePillarDiscovery(projectId, pillarId);
-  // First phase starts expanded, as in the design. null = all collapsed.
-  const [activePhaseId, setActivePhaseId] = useState<PhaseId | null>("EMPATHIZE");
+  // undefined = not chosen yet, so the pillar's first phase starts expanded (as in the design).
+  // null = the user collapsed every phase.
+  const [chosenPhaseId, setActivePhaseId] = useState<PhaseId | null | undefined>(undefined);
 
   if (error) return <PageError message={error} onRetry={retry} />;
   if (!pillar) return <PageLoading label="Loading discovery…" />;
+
+  const activePhaseId = chosenPhaseId === undefined ? (pillar.phases[0]?.id ?? null) : chosenPhaseId;
 
   const progress = getPillarProgress(pillar.questions);
 
@@ -47,6 +51,13 @@ export function PillarDiscoveryView({ projectId, pillarId, sources }: PillarDisc
         <ContextLibraryWorkspace projectId={Number(projectId)} sources={sources}>
           {pillarId === "USER" ? (
             <UserDiscoveryChecklist projectId={Number(projectId)} />
+          ) : pillarId === "TECH" || pillarId === "DATA" ? (
+            <PillarChecklist
+              title={`${pillar.name} checklist`}
+              description={pillar.description}
+              questions={pillar.questions}
+              progress={progress}
+            />
           ) : (
             <ChecklistCard
               title={`${pillar.name} checklist`}
@@ -60,11 +71,12 @@ export function PillarDiscoveryView({ projectId, pillarId, sources }: PillarDisc
           )}
 
           <GuidedDesignThinking
+            guide={pillar.guide}
             phases={pillar.phases}
             questions={pillar.questions}
             activePhaseId={activePhaseId}
             onSelectPhase={showPhase}
-            onTogglePhase={(phaseId) => setActivePhaseId((current) => (current === phaseId ? null : phaseId))}
+            onTogglePhase={(phaseId) => setActivePhaseId(activePhaseId === phaseId ? null : phaseId)}
             onUploadArtifact={uploadArtifact}
           />
 

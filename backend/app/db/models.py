@@ -242,8 +242,9 @@ class ContextChunk(Base):
             "mapping_status IN ('PENDING', 'IN_PROGRESS', 'MAPPED', 'NO_MATCH', 'FAILED')",
             name="ck_context_chunks_mapping_status",
         ),
-        Index("ix_context_chunks_context_content_id", "context_content_id"),
         Index("ix_context_chunks_content_mapping_status", "context_content_id", "mapping_status"),
+        # Chunk counts by status (pending / failed) and the still-mapping check, without a document.
+        Index("ix_context_chunks_mapping_status", "mapping_status", mssql_include=["context_content_id"]),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
@@ -330,6 +331,13 @@ class AgentRun(Base):
     __tablename__ = "agent_runs"
     __table_args__ = (
         Index("ix_agent_runs_project_id_status", "project_id", "status"),
+        Index("ix_agent_runs_agent_id", "agent_id"),
+        Index("ix_agent_runs_batch_id", "batch_id"),
+        Index("ix_agent_runs_trigger_source_id", "trigger_source_id", mssql_where=text("trigger_source_id IS NOT NULL")),
+        Index(
+            "ix_agent_runs_project_artifact_id", "project_artifact_id",
+            mssql_where=text("project_artifact_id IS NOT NULL"),
+        ),
         # Migration 015: at most one running run per BRD.
         Index(
             "ux_agent_runs_one_running_artifact", "project_artifact_id", unique=True,
@@ -428,6 +436,9 @@ class ContextCheckpointMapping(Base):
             unique=True, mssql_where=text("is_active = 1"),
         ),
         Index("ix_mappings_project_id_chunk", "project_id", "context_chunk_id"),
+        Index("ix_context_checkpoint_mappings_chunk", "context_chunk_id"),
+        # The mapping dispatcher reads the mappings of one run; deleting a run finds them by this key.
+        Index("ix_context_checkpoint_mappings_agent_run_id", "agent_run_id"),
         Index(
             "ix_mappings_project_id_checkpoint_active", "project_id", "checkpoint_id",
             mssql_where=text("is_active = 1"),
@@ -472,6 +483,10 @@ class MappingEvidence(Base):
 
     __tablename__ = "mapping_evidence"
     __table_args__ = (
+        Index(
+            "ix_mapping_evidence_mapping_id", "mapping_id",
+            mssql_include=["evidence_quote", "reason", "evidence_start_char", "evidence_end_char"],
+        ),
         CheckConstraint("evidence_end_char > evidence_start_char", name="ck_mapping_evidence_end_after_start"),
         CheckConstraint(
             "evidence_end_char - evidence_start_char = LEN(evidence_quote)", name="ck_mapping_evidence_length"
@@ -550,7 +565,7 @@ class CheckpointAnswerProposal(Base):
 
     __tablename__ = "checkpoint_answer_proposals"
     __table_args__ = (
-        Index("ix_checkpoint_answer_proposals_current_answer_id", "current_answer_id"),
+        Index("ix_checkpoint_answer_proposals_answer_status", "current_answer_id", "status"),
         Index("ix_checkpoint_answer_proposals_agent_run_id", "agent_run_id"),
         Index("ix_checkpoint_answer_proposals_status", "status"),
         Index(
@@ -637,7 +652,6 @@ class ProposalEvidence(Base):
     __tablename__ = "proposal_evidence"
     __table_args__ = (
         UniqueConstraint("proposal_id", "mapping_id", name="uq_proposal_evidence_proposal_mapping"),
-        Index("ix_proposal_evidence_proposal_id", "proposal_id"),
         Index("ix_proposal_evidence_context_chunk_id", "context_chunk_id"),
         Index("ix_proposal_evidence_mapping_id", "mapping_id"),
     )
@@ -710,7 +724,6 @@ class CheckpointAnswerEvidence(Base):
     __table_args__ = (
         UniqueConstraint("answer_version_id", "context_chunk_id", name="uq_checkpoint_answer_evidence_version_chunk"),
         Index("ix_checkpoint_answer_evidence_checkpoint_answer_id", "checkpoint_answer_id"),
-        Index("ix_checkpoint_answer_evidence_answer_version_id", "answer_version_id"),
         Index("ix_checkpoint_answer_evidence_context_chunk_id", "context_chunk_id"),
     )
 
@@ -907,6 +920,7 @@ class ArtifactSectionProposal(Base):
     __tablename__ = "artifact_section_proposals"
     __table_args__ = (
         Index("ix_artifact_section_proposals_section_status", "project_artifact_section_id", "status"),
+        Index("ix_artifact_section_proposals_agent_run", "agent_run_id"),
         CheckConstraint(
             "status IN ('PENDING', 'APPROVED', 'REJECTED', 'NEEDS_CLARIFICATION', 'SUPERSEDED')",
             name="ck_artifact_section_proposals_status",

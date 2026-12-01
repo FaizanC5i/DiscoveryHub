@@ -215,7 +215,7 @@ const placeholderUserDiscoveryBase: PillarDiscovery = {
 };
 
 /** Every artifact the design-thinking method lists for each phase. */
-const ARTIFACT_CATALOG: Record<PhaseId, { title: string; description: string }[]> = {
+const ARTIFACT_CATALOG: Partial<Record<PhaseId, { title: string; description: string }[]>> = {
   EMPATHIZE: [
     { title: "Asset map", description: "List the assets, systems and documents the people in scope rely on." },
     { title: "Ecosystem map", description: "Show the people, teams and systems around the work and how they connect." },
@@ -268,7 +268,7 @@ const ARTIFACT_CATALOG: Record<PhaseId, { title: string; description: string }[]
 /** The catalog artifacts first, then any artifact already on the phase that the catalog does not list. */
 function withCatalog(phase: DesignPhase): PhaseArtifact[] {
   const existing = new Map(phase.artifacts.map((artifact) => [artifact.title.toLowerCase(), artifact]));
-  const listed = ARTIFACT_CATALOG[phase.id].map(({ title, description }) => {
+  const listed = (ARTIFACT_CATALOG[phase.id] ?? []).map(({ title, description }) => {
     const found = existing.get(title.toLowerCase());
     if (found) {
       existing.delete(title.toLowerCase());

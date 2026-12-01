@@ -25,8 +25,9 @@ from app.services.answers.answer_pipeline import execute_run
 from app.services.answers.answer_review import approve_proposal, build_overview
 from app.services.answers.common import ReviewError
 from app.services.answers.user_agent import AgentCallError
+from checkpoint_lookup import FIRST_USER_CHECKPOINT, checkpoint_id_for
 
-CHECKPOINT_ID = 401  # USER01, Persona and Roles
+CHECKPOINT_CODE = FIRST_USER_CHECKPOINT  # USR-01, Problem Statement
 TEXT = "Store associates check the receipt and confirm the item condition before they offer a refund."
 QUOTE = "Store associates check the receipt"
 
@@ -71,7 +72,7 @@ def seed(owner_id: int) -> int:
         mapping = ContextCheckpointMapping(
             project_id=project.id,
             context_chunk_id=chunk.id,
-            checkpoint_id=CHECKPOINT_ID,
+            checkpoint_id=checkpoint_id_for(CHECKPOINT_CODE),
             agent_run_id=run.id,
             mapped_by_agent_id=helper_id,
             is_active=True,
@@ -87,7 +88,7 @@ def seed(owner_id: int) -> int:
 def double_encoded(proposals):
     return json.dumps({"chunk_results": json.dumps({"project_id": 1, "run_id": None, "proposals": proposals})})
 
-def proposal_for(outcome, code="USER01"):
+def proposal_for(outcome, code=CHECKPOINT_CODE):
     return next(p["proposal_id"] for p in outcome.processed if p["checkpoint_code"] == code)
 
 def fake_agent(answer="Store staff check receipts and item condition.", status="Pending Approval"):
@@ -95,7 +96,7 @@ def fake_agent(answer="Store staff check receipts and item condition.", status="
         proposals = []
         for entry in batch["checkpoints"]:
             cp = entry["checkpoint"]
-            target = cp["id"] == CHECKPOINT_ID
+            target = cp["id"] == checkpoint_id_for(CHECKPOINT_CODE)
             text = answer if target else ""
             state = status if target else "Needs Clarification"
             evidence = (
@@ -118,9 +119,18 @@ def fake_agent(answer="Store staff check receipts and item condition.", status="
         return {"success": True, "message": double_encoded(proposals)}
     return call
 
+def proposals_of(db, project_id):
+    """This project's proposals only: the database is shared, so other rows must not count."""
+    return db.scalars(
+        select(CheckpointAnswerProposal)
+        .join(ProjectCheckpointAnswer, ProjectCheckpointAnswer.id == CheckpointAnswerProposal.current_answer_id)
+        .where(ProjectCheckpointAnswer.project_id == project_id)
+    ).all()
+
+
 def run_once(project_id, agent_call):
     with get_session_factory()() as db:
-        return execute_run(db, project_id, [CHECKPOINT_ID], agent_call=agent_call)
+        return execute_run(db, project_id, [checkpoint_id_for(CHECKPOINT_CODE)], agent_call=agent_call)
 
 
 def test_run_stores_pending_proposal_with_evidence(make_user):
@@ -130,7 +140,7 @@ def test_run_stores_pending_proposal_with_evidence(make_user):
     outcome = run_once(project_id, fake_agent())
 
     assert outcome.status == "succeeded"
-    assert len(outcome.processed) == 19
+    assert len(outcome.processed) == 1  # the run asks for one checkpoint
     with get_session_factory()() as db:
         proposal = db.get(CheckpointAnswerProposal, proposal_for(outcome))
         assert proposal.status == "PENDING"
@@ -176,8 +186,14 @@ def test_approval_writes_version_answer_and_evidence(make_user):
         assert answer.current_answer == "Store staff check receipts and item condition."
         assert answer.approved_by == owner.id
         assert answer.is_completed is True
-        assert len(db.scalars(select(CheckpointAnswerVersion)).all()) == 1
-        assert len(db.scalars(select(CheckpointAnswerEvidence)).all()) == 1
+        versions = db.scalars(
+            select(CheckpointAnswerVersion).where(CheckpointAnswerVersion.checkpoint_answer_id == answer.id)
+        ).all()
+        evidence = db.scalars(
+            select(CheckpointAnswerEvidence).where(CheckpointAnswerEvidence.checkpoint_answer_id == answer.id)
+        ).all()
+        assert len(versions) == 1
+        assert len(evidence) == 1
 
 
 def test_approving_twice_is_refused(make_user):
@@ -218,7 +234,7 @@ def test_agent_failure_records_failed_run_and_stores_nothing(make_user):
         run = db.get(AgentRun, outcome.run_id)
         assert run.status == "failed"
         assert "HTTP 500" in run.error_message
-        assert db.scalars(select(CheckpointAnswerProposal)).all() == []
+        assert proposals_of(db, project_id) == []
 
 
 def test_empty_clarification_answer_is_stored_but_cannot_be_approved(make_user):
@@ -249,7 +265,7 @@ def test_unexpected_error_while_storing_marks_run_failed(make_user, monkeypatch)
     assert outcome.status == "failed"
     with get_session_factory()() as db:
         assert db.get(AgentRun, outcome.run_id).status == "failed"
-        assert db.scalars(select(CheckpointAnswerProposal)).all() == []
+        assert proposals_of(db, project_id) == []
 
 
 def test_overview_shows_pending_proposal_and_evidence(make_user):
@@ -260,7 +276,7 @@ def test_overview_shows_pending_proposal_and_evidence(make_user):
     with get_session_factory()() as db:
         overview = build_overview(db, project_id)
 
-    card = next(c for c in overview["checkpoints"] if c["checkpoint"]["id"] == CHECKPOINT_ID)
+    card = next(c for c in overview["checkpoints"] if c["checkpoint"]["id"] == checkpoint_id_for(CHECKPOINT_CODE))
     assert card["pending_proposal"] is not None
     assert card["pending_proposal"]["evidence"][0]["reason"] == "Describes the receipt check."
     assert card["chunk_count"] == 1

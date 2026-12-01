@@ -22,6 +22,7 @@ from app.db.models import (
 )
 from app.db.session import get_session_factory
 from app.services import chunk_mapping_service
+from checkpoint_lookup import FIRST_USER_CHECKPOINT, checkpoint_id_for
 
 CHUNK_TEXT = "Warehouse supervisors check order status several times per shift."
 
@@ -95,7 +96,7 @@ def test_the_same_checkpoint_cannot_be_recorded_twice_for_one_run(project_and_ch
         run = AgentRun(project_id=project_and_chunk["project_id"], status="running", chunk_count=1)
         db.add(run)
         db.flush()
-        checkpoint_id = db.query(DiscoveryCheckpoint.id).filter(DiscoveryCheckpoint.code == "TECH01").scalar()
+        checkpoint_id = checkpoint_id_for(FIRST_USER_CHECKPOINT)
         db.add(AgentRunCheckpoint(agent_run_id=run.id, checkpoint_id=checkpoint_id, status="PENDING"))
         db.add(AgentRunCheckpoint(agent_run_id=run.id, checkpoint_id=checkpoint_id, status="PENDING"))
         with pytest.raises(IntegrityError):

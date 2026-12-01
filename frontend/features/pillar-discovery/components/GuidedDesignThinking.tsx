@@ -3,7 +3,15 @@ import type { ChecklistQuestion, DesignPhase, PhaseId } from "../types/pillar-di
 import { countOpenQuestions, helpsAnswerLabel, phaseNumber } from "../utils/pillar-progress";
 import { PhasePanel } from "./PhasePanel";
 
+const DEFAULT_GUIDE = {
+  title: "Guided design thinking",
+  description:
+    "Work through a phase to gather evidence. Each phase can hold several artifacts, created in the platform or uploaded. Start anywhere and return as you learn.",
+};
+
 interface GuidedDesignThinkingProps {
+  /** Section heading and intro; User Discovery uses the default. */
+  guide?: { title: string; description: string };
   phases: DesignPhase[];
   questions: ChecklistQuestion[];
   activePhaseId: PhaseId | null;
@@ -14,6 +22,7 @@ interface GuidedDesignThinkingProps {
 
 /** "Guided design thinking": the five phase tiles, then one accordion panel per phase. */
 export function GuidedDesignThinking({
+  guide = DEFAULT_GUIDE,
   phases,
   questions,
   activePhaseId,
@@ -25,12 +34,9 @@ export function GuidedDesignThinking({
     <section aria-labelledby="guided-design-thinking-title" className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <h2 id="guided-design-thinking-title" className="text-heading-6 font-semibold text-fg">
-          Guided design thinking
+          {guide.title}
         </h2>
-        <p className="max-w-4xl text-body-large text-fg-muted">
-          Work through a phase to gather evidence. Each phase can hold several artifacts, created in the platform or
-          uploaded. Start anywhere and return as you learn.
-        </p>
+        <p className="max-w-4xl text-body-large text-fg-muted">{guide.description}</p>
       </div>
 
       <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">

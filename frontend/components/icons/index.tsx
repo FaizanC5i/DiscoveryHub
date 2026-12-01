@@ -192,6 +192,16 @@ export function InfoIcon(props: IconProps) {
   );
 }
 
+export function ChecklistIcon(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="m8 10 2 2 4-4" />
+      <path d="M8 16h8" />
+    </BaseIcon>
+  );
+}
+
 export function ChevronUpIcon(props: IconProps) {
   return (
     <BaseIcon {...props}>
