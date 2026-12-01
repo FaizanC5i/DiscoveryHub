@@ -5,9 +5,13 @@ import { listSourcesForCurrentUser } from "@/features/context/services/serverCon
 import { PillarDiscoveryView } from "@/features/pillar-discovery/components/PillarDiscoveryView";
 import { pillarIdFromSlug } from "@/features/pillar-discovery/utils/pillar-slug";
 
-export const metadata: Metadata = {
-  title: "User Discovery",
-};
+const TITLES: Record<string, string> = { user: "User Discovery", tech: "Tech Discovery", data: "Data Discovery" };
+
+/** Browser tab title follows the pillar in the URL. */
+export async function generateMetadata({ params }: PillarDiscoveryPageProps): Promise<Metadata> {
+  const { pillar } = await params;
+  return { title: TITLES[pillar.toLowerCase()] ?? "Discovery" };
+}
 
 interface PillarDiscoveryPageProps {
   params: Promise<{ projectId: string; pillar: string }>;

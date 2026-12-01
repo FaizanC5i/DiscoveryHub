@@ -170,9 +170,8 @@ def _validate(raw: dict, checkpoint: SentCheckpoint, warnings: list[str]) -> Par
     if status == PENDING_APPROVAL and not text.strip():
         raise ContractError("A Pending Approval proposal needs an answer.")
 
-    completed = raw.get("is_completed")
-    if not isinstance(completed, bool) or completed != (status == PENDING_APPROVAL):
-        raise ContractError("is_completed does not match status.")
+    # The status decides completion. The agent's own flag is often inconsistent with it, so it is not trusted.
+    completed = status == PENDING_APPROVAL
 
     score = raw.get("completion_score")
     if isinstance(score, bool) or not isinstance(score, (int, float)) or not 0 <= score <= 1:
