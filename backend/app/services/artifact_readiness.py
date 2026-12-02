@@ -25,7 +25,10 @@ from app.db.models import (
 def checkpoint_states(db: Session, project_id: int, pillar_ids: set[int] | None) -> list[dict]:
     """One row per active checkpoint of the pillars (all pillars when None), with its state."""
     query = (
-        select(DiscoveryCheckpoint.id, DiscoveryCheckpoint.code, DiscoveryPillar.id, DiscoveryPillar.code, DiscoveryPillar.name)
+        select(
+            DiscoveryCheckpoint.id, DiscoveryCheckpoint.code, DiscoveryPillar.id, DiscoveryPillar.code, DiscoveryPillar.name,
+            DiscoveryCheckpoint.name, DiscoveryCheckpoint.question, DiscoveryCheckpoint.priority,
+        )
         .join(DiscoveryPillar, DiscoveryPillar.id == DiscoveryCheckpoint.pillar_id)
         .where(DiscoveryCheckpoint.is_active == true())
         .order_by(DiscoveryPillar.id, DiscoveryCheckpoint.sort_order)
@@ -54,7 +57,7 @@ def checkpoint_states(db: Session, project_id: int, pillar_ids: set[int] | None)
     )
 
     rows = []
-    for checkpoint_id, code, pillar_id, pillar_code, pillar_name in checkpoints:
+    for checkpoint_id, code, pillar_id, pillar_code, pillar_name, name, question, priority in checkpoints:
         approved_at, length = answers.get(checkpoint_id, (None, None))
         if approved_at is not None and length:
             state = "verified"
@@ -65,6 +68,8 @@ def checkpoint_states(db: Session, project_id: int, pillar_ids: set[int] | None)
         rows.append({
             "checkpoint_id": checkpoint_id, "code": code, "state": state,
             "pillar_id": pillar_id, "pillar_code": pillar_code, "pillar_name": pillar_name,
+            "name": name, "question": question, "priority": priority,
+            "answered": checkpoint_id in answers,  # the agent has answered it at least once
         })
     return rows
 
@@ -106,6 +111,37 @@ def summarize(rows: list[dict], pillar_ids: set[int] | None = None) -> dict:
         "withoutEvidence": total - verified - review,
         "total": total,
         "pillars": list(pillars.values()),
+    }
+
+
+def discovery_scores(db: Session, project_id: int) -> dict:
+    """Overview and Discovery Hub scores. Score % = approved checkpoints / total checkpoints x 100,
+    overall and per pillar (a pillar with no checkpoints yet shows 0 of 0)."""
+    rows = checkpoint_states(db, project_id, None)
+    overall = summarize(rows)
+    pillars = []
+    for pillar_id, code, name in db.execute(
+        select(DiscoveryPillar.id, DiscoveryPillar.code, DiscoveryPillar.name).order_by(DiscoveryPillar.id)
+    ):
+        score = summarize(rows, {pillar_id})
+        pillars.append({
+            "code": code, "name": name,
+            "approved": score["verified"], "total": score["total"], "percent": score["percent"],
+            "awaitingReview": score["awaitingReview"],
+        })
+    open_rows = [r for r in rows if r["state"] != "verified"]  # rows come in pillar and sort order
+    critical_open = [r for r in open_rows if r["priority"] == "critical"]
+    next_gap = (critical_open or open_rows or [None])[0]
+    return {
+        "approved": overall["verified"],
+        "total": overall["total"],
+        "percent": overall["percent"],
+        "awaitingReview": overall["awaitingReview"],
+        "missing": overall["withoutEvidence"],
+        "criticalGaps": len(critical_open),
+        "aiAssessed": sum(r["answered"] for r in rows),
+        "nextGap": {"topic": next_gap["name"], "question": next_gap["question"]} if next_gap else None,
+        "pillars": pillars,
     }
 
 
