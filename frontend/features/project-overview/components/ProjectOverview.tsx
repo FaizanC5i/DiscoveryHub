@@ -16,11 +16,10 @@ interface ProjectOverviewProps {
 /** The overview content, beside the shared context library. */
 export function ProjectOverview({ project, sources }: ProjectOverviewProps) {
   return (
-    <ContextLibraryWorkspace projectId={project.id} sources={sources}>
+    <ContextLibraryWorkspace projectId={project.id} sources={sources} footer={<ArtifactsCard />}>
       <ProjectSummaryCard project={project} />
       <FeaturedDiscoverySection projectId={project.id} />
-      <DiscoveryCard />
-      <ArtifactsCard />
+      <DiscoveryCard projectId={project.id} />
     </ContextLibraryWorkspace>
   );
 }

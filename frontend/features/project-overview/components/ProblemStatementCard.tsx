@@ -17,6 +17,8 @@ export function ProblemStatementCard({ card, onReview }: ProblemStatementCardPro
 
   return (
     <OverviewSection
+      onOpen={card ? onReview : undefined}
+      className="h-full"
       title="Problem statement"
       badge={status ? <Badge tone={status.tone}>{status.label}</Badge> : null}
       action={
@@ -26,7 +28,7 @@ export function ProblemStatementCard({ card, onReview }: ProblemStatementCardPro
       }
     >
       {displayText ? (
-        <p className="whitespace-pre-line text-body-medium text-fg">{displayText}</p>
+        <p className="line-clamp-6 whitespace-pre-line text-body-medium text-fg">{displayText}</p>
       ) : (
         <YetToBeDone />
       )}

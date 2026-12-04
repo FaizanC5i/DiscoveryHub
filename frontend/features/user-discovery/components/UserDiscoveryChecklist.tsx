@@ -176,8 +176,9 @@ export function UserDiscoveryChecklist({ projectId, layout = "carousel" }: UserD
                 <article
                   aria-labelledby={`question-${card.checkpoint.id}`}
                   data-review-state={reviewStateOf(card)}
+                  onClick={() => setOpenId(card.checkpoint.id)}
                   className={cn(
-                    "flex flex-col gap-3 rounded-card border border-l-4 border-border-disabled bg-surface p-5",
+                    "flex cursor-pointer flex-col gap-3 rounded-card hover:border-border-brand-strong border border-l-4 border-border-disabled bg-surface p-5",
                     stacked ? "w-full" : "w-90 shrink-0 snap-start",
                     ACCENT[reviewStateOf(card)],
                   )}
