@@ -16,6 +16,7 @@ import {
   TARGET_PERCENT,
 } from "../data/placeholder-data";
 import type { DiscoveryOverview, Gap, Pillar } from "../types/discovery.types";
+import { getDiscoveryScores } from "./discovery-scores.service";
 
 const FEATURED_CODES = new Set<string>(Object.values(FEATURED));
 
@@ -52,18 +53,22 @@ function userPillar(cards: CheckpointCard[]): Pillar {
 
 /**
  * Project, user, pillars with gaps, and context sources.
- * The User Discovery pillar comes from GET /api/projects/{projectId}/user-discovery.
+ * Each pillar's score (approved / total checkpoints) comes from GET /api/projects/{projectId}/discovery-scores.
+ * The User Discovery gaps come from GET /api/projects/{projectId}/user-discovery. Data and Tech have no
+ * checkpoints yet, so they show 0 of 0 and no gaps.
  */
 export async function getDiscoveryOverview(projectId: string): Promise<DiscoveryOverview> {
-  const overview = await getUserDiscovery(Number(projectId));
+  const [overview, scores] = await Promise.all([getUserDiscovery(Number(projectId)), getDiscoveryScores(projectId)]);
+  const pillars = placeholderPillars.map((pillar): Pillar => {
+    const score = scores.pillars.find((p) => p.code === pillar.id);
+    const base = pillar.id === "USER" ? userPillar(overview.checkpoints) : { ...pillar, gaps: [] };
+    return { ...base, verified: score?.approved ?? 0, total: score?.total ?? 0 };
+  });
   return {
     project: { id: projectId, name: placeholderProject.name },
     user: placeholderUser,
     targetPercent: TARGET_PERCENT,
-    pillars: [
-      userPillar(overview.checkpoints),
-      ...placeholderPillars.filter((pillar) => pillar.id !== "USER"),
-    ],
+    pillars,
     sources: placeholderSources,
   };
 }

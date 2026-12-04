@@ -1,7 +1,5 @@
-import { SettingsIcon } from "@/components/icons";
 import { Logo } from "@/components/brand/Logo";
 import { Avatar } from "@/components/ui/Avatar";
-import { Button } from "@/components/ui/Button";
 import { LogoutButton } from "@/features/auth/components/LogoutButton";
 import { cn } from "@/lib/cn";
 import type { User } from "@/types/user";
@@ -34,10 +32,6 @@ export function AppHeader({ user, title, width = "contained" }: AppHeaderProps) 
             <Avatar name={user.name} />
             <span className="hidden text-body-medium font-semibold text-fg sm:inline">{user.name}</span>
           </div>
-          <Button variant="outline" size="sm" aria-label="Settings">
-            <SettingsIcon className="size-4" />
-            <span className="hidden sm:inline">Settings</span>
-          </Button>
           <LogoutButton />
         </div>
       </div>

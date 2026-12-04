@@ -2,12 +2,14 @@ import type { Gap } from "../types/discovery.types";
 import { badgeClass } from "../utils/class-names";
 
 /** One missing checkpoint inside a pillar card. */
-export function GapCard({ gap }: { gap: Gap }) {
+export function GapCard({ gap, onOpen }: { gap: Gap; onOpen: () => void }) {
   const isCritical = gap.priority === "critical";
 
   return (
-    <div
-      className={`flex flex-col gap-(--space-2) rounded-(--radius-lg) border border-l-(length:--space-1) border-(--color-border-default-disabled) bg-(--color-bg-default-primary) px-(--space-4) py-(--space-3) ${
+    <button
+      type="button"
+      onClick={onOpen}
+      className={`flex w-full cursor-pointer flex-col gap-(--space-2) text-left hover:bg-(--color-bg-default-secondary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary-default) rounded-(--radius-lg) border border-l-(length:--space-1) border-(--color-border-default-disabled) bg-(--color-bg-default-primary) px-(--space-4) py-(--space-3) ${
         isCritical ? "border-l-(--color-status-error)" : "border-l-(--color-status-warning)"
       }`}
     >
@@ -29,6 +31,6 @@ export function GapCard({ gap }: { gap: Gap }) {
         <span className={badgeClass.grey}>{gap.source}</span>
         {gap.status === "awaiting-review" && <span className={badgeClass.brand}>Awaiting review</span>}
       </div>
-    </div>
+    </button>
   );
 }

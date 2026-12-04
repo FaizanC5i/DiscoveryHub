@@ -30,5 +30,10 @@ export function useDiscoveryOverview(projectId: string) {
     setReloadKey((k) => k + 1);
   }
 
-  return { overview, error, retry };
+  /** Reload in the background, keeping the current numbers on screen. */
+  function refresh() {
+    setReloadKey((k) => k + 1);
+  }
+
+  return { overview, error, retry, refresh };
 }

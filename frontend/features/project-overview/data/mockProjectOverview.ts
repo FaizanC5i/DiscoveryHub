@@ -41,6 +41,7 @@ export const mockProjectOverview: ProjectOverview = {
     missing: 13,
     awaitingReview: 0,
     nextGap: {
+      code: "USR-02",
       topic: "Stakeholder roles",
       question: "Which stakeholders sponsor, own, approve, or are affected by this project?",
     },

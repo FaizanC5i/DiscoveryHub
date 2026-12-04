@@ -140,7 +140,7 @@ def discovery_scores(db: Session, project_id: int) -> dict:
         "missing": overall["withoutEvidence"],
         "criticalGaps": len(critical_open),
         "aiAssessed": sum(r["answered"] for r in rows),
-        "nextGap": {"topic": next_gap["name"], "question": next_gap["question"]} if next_gap else None,
+        "nextGap": {"code": next_gap["code"], "topic": next_gap["name"], "question": next_gap["question"]} if next_gap else None,
         "pillars": pillars,
     }
 

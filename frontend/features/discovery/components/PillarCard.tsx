@@ -59,10 +59,12 @@ function ProgressRing({ percent, label }: { percent: number; label: string }) {
 interface PillarCardProps {
   projectId: string;
   pillar: Pillar;
+  /** Opens the side panel for a gap's question. */
+  onOpenGap: (code: string) => void;
 }
 
 /** One of the three columns: User, Data, Tech Discovery. */
-export function PillarCard({ projectId, pillar }: PillarCardProps) {
+export function PillarCard({ projectId, pillar, onOpenGap }: PillarCardProps) {
   const percent = toPercent(pillar.verified, pillar.total);
   const criticalCount = pillar.gaps.filter((g) => g.priority === "critical").length;
   const titleId = `pillar-${pillar.id}-title`;
@@ -97,7 +99,7 @@ export function PillarCard({ projectId, pillar }: PillarCardProps) {
           >
             {pillar.gaps.map((gap) => (
               <li key={gap.id}>
-                <GapCard gap={gap} />
+                <GapCard gap={gap} onOpen={() => onOpenGap(gap.id)} />
               </li>
             ))}
           </ul>

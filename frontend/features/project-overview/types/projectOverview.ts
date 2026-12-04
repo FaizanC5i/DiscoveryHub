@@ -21,7 +21,7 @@ export interface DiscoveryReadiness {
   verified: number;
   missing: number;
   awaitingReview: number;
-  nextGap: { topic: string; question: string } | null;
+  nextGap: { code: string; topic: string; question: string } | null;
 }
 
 export interface ArtifactTemplate {
