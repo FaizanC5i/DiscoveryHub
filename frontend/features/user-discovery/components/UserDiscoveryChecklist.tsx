@@ -9,11 +9,17 @@ import { Spinner } from "@/components/ui/Spinner";
 import { cn } from "@/lib/cn";
 import { FEATURED } from "../constants/featuredCheckpoints";
 import { useUserDiscovery } from "../hooks/useUserDiscovery";
+import type { DiscoveryPillarKey } from "../services/userDiscoveryService";
 import type { CheckpointCard } from "../types/userDiscovery";
 import { CheckpointReviewPanel } from "./CheckpointReviewPanel";
 import { type ReviewState, reviewStateOf } from "../utils/cardStatus";
 
 const FEATURED_CODES = new Set<string>(Object.values(FEATURED));
+
+const PILLAR_LABEL: Record<DiscoveryPillarKey, string> = {
+  user: "User Discovery",
+  tech: "Tech Discovery",
+};
 
 type Filter = "open" | "all";
 
@@ -57,16 +63,22 @@ interface UserDiscoveryChecklistProps {
   projectId: number;
   /** "carousel": cards scroll sideways on the page. "stack": cards stack and scroll down (used in the modal). */
   layout?: "carousel" | "stack";
+  /** Which agent's checkpoints to list. "user" (default) or "tech". */
+  pillar?: DiscoveryPillarKey;
 }
 
 /** Same layout as the pillar checklist: summary tags, open/all toggle, horizontal question cards. */
-export function UserDiscoveryChecklist({ projectId, layout = "carousel" }: UserDiscoveryChecklistProps) {
+export function UserDiscoveryChecklist({ projectId, layout = "carousel", pillar = "user" }: UserDiscoveryChecklistProps) {
   const stacked = layout === "stack";
-  const ud = useUserDiscovery(projectId);
+  const label = PILLAR_LABEL[pillar];
+  const ud = useUserDiscovery(projectId, pillar);
   const [openId, setOpenId] = useState<number | null>(null);
   const [filter, setFilter] = useState<Filter>("open");
 
-  const cards = (ud.overview?.checkpoints ?? []).filter((c) => !FEATURED_CODES.has(c.checkpoint.code));
+  // Featured cards are shown on the Overview page, so the User checklist leaves them out.
+  const cards = (ud.overview?.checkpoints ?? []).filter(
+    (c) => pillar !== "user" || !FEATURED_CODES.has(c.checkpoint.code),
+  );
   const selected = cards.find((c) => c.checkpoint.id === openId) ?? null;
   const answeredCount = cards.filter(isApproved).length;
   const needsAttention = (c: CheckpointCard) => !isApproved(c) || c.pending_proposal !== null;
@@ -91,7 +103,7 @@ export function UserDiscoveryChecklist({ projectId, layout = "carousel" }: UserD
   return (
     <Card className="flex flex-col gap-6 p-6 lg:p-8">
       <div className="flex flex-col gap-4">
-        <h2 className="text-title-large font-semibold text-fg">User Discovery checklist</h2>
+        <h2 className="text-title-large font-semibold text-fg">{label} checklist</h2>
 
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone="brand" className="gap-2 rounded-full px-3 py-1 text-body-small">
@@ -119,7 +131,7 @@ export function UserDiscoveryChecklist({ projectId, layout = "carousel" }: UserD
 
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <p className="max-w-3xl text-body-large text-fg-muted">
-          Questions for each User Discovery checkpoint. Open a question to review the agent&apos;s answer or add your own.
+          Questions for each {label} checkpoint. Open a question to review the agent&apos;s answer or add your own.
         </p>
 
         <div role="group" aria-label="Show questions" className="flex shrink-0 rounded-control bg-surface-muted p-1">
@@ -148,7 +160,7 @@ export function UserDiscoveryChecklist({ projectId, layout = "carousel" }: UserD
         </p>
       ) : null}
 
-      {ud.overview?.running ? <Spinner label="Generating answers for the User Discovery questions..." /> : null}
+      {ud.overview?.running ? <Spinner label={`Generating answers for the ${label} questions...`} /> : null}
 
       {!ud.overview ? <p className="text-body-small text-fg-muted">Loading...</p> : null}
 

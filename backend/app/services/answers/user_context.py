@@ -1,9 +1,12 @@
 """
-Builds the User Discovery agent's request from the database.
+Builds a pillar discovery agent's request from the database (User Discovery or Tech Discovery).
 
 Analogy: the case file clerk. The sorting office (pillar_dispatch_service) groups mapped chunks
-by pillar. This clerk takes the User Discovery pile and adds what the specialist needs: the full
+by pillar. This clerk takes one pillar's pile and adds what the specialist needs: the full
 checkpoint definition and the current answer. The result matches AGENT_IO_LOG.md, section 1.2.
+
+Which pillar's checkpoints are read comes from an AgentSpec (agent_specs.py); every function
+here defaults to USER_SPEC, so existing User Discovery callers are unaffected.
 """
 
 import json
@@ -24,13 +27,16 @@ from app.db.models import (
     MappingEvidence,
     ProjectCheckpointAnswer,
 )
+from app.services.answers.agent_specs import USER_SPEC, AgentSpec
 from app.services.answers.common import answer_summary
 from app.services.answers.user_agent import SentCheckpoint
 from collections import defaultdict
-USER_PILLAR_CODE = "USER"
-DB_AGENT_CODE = "USER_AGENT"
-PROMPT_AGENT_CODE = "USER_DISCOVERY_AGENT"
-PROMPT_PILLAR_CODE = "USER_DISCOVERY"
+
+# Kept for callers that still read the old User-only constants directly.
+USER_PILLAR_CODE = USER_SPEC.pillar_code
+DB_AGENT_CODE = USER_SPEC.db_agent_code
+PROMPT_AGENT_CODE = USER_SPEC.prompt_agent_code
+PROMPT_PILLAR_CODE = USER_SPEC.prompt_pillar_code
 PENDING_MAPPING_STATUSES = ("PENDING", "IN_PROGRESS")
 
 DEFINITION_FIELDS = (
@@ -46,17 +52,23 @@ class AgentBatch:
     chunk_count: int
 
 
-def active_user_checkpoints(db: Session) -> dict[int, DiscoveryCheckpoint]:
+def active_user_checkpoints(db: Session, spec: AgentSpec = USER_SPEC) -> dict[int, DiscoveryCheckpoint]:
+    """Active checkpoints of spec's pillar (User Discovery checkpoints by default)."""
     rows = db.scalars(
         select(DiscoveryCheckpoint)
         .join(DiscoveryPillar, DiscoveryPillar.id == DiscoveryCheckpoint.pillar_id)
-        .where(DiscoveryPillar.code == USER_PILLAR_CODE, DiscoveryCheckpoint.is_active == true())
+        .where(DiscoveryPillar.code == spec.pillar_code, DiscoveryCheckpoint.is_active == true())
     ).all()
     return {row.id: row for row in rows}
 
 
-def project_mapping_rows(db: Session, project_id: int, checkpoint_ids: list[int] | None = None) -> list[dict]:
-    """Active User mappings of the project, one row per evidence item, on documents not removed."""
+def project_mapping_rows(
+    db: Session,
+    project_id: int,
+    checkpoint_ids: list[int] | None = None,
+    spec: AgentSpec = USER_SPEC,
+) -> list[dict]:
+    """Active mappings of the project for spec's pillar, one row per evidence item, on documents not removed."""
     statement = (
         select(
             ContextCheckpointMapping.id.label("mapping_id"),
@@ -90,7 +102,7 @@ def project_mapping_rows(db: Session, project_id: int, checkpoint_ids: list[int]
             ContextCheckpointMapping.project_id == project_id,
             ContextCheckpointMapping.is_active == true(),
             ContextSource.deleted_at.is_(None),
-            DiscoveryPillar.code == USER_PILLAR_CODE,
+            DiscoveryPillar.code == spec.pillar_code,
             DiscoveryCheckpoint.is_active == true(),
         )
         .order_by(ContextSource.id, ContextChunk.chunk_number, ContextCheckpointMapping.id, MappingEvidence.id)
@@ -145,18 +157,19 @@ def build_agent_batch(
     project_id: int,
     checkpoint_ids: list[int] | None = None,
     chunk_ids: set[int] | None = None,
+    spec: AgentSpec = USER_SPEC,
 ) -> AgentBatch | None:
     """
-    One request for every active User checkpoint. Checkpoints with no mapped chunks are still
-    sent, with an empty chunk list, so the agent can report what is missing.
+    One request for every active checkpoint of spec's pillar. Checkpoints with no mapped
+    chunks are still sent, with an empty chunk list, so the agent can report what is missing.
     checkpoint_ids limits the request, for example to one checkpoint when regenerating.
     """
-    definitions = sorted(active_user_checkpoints(db).values(), key=lambda cp: (cp.sort_order, cp.id))
+    definitions = sorted(active_user_checkpoints(db, spec).values(), key=lambda cp: (cp.sort_order, cp.id))
     if checkpoint_ids is not None:
         definitions = [cp for cp in definitions if cp.id in checkpoint_ids]
 
     evidence: dict[int, dict[int, dict]] = defaultdict(dict)
-    for row in project_mapping_rows(db, project_id):
+    for row in project_mapping_rows(db, project_id, spec=spec):
         if chunk_ids is None or row["chunk_id"] in chunk_ids:
             evidence[row["checkpoint_id"]].setdefault(row["chunk_id"], row)
 
@@ -201,7 +214,7 @@ def build_agent_batch(
     payload = {
         "project_id": project_id,
         "run_id": None,
-        "agent": {"agent_code": PROMPT_AGENT_CODE, "pillar_code": PROMPT_PILLAR_CODE},
+        "agent": {"agent_code": spec.prompt_agent_code, "pillar_code": spec.prompt_pillar_code},
         "checkpoints": entries,
     }
     return AgentBatch(payload=payload, sent=sent, chunk_count=len(all_chunks))
