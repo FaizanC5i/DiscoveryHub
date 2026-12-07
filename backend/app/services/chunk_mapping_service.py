@@ -19,6 +19,7 @@ import threading
 import time
 import uuid
 from dataclasses import dataclass
+from pathlib import Path
 
 from fastapi import BackgroundTasks
 from sqlalchemy import select, true, update
@@ -40,6 +41,7 @@ from app.db.session import get_session_factory
 from app.services import pillar_dispatch_service
 from app.services.agent_client import AgentError, call_helper_agent, call_with_retry
 from app.services.answers import answer_pipeline
+from app.services.answers.agent_specs import TECH_SPEC, USER_SPEC, AgentSpec
 from app.services.answers.user_context import pending_mapping_count
 from app.services.mapping_payload_service import build_mapping_request
 from app.services.mapping_validation_service import (
@@ -54,6 +56,8 @@ log = logging.getLogger(__name__)
 HELPER_AGENT_CODE = "HELPER_AGENT"
 CLAIMABLE_STATUSES = ("PENDING", "FAILED")
 GENERIC_FAILURE = "The chunks could not be mapped. Please try again."
+MAPPING_REPLY_DIR = Path(__file__).resolve().parents[2] / "logs" / "mapping_replies"
+REPLY_PREVIEW_CHARS = 2000
 
 
 @dataclass(frozen=True)
@@ -90,6 +94,7 @@ def run_mapping_job(chunk_ids: list[int]) -> None:
 
     for project_id, ids in claimed:
         _start_user_discovery_if_ready(project_id, ids)
+        _start_tech_discovery_if_ready(project_id, ids)
 
 
 def map_batch(project_id: int, chunk_ids: list[int]) -> BatchOutcome | None:
@@ -121,8 +126,13 @@ def map_batch(project_id: int, chunk_ids: list[int]) -> BatchOutcome | None:
     log.info("Mapping batch %s: sending %d chunk(s) to the Helper Agent.", agent_run_id, len(chunk_ids))
     try:
         reply = _call_with_retry(payload, agent_run_id)
+        log.info(
+            "Mapping batch %s: reply received, top-level keys=%s.",
+            agent_run_id, list(reply.keys()) if isinstance(reply, dict) else type(reply).__name__,
+        )
         output = find_checkpoint_output(reply)
         if output is None:
+            _log_unusable_reply(agent_run_id, reply)
             raise MappingResponseError("The agent reply has no chunk_results.")
         validation = validate_batch(chunks, checkpoints, output, content_texts)
         kept, skipped = _save_success(
@@ -155,14 +165,28 @@ def map_batch(project_id: int, chunk_ids: list[int]) -> BatchOutcome | None:
 
 
 def _start_user_discovery_if_ready(project_id: int, chunk_ids: list[int]) -> None:
+    """After mapping finishes, start a User Discovery run on the chunks this job just mapped."""
+    _start_discovery_if_ready(USER_SPEC, project_id, chunk_ids)
+
+
+def _start_tech_discovery_if_ready(project_id: int, chunk_ids: list[int]) -> None:
+    """After mapping finishes, start a Tech Discovery run on the chunks this job just mapped."""
+    _start_discovery_if_ready(TECH_SPEC, project_id, chunk_ids)
+
+
+def _start_discovery_if_ready(spec: AgentSpec, project_id: int, chunk_ids: list[int]) -> None:
     """
-    After mapping finishes, start a User Discovery run on the chunks this job just mapped,
-    if no chunk is still pending and no run is already in progress.
-    Failures here are logged and never affect the mapping outcome.
+    After mapping finishes, start spec's run (User Discovery or Tech Discovery) on the chunks
+    this job just mapped, if no chunk is still pending and no run of that same agent is already
+    in progress. A User run and a Tech run on the same project may run at the same time; each
+    only ever touches its own pillar's checkpoints. Failures here are logged and never affect
+    the mapping outcome.
     """
     try:
         with get_session_factory()() as db:
-            if pending_mapping_count(db, project_id):
+            pending = pending_mapping_count(db, project_id)
+            if pending:
+                log.info("%s not started for project %s: %d chunk(s) still pending mapping.", spec.label, project_id, pending)
                 return
             new_mapped = set(
                 db.scalars(
@@ -173,18 +197,24 @@ def _start_user_discovery_if_ready(project_id: int, chunk_ids: list[int]) -> Non
                 )
             )
             if not new_mapped:
+                log.info(
+                    "%s not started for project %s: none of the %d chunk(s) from this job is MAPPED (chunks %s).",
+                    spec.label, project_id, len(chunk_ids), chunk_ids,
+                )
                 return
-            if answer_pipeline.is_running(project_id):
+            if answer_pipeline.is_running(project_id, spec):
+                log.info("%s not started for project %s: a run is already in progress.", spec.label, project_id)
                 return
-        log.info("Auto-starting User Discovery for project %s on %d newly mapped chunks.", project_id, len(new_mapped))
+        log.info("Auto-starting %s for project %s on %d newly mapped chunks.", spec.label, project_id, len(new_mapped))
         threading.Thread(
             target=answer_pipeline.run_in_background,
             args=(project_id, None, new_mapped),
+            kwargs={"spec": spec},
             daemon=True,
-            name=f"user-discovery-{project_id}",
+            name=f"{spec.lock_key.lower()}-discovery-{project_id}",
         ).start()
     except Exception:
-        log.exception("Could not auto-start User Discovery for project %s", project_id)
+        log.exception("Could not auto-start %s for project %s", spec.label, project_id)
 
 
 def _dispatch_to_pillar_agents(agent_run_id: int) -> None:
@@ -379,6 +409,27 @@ def _save_success(
         except Exception:
             db.rollback()
             raise
+
+
+def _log_unusable_reply(agent_run_id: int, reply: object) -> None:
+    """
+    A reply with no chunk_results fails the batch. Log its shape and a preview to the terminal,
+    and save the whole reply under logs/mapping_replies/ so the cause can be read in full.
+    """
+    text = json.dumps(reply, indent=2, ensure_ascii=False, default=str)
+    keys = list(reply.keys()) if isinstance(reply, dict) else type(reply).__name__
+    try:
+        MAPPING_REPLY_DIR.mkdir(parents=True, exist_ok=True)
+        path = MAPPING_REPLY_DIR / f"batch_{agent_run_id}_{time.strftime('%Y%m%d_%H%M%S')}.json"
+        path.write_text(text, encoding="utf-8")
+        saved = str(path)
+    except OSError:
+        log.exception("Could not save the reply for mapping batch %s", agent_run_id)
+        saved = "(not saved)"
+    log.warning(
+        "Mapping batch %s: reply has no chunk_results. Top-level keys=%s. Full reply: %s. Preview:\n%s",
+        agent_run_id, keys, saved, text[:REPLY_PREVIEW_CHARS],
+    )
 
 
 def _record_failure(agent_run_id: int, chunk_ids: list[int], exc: Exception) -> None:

@@ -38,6 +38,16 @@ export const API_PATHS = {
     approve: (projectId: number | string, proposalId: number | string) =>
       `/api/projects/${projectId}/user-discovery/proposals/${proposalId}/approve`,
   },
+  techDiscovery: {
+    overview: (projectId: number | string) => `/api/projects/${projectId}/tech-discovery`,
+    runs: (projectId: number | string) => `/api/projects/${projectId}/tech-discovery/runs`,
+    regenerate: (projectId: number | string, checkpointId: number | string) =>
+      `/api/projects/${projectId}/tech-discovery/checkpoints/${checkpointId}/regenerate`,
+    input: (projectId: number | string, checkpointId: number | string) =>
+      `/api/projects/${projectId}/tech-discovery/checkpoints/${checkpointId}/input`,
+    approve: (projectId: number | string, proposalId: number | string) =>
+      `/api/projects/${projectId}/tech-discovery/proposals/${proposalId}/approve`,
+  },
   mom: {
     transcripts: "/api/mom/transcripts",
     minutes: "/api/mom/minutes",

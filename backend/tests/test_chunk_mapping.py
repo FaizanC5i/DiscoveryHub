@@ -153,7 +153,13 @@ def test_job_maps_chunks_and_each_mapping_points_at_its_exact_quote(seeded, fake
         assert len(evidence) == 3
         for row in evidence:
             assert seeded["content_text"][row.evidence_start_char : row.evidence_end_char] == row.evidence_quote
-        run = db.query(AgentRun).filter(AgentRun.project_id == seeded["project_id"]).one()
+        # run_type scopes this to the Helper Agent's own mapping run. Without it, this query can
+        # also catch the User/Tech Discovery runs that auto-start once mapping finishes (see
+        # chunk_mapping_service._start_discovery_if_ready), which are a different row entirely.
+        run = db.query(AgentRun).filter(
+            AgentRun.project_id == seeded["project_id"],
+            AgentRun.run_type == "checkpoint_mapping",
+        ).one()
         assert run.status == "succeeded"
         assert run.chunk_count == 4
         assert run.model == "test-model"
