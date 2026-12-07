@@ -1,6 +1,6 @@
 """
-The User Discovery agent: how it is called, what its answer must look like, and how each
-written opinion is checked before it is stored.
+The pillar discovery agent (User Discovery or Tech Discovery): how it is called, what its
+answer must look like, and how each written opinion is checked before it is stored.
 
 Analogy: a specialist consultant. The case file goes in, and the opinion must come back in
 the agreed form. Each opinion is checked on its own. A bad opinion is set aside and the others
@@ -9,19 +9,27 @@ are kept. Evidence the consultant cites from outside the case file is dropped.
 The answer arrives wrapped. The platform's `message` is a JSON string whose `chunk_results`
 key holds another JSON string, which holds `proposals`. We unwrap it layer by layer and read
 nothing else.
+
+Which agent is called, and the request prefix it expects, come from an AgentSpec
+(agent_specs.py). Everything below is the same for User Discovery and Tech Discovery.
 """
 
 import json
+import logging
+import time
 import urllib.request
 from dataclasses import dataclass, field
 from urllib.error import HTTPError, URLError
 
 from app.core.config import get_settings
+from app.services.answers.agent_specs import USER_SPEC, AgentSpec
+
+log = logging.getLogger(__name__)
 
 PENDING_APPROVAL = "Pending Approval"
 NEEDS_CLARIFICATION = "Needs Clarification"
 AGENT_STATUSES = (PENDING_APPROVAL, NEEDS_CLARIFICATION)
-REQUEST_PREFIX = "USER DISCOVERY REQUEST\n"
+REQUEST_PREFIX = USER_SPEC.request_prefix  # kept for callers that still read the old constant
 MAX_UNWRAP_DEPTH = 4
 
 
@@ -69,17 +77,24 @@ class ParseResult:
     warnings: list[str] = field(default_factory=list)
 
 
-def call_user_agent(batch: dict) -> dict:
-    """Sends one request and returns the platform's decoded response, unchanged."""
+def call_user_agent(batch: dict, spec: AgentSpec = USER_SPEC) -> dict:
+    """Sends one request and returns the platform's decoded response, unchanged.
+
+    spec picks which agent is called (User Discovery by default, or Tech Discovery) and
+    which request prefix, Agent5i name, and timeout setting apply.
+    """
     settings = get_settings()
     if not (settings.agent5i_webhook_url and settings.agent5i_username and settings.agent5i_password):
         raise AgentCallError("Agent5i is not configured. Set the AGENT5I_* values in backend/.env.")
 
+    agent_name = getattr(settings, spec.agent_name_setting)
+    timeout_seconds = getattr(settings, spec.timeout_setting)
+    source_text = spec.request_prefix + json.dumps(batch, ensure_ascii=False)
     body = {
         "username": settings.agent5i_username,
         "password": settings.agent5i_password,
-        "name": settings.agent5i_user_agent_name,
-        settings.agent5i_source_input_name: REQUEST_PREFIX + json.dumps(batch, ensure_ascii=False),
+        "name": agent_name,
+        settings.agent5i_source_input_name: source_text,
     }
     request = urllib.request.Request(
         settings.agent5i_webhook_url,
@@ -87,19 +102,30 @@ def call_user_agent(batch: dict) -> dict:
         headers={"Content-Type": "application/json", "Accept": "application/json"},
         method="POST",
     )
+    log.info(
+        "%s request -> %s (project %s, %d checkpoint(s), %d characters, timeout %ds)",
+        spec.label, agent_name, batch.get("project_id"), len(batch.get("checkpoints", [])),
+        len(source_text), timeout_seconds,
+    )
+    started = time.monotonic()
     try:
-        with urllib.request.urlopen(request, timeout=settings.user_agent_timeout_seconds) as reply:
+        with urllib.request.urlopen(request, timeout=timeout_seconds) as reply:
             raw = reply.read().decode("utf-8")
     except HTTPError as exc:
+        log.warning("%s error <- %s: HTTP %d after %.1fs", spec.label, agent_name, exc.code, time.monotonic() - started)
         raise AgentCallError(f"Agent5i returned HTTP {exc.code}.") from exc
     except (URLError, OSError) as exc:
+        log.warning("%s unreachable <- %s after %.1fs: %s", spec.label, agent_name, time.monotonic() - started, exc)
         raise AgentCallError(f"Agent5i could not be reached: {exc}") from exc
+    log.info("%s reply <- %s in %.1fs (%d bytes)", spec.label, agent_name, time.monotonic() - started, len(raw))
 
     try:
         data = json.loads(raw)
     except json.JSONDecodeError as exc:
+        log.warning("%s reply is not JSON. Preview: %s", spec.label, raw[:500])
         raise ContractError("Agent5i response is not JSON.") from exc
     if not isinstance(data, dict) or data.get("success") is not True:
+        log.warning("%s reply reported success=%r. Preview: %s", spec.label, data.get("success") if isinstance(data, dict) else None, raw[:500])
         raise AgentCallError("Agent5i reported an unsuccessful run.")
     return data
 

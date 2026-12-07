@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   approveProposal,
+  type DiscoveryPillarKey,
   getUserDiscovery,
   regenerateCheckpoint,
   startUserDiscoveryRun,
@@ -17,7 +18,8 @@ function messageOf(err: unknown): string {
   return err instanceof Error ? err.message : "Something went wrong. Please try again.";
 }
 
-export function useUserDiscovery(projectId: number) {
+/** Loads and drives one discovery agent's checklist. pillar "user" (default) or "tech". */
+export function useUserDiscovery(projectId: number, pillar: DiscoveryPillarKey = "user") {
   const [overview, setOverview] = useState<UserDiscoveryOverview | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [watching, setWatching] = useState(false);
@@ -25,7 +27,7 @@ export function useUserDiscovery(projectId: number) {
 
   const load = useCallback(async () => {
     try {
-      const next = await getUserDiscovery(projectId);
+      const next = await getUserDiscovery(projectId, pillar);
       setOverview(next);
       setError(null);
       if (next.running) setWatching(true);
@@ -34,7 +36,7 @@ export function useUserDiscovery(projectId: number) {
       setError(messageOf(err));
       return null;
     }
-  }, [projectId]);
+  }, [projectId, pillar]);
 
   useEffect(() => {
     void load();
@@ -73,12 +75,12 @@ export function useUserDiscovery(projectId: number) {
     overview,
     error,
     busy,
-    startRun: () => perform(() => startUserDiscoveryRun(projectId), true),
+    startRun: () => perform(() => startUserDiscoveryRun(projectId, pillar), true),
     regenerate: (checkpointId: number) =>
-      perform(() => regenerateCheckpoint(projectId, checkpointId), true),
+      perform(() => regenerateCheckpoint(projectId, checkpointId, pillar), true),
     submitInput: (checkpointId: number, text: string) =>
-      perform(() => submitOwnerInput(projectId, checkpointId, text), true),
+      perform(() => submitOwnerInput(projectId, checkpointId, text, pillar), true),
     approve: (proposalId: number, overrideText?: string) =>
-      perform(() => approveProposal(projectId, proposalId, overrideText), false),
+      perform(() => approveProposal(projectId, proposalId, overrideText, pillar), false),
   };
 }

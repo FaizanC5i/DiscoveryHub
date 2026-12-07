@@ -1,8 +1,13 @@
 """
-Owner decisions on the User Discovery answers: approve a proposal, and build the review cards.
+Owner decisions on a pillar's discovery answers (User Discovery or Tech Discovery): approve a
+proposal, and build the review cards.
 
 Analogy: the sign-off desk. Only the project owner can sign. Signing creates a numbered version,
 updates the current answer, and keeps the evidence that backed it. Old versions are never changed.
+
+approve_proposal itself does not care which pillar the checkpoint belongs to: it is found by
+proposal_id, which is already specific. build_overview defaults to spec=USER_SPEC and takes
+spec=TECH_SPEC to build the Tech Discovery review cards instead.
 """
 
 import json
@@ -22,6 +27,7 @@ from app.db.models import (
     ProjectCheckpointAnswer,
     ProposalEvidence,
 )
+from app.services.answers.agent_specs import USER_SPEC, AgentSpec
 from app.services.answers.answer_pipeline import is_running
 from app.services.answers.common import ReviewError, answer_summary, latest_version_number, require_owner
 from app.services.answers.user_context import (
@@ -107,10 +113,10 @@ def approve_proposal(
     return {"proposal_id": proposal.id, "checkpoint_answer_id": answer.id, "version_number": version.version_number}
 
 
-def build_overview(db: Session, project_id: int) -> dict:
-    defs = sorted(active_user_checkpoints(db).values(), key=lambda cp: (cp.sort_order, cp.id))
+def build_overview(db: Session, project_id: int, spec: AgentSpec = USER_SPEC) -> dict:
+    defs = sorted(active_user_checkpoints(db, spec).values(), key=lambda cp: (cp.sort_order, cp.id))
     evidence: dict[int, dict[int, dict]] = defaultdict(dict)
-    for row in project_mapping_rows(db, project_id):
+    for row in project_mapping_rows(db, project_id, spec=spec):
         evidence[row["checkpoint_id"]].setdefault(row["chunk_id"], {
             "chunk_id": row["chunk_id"],
             "source_title": row["source_title"],
@@ -135,7 +141,7 @@ def build_overview(db: Session, project_id: int) -> dict:
         })
 
     return {
-        "running": is_running(project_id),
+        "running": is_running(project_id, spec),
         "pending_mapping_chunks": pending_mapping_count(db, project_id),
         "failed_mapping_chunks": failed_mapping_count(db, project_id),
         "checkpoints": cards,
