@@ -192,6 +192,16 @@ export function InfoIcon(props: IconProps) {
   );
 }
 
+/** Two ticks: "approve all". */
+export function CheckAllIcon(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <path d="m2 12 5 5L18 6" />
+      <path d="m12 15 2 2L22 7" />
+    </BaseIcon>
+  );
+}
+
 export function ChecklistIcon(props: IconProps) {
   return (
     <BaseIcon {...props}>

@@ -26,6 +26,7 @@ export const badgeClass = {
   success: `${badgeBase} bg-(--color-status-success-light) text-(--color-green-700)`,
   warning: `${badgeBase} bg-(--color-status-warning-light) text-(--color-yellow-700)`,
   error: `${badgeBase} bg-(--color-status-error-light) text-(--color-red-700)`,
+  violet: `${badgeBase} bg-(--color-badge-violet-bg) text-(--color-badge-violet-fg)`,
 };
 
 /** Larger badge used in the summary card. */

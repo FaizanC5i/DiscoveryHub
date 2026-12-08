@@ -64,7 +64,7 @@ class ParsedProposal:
     proposed_answer: str
     agent_status: str
     is_completed: bool
-    completion_score: float
+    completion_score: float | None  # None when the agent sent no score (the status still decides completion)
     missing_information: list[str]
     clarification_questions: list[str]
     evidence: list[ParsedEvidence] = field(default_factory=list)
@@ -149,6 +149,9 @@ def _unwrap(value, depth: int) -> dict:
     if isinstance(value, dict):
         if isinstance(value.get("proposals"), list):
             return value
+        # The Tech Discovery agent names its list checkpoint_results. Same items, same fields.
+        if isinstance(value.get("checkpoint_results"), list):
+            return {**value, "proposals": value["checkpoint_results"]}
         if "chunk_results" in value:
             return _unwrap(value["chunk_results"], depth + 1)
     raise ContractError("Agent final output has no proposals list.")
@@ -200,8 +203,8 @@ def _validate(raw: dict, checkpoint: SentCheckpoint, warnings: list[str]) -> Par
     completed = status == PENDING_APPROVAL
 
     score = raw.get("completion_score")
-    if isinstance(score, bool) or not isinstance(score, (int, float)) or not 0 <= score <= 1:
-        raise ContractError("completion_score must be a number from 0 to 1.")
+    if score is not None and (isinstance(score, bool) or not isinstance(score, (int, float)) or not 0 <= score <= 1):
+        raise ContractError("completion_score must be a number from 0 to 1 when it is sent.")
 
     evidence: list[ParsedEvidence] = []
     for entry in _as_list(raw.get("evidence")):
@@ -213,7 +216,9 @@ def _validate(raw: dict, checkpoint: SentCheckpoint, warnings: list[str]) -> Par
                 f"{checkpoint.code}: cited chunk {entry.get('chunk_id')!r} was not sent for this checkpoint; ignored."
             )
             continue
-        evidence.append(ParsedEvidence(chunk_id=chunk_id, reason=str(entry.get("reason") or "").strip()))
+        # The Tech agent calls the reason "supporting_information".
+        reason = entry.get("reason") or entry.get("supporting_information") or ""
+        evidence.append(ParsedEvidence(chunk_id=chunk_id, reason=str(reason).strip()))
 
     return ParsedProposal(
         checkpoint_id=checkpoint.id,
@@ -221,7 +226,7 @@ def _validate(raw: dict, checkpoint: SentCheckpoint, warnings: list[str]) -> Par
         proposed_answer=text,
         agent_status=status,
         is_completed=completed,
-        completion_score=round(float(score), 2),
+        completion_score=round(float(score), 2) if score is not None else None,
         missing_information=_strings(raw.get("missing_information")),
         clarification_questions=_strings(raw.get("clarification_questions")),
         evidence=evidence,

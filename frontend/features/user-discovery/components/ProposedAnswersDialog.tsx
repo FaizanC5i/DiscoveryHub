@@ -122,6 +122,7 @@ function ProposedAnswersList({ projectId }: { projectId: number }) {
         <CheckpointReviewPanel
           key={selected.checkpoint.id}
           card={selected}
+          projectId={projectId}
           busy={ud.busy}
           error={ud.error}
           onClose={() => setOpenId(null)}

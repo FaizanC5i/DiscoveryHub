@@ -1,20 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { InfoIcon } from "@/components/icons";
+import { CheckAllIcon, InfoIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Spinner } from "@/components/ui/Spinner";
 import { cn } from "@/lib/cn";
-import { FEATURED } from "../constants/featuredCheckpoints";
 import { useUserDiscovery } from "../hooks/useUserDiscovery";
 import type { DiscoveryPillarKey } from "../services/userDiscoveryService";
 import type { CheckpointCard } from "../types/userDiscovery";
 import { CheckpointReviewPanel } from "./CheckpointReviewPanel";
-import { type ReviewState, reviewStateOf } from "../utils/cardStatus";
-
-const FEATURED_CODES = new Set<string>(Object.values(FEATURED));
+import { ACCENT_BY_STATE, reviewStateOf, statusOf } from "../utils/cardStatus";
 
 const PILLAR_LABEL: Record<DiscoveryPillarKey, string> = {
   user: "User Discovery",
@@ -23,30 +20,8 @@ const PILLAR_LABEL: Record<DiscoveryPillarKey, string> = {
 
 type Filter = "open" | "all";
 
-/** Left accent per review state: red = not answered, yellow = needs approval, green = approved. */
-const ACCENT: Record<ReviewState, string> = {
-  "not-answered": "border-l-(--color-status-error)",
-  "needs-approval": "border-l-(--color-status-warning)",
-  approved: "border-l-(--color-status-success)",
-};
-
 function isApproved(card: CheckpointCard): boolean {
   return card.current_answer?.status === "APPROVED";
-}
-
-function gapOf(card: CheckpointCard): { label: string; tone: "error" | "warning" | "success" } {
-  switch (reviewStateOf(card)) {
-    case "approved":
-      return { label: "Answered", tone: "success" };
-    case "needs-approval":
-      return card.pending_proposal?.agent_status === "Needs Clarification"
-        ? { label: "Clarification needed", tone: "warning" }
-        : { label: "Needs approval", tone: "warning" };
-    case "not-answered":
-      return card.chunk_count === 0
-        ? { label: "Critical gap", tone: "error" }
-        : { label: "Not answered", tone: "error" };
-  }
 }
 
 function missingTextOf(card: CheckpointCard): string {
@@ -75,10 +50,8 @@ export function UserDiscoveryChecklist({ projectId, layout = "carousel", pillar 
   const [openId, setOpenId] = useState<number | null>(null);
   const [filter, setFilter] = useState<Filter>("open");
 
-  // Featured cards are shown on the Overview page, so the User checklist leaves them out.
-  const cards = (ud.overview?.checkpoints ?? []).filter(
-    (c) => pillar !== "user" || !FEATURED_CODES.has(c.checkpoint.code),
-  );
+  // Every active checkpoint of the pillar, so these counts match the database and the scores.
+  const cards = ud.overview?.checkpoints ?? [];
   const selected = cards.find((c) => c.checkpoint.id === openId) ?? null;
   const answeredCount = cards.filter(isApproved).length;
   const needsAttention = (c: CheckpointCard) => !isApproved(c) || c.pending_proposal !== null;
@@ -86,6 +59,15 @@ export function UserDiscoveryChecklist({ projectId, layout = "carousel", pillar 
   const criticalCount = cards.filter((c) => !isApproved(c) && c.chunk_count === 0).length;
   const percent = cards.length ? Math.round((answeredCount / cards.length) * 100) : 0;
   const visible = filter === "open" ? cards.filter(needsAttention) : cards;
+
+  const pendingTotal = cards.filter((c) => c.pending_proposal !== null).length;
+
+  async function handleApproveAll() {
+    if (pendingTotal === 0) return;
+    const noun = pendingTotal === 1 ? "proposed answer" : "proposed answers";
+    if (!window.confirm(`Approve all ${pendingTotal} ${noun} in the ${label} without reviewing each one?`)) return;
+    await ud.approveAll();
+  }
 
   async function handleApprove(proposalId: number, text: string, proposedText: string) {
     const edited = text.trim() !== proposedText.trim();
@@ -126,6 +108,16 @@ export function UserDiscoveryChecklist({ projectId, layout = "carousel", pillar 
           >
             <InfoIcon className="size-5" />
           </span>
+          <button
+            type="button"
+            onClick={handleApproveAll}
+            disabled={pendingTotal === 0 || ud.busy}
+            aria-label={`Approve all ${pendingTotal} proposed answers`}
+            title={pendingTotal === 0 ? "No proposals waiting for approval" : "Approve all proposed answers"}
+            className="ml-auto inline-flex size-8 shrink-0 items-center justify-center rounded-control text-icon hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-border-brand-strong disabled:opacity-40"
+          >
+            <CheckAllIcon className="size-4" />
+          </button>
         </div>
       </div>
 
@@ -180,27 +172,26 @@ export function UserDiscoveryChecklist({ projectId, layout = "carousel", pillar 
           )}
         >
           {visible.map((card) => {
-            const gap = gapOf(card);
+            const status = statusOf(card);
+            const state = reviewStateOf(card);
             const approved = isApproved(card);
             const sources = sourcesOf(card);
             return (
               <li key={card.checkpoint.id} className={stacked ? "flex" : "flex shrink-0"}>
                 <article
                   aria-labelledby={`question-${card.checkpoint.id}`}
-                  data-review-state={reviewStateOf(card)}
+                  data-review-state={state}
                   onClick={() => setOpenId(card.checkpoint.id)}
                   className={cn(
                     "flex cursor-pointer flex-col gap-3 rounded-card hover:border-border-brand-strong border border-l-4 border-border-disabled bg-surface p-5",
                     stacked ? "w-full" : "w-90 shrink-0 snap-start",
-                    ACCENT[reviewStateOf(card)],
+                    ACCENT_BY_STATE[state],
                   )}
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <p className="text-caption font-semibold text-fg-muted">
-                      {card.checkpoint.code} · {!approved ? "OPEN" : card.pending_proposal ? "NEW PROPOSAL" : "ANSWERED"}
-                    </p>
-                    <Badge tone={gap.tone} className="rounded-full px-3">
-                      {gap.label}
+                    <p className="text-caption font-semibold text-fg-muted">{card.checkpoint.code}</p>
+                    <Badge tone={status.tone} className="rounded-full px-3">
+                      {status.label}
                     </Badge>
                   </div>
 
@@ -239,6 +230,9 @@ export function UserDiscoveryChecklist({ projectId, layout = "carousel", pillar 
         <CheckpointReviewPanel
           key={selected.checkpoint.id}
           card={selected}
+          agentName={label}
+          projectId={projectId}
+          pillar={pillar}
           busy={ud.busy}
           error={ud.error}
           onClose={() => setOpenId(null)}

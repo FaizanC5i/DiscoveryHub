@@ -9,6 +9,7 @@ import { DiscoveryProgressCard } from "@/features/discovery/components/Discovery
 import { useDiscoveryProgress } from "@/features/discovery/hooks/useDiscoveryProgress";
 import { UserDiscoveryChecklist } from "@/features/user-discovery/components/UserDiscoveryChecklist";
 import { usePendingProposalCount } from "@/features/user-discovery/hooks/usePendingProposalCount";
+import { useUserDiscovery } from "@/features/user-discovery/hooks/useUserDiscovery";
 import { useLiveSources } from "../hooks/useLiveSources";
 import { useSourceSearch } from "../hooks/useSourceSearch";
 import { createNote } from "../services/contextService";
@@ -20,7 +21,7 @@ import { ContextActions } from "./ContextActions";
 import { ContextEntryList } from "./ContextEntryList";
 import { ContextFilters } from "./ContextFilters";
 import { NoteDetailDialog } from "./NoteDetailDialog";
-import { ProcessingPanel } from "./ProcessingIndicator";
+import { AnalyzingIndicator, ProcessingPanel } from "./ProcessingIndicator";
 
 interface ContextLibraryProps {
   projectId: number;
@@ -33,7 +34,9 @@ interface ContextLibraryProps {
  * Sources come from the server. Notes are created, opened, and edited through the same API.
  */
 export function ContextLibrary({ projectId, sources: serverSources, onHide }: ContextLibraryProps) {
-  const { sources, addSaved } = useLiveSources(projectId, serverSources);
+  // The library stays in its analyzing state until the agent has answered, not just until mapping ends.
+  const { analysisActive } = useUserDiscovery(projectId);
+  const { sources, addSaved } = useLiveSources(projectId, serverSources, analysisActive);
   const router = useRouter();
   const [isNoteDialogOpen, setIsNoteDialogOpen] = useState(false);
   const [isChecklistOpen, setIsChecklistOpen] = useState(false);
@@ -118,6 +121,11 @@ export function ContextLibrary({ projectId, sources: serverSources, onHide }: Co
           <span className="text-caption text-fg-muted">{sources.length} total</span>
         </div>
         {workingCount > 0 ? <ProcessingPanel count={workingCount} /> : null}
+        {workingCount === 0 && analysisActive ? (
+          <div className="rounded-card bg-page p-4">
+            <AnalyzingIndicator />
+          </div>
+        ) : null}
         {searchError ? (
           <p role="alert" className="text-caption text-error">
             {searchError}

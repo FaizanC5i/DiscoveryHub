@@ -5,8 +5,8 @@ export function toPercent(part: number, total: number): number {
   return total === 0 ? 0 : Math.round((part / total) * 100);
 }
 
-/** Pillars with live data. The headline counts only these, so placeholder pillars do not move it. */
-const COUNTED_PILLARS: Pillar["id"][] = ["USER"];
+/** Pillars with live data from the database. The headline counts only these, so placeholder pillars do not move it. */
+const COUNTED_PILLARS: Pillar["id"][] = ["USER", "TECH"];
 
 /** Project totals. Only checkpoints approved by a person count as verified. */
 export function getDiscoveryStats(pillars: Pillar[]): DiscoveryStats {
@@ -22,6 +22,7 @@ export function getDiscoveryStats(pillars: Pillar[]): DiscoveryStats {
     unresolved: total - verified,
     criticalGaps: gaps.filter((g) => g.priority === "critical").length,
     noEvidence: gaps.filter((g) => g.status === "no-evidence").length,
-    awaitingReview: gaps.filter((g) => g.status === "awaiting-review").length,
+    // Both a first proposal and an updated answer wait for a person's approval.
+    awaitingReview: gaps.filter((g) => g.status === "awaiting-review" || g.status === "updated-after-approval").length,
   };
 }

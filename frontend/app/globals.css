@@ -67,6 +67,8 @@
   --color-badge-warning-fg: var(--color-yellow-700);
   --color-badge-error-bg: var(--color-status-error-light);
   --color-badge-error-fg: var(--color-red-700);
+  --color-badge-violet-bg: var(--color-status-info-light);
+  --color-badge-violet-fg: var(--color-status-info);
 
   /*
    * Brand panel (login and sign up). The panel is always dark, in both themes,

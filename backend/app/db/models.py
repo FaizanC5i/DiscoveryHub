@@ -265,6 +265,9 @@ class ContextChunk(Base):
     mapping_attempts: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
     mapped_at: Mapped[datetime | None] = mapped_column(DATETIME2, nullable=True)
     mapping_error: Mapped[str | None] = mapped_column(NVARCHAR(length="max"), nullable=True)
+    # When the mapping job claimed this chunk (set with IN_PROGRESS). A claim older than the stale
+    # limit belongs to a job that died, and it is reset so the chunk can be retried.
+    mapping_claimed_at: Mapped[datetime | None] = mapped_column(DATETIME2, nullable=True)
 
 
 class DiscoveryPillar(Base):
