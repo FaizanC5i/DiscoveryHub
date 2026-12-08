@@ -22,7 +22,7 @@ function messageOf(err: unknown): string {
   return err instanceof Error ? err.message : "Something went wrong. Please try again.";
 }
 
-/** Loads and drives one discovery agent's checklist. pillar "user" (default) or "tech". */
+/** Loads and drives one discovery agent's checklist. pillar "user" (default), "tech" or "data". */
 export function useUserDiscovery(projectId: number, pillar: DiscoveryPillarKey = "user") {
   const [overview, setOverview] = useState<UserDiscoveryOverview | null>(null);
   const [error, setError] = useState<string | null>(null);

@@ -18,7 +18,7 @@ interface DiscoveryHubViewProps {
 
 /** Pillars that have an agent checklist map to that agent; the rest have no questions to open. */
 function pillarKeyOf(pillarId: string): DiscoveryPillarKey {
-  return pillarId === "TECH" ? "tech" : "user";
+  return pillarId === "TECH" ? "tech" : pillarId === "DATA" ? "data" : "user";
 }
 
 /** The Discovery Hub tab. The project header and tab bar come from the project layout. */

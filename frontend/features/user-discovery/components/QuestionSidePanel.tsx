@@ -8,7 +8,7 @@ interface QuestionSidePanelProps {
   projectId: number;
   /** Checkpoint code of the question that was clicked, e.g. "USR-03" or "TEC-01". */
   code: string;
-  /** Which agent owns the question: "user" (default) or "tech". */
+  /** Which agent owns the question: "user" (default), "tech" or "data". */
   pillar?: DiscoveryPillarKey;
   onClose: () => void;
   /** Called after an answer is approved or added, so the page can refresh its numbers. */
@@ -30,7 +30,7 @@ export function QuestionSidePanel({ projectId, code, pillar = "user", onClose, o
       projectId={projectId}
       pillar={pillar}
       card={card}
-      agentName={pillar === "tech" ? "Tech Discovery" : "User Discovery"}
+      agentName={pillar === "tech" ? "Tech Discovery" : pillar === "data" ? "Data Discovery" : "User Discovery"}
       busy={ud.busy}
       error={ud.error}
       onClose={onClose}

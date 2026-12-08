@@ -104,6 +104,10 @@ class Settings(BaseSettings):
     agent5i_tech_agent_name: str = "Tech Discovery"
     tech_agent_timeout_seconds: int = 300
 
+    # --- Agent5i Data Discovery agent, same webhook and login as the User Discovery agent ---
+    agent5i_data_agent_name: str = "Data Discovery Agent"
+    data_agent_timeout_seconds: int = 300
+
     # --- Agent5i Meeting Minutes agent (MoM assistant), same webhook and login as above ---
     mom_agent_name: str = "Meeting Minutes"
     mom_timeout_seconds: int = 300

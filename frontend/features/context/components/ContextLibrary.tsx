@@ -86,7 +86,7 @@ export function ContextLibrary({ projectId, sources: serverSources, onHide }: Co
             <button
               type="button"
               onClick={() => setIsChecklistOpen(true)}
-              aria-label={`Open discovery checklists${pendingCount > 0 ? `, ${pendingCount} User proposal(s) waiting for approval` : ""}`}
+              aria-label={`Open discovery checklists${pendingCount > 0 ? `, ${pendingCount} proposal(s) waiting for approval` : ""}`}
               title="Discovery checklists"
               className="relative inline-flex size-9 shrink-0 items-center justify-center rounded-control text-icon hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-border-brand-strong"
             >
@@ -150,6 +150,7 @@ export function ContextLibrary({ projectId, sources: serverSources, onHide }: Co
         <div className="flex flex-col gap-8">
           <UserDiscoveryChecklist projectId={projectId} layout="stack" pillar="user" />
           <UserDiscoveryChecklist projectId={projectId} layout="stack" pillar="tech" />
+          <UserDiscoveryChecklist projectId={projectId} layout="stack" pillar="data" />
         </div>
       </Modal>
 

@@ -9,7 +9,7 @@ The format is the one the PRD agent's builder defined (their stand-alone PRD app
     revision_instruction     what to do in this action
     instructions             the evidence rules (approved answers only, 3 questions when missing)
     approved_user_discovery  [{checkpoint_code, name, approved_answer, evidence}]          User pillar
-    prd_checkpoints          [{id, code, name, question, description, is_approved, approved_answer}]  Tech pillar
+    prd_checkpoints          [{id, code, name, question, description, is_approved, approved_answer}]  non-User pillars (Tech, Data)
     prd_sections             the sections to write: [{id 1-25, code PRDS01.., title, key_contents, ...}]
     existing_sections        [{section_id, current_answer, is_approved, missing_information, clarification_history}]
     clarifications           the user's new answers for the target section [{id, question, answer}]
@@ -112,7 +112,8 @@ def user_answers(answers: list[dict]) -> list[dict]:
 
 
 def tech_answers(answers: list[dict]) -> list[dict]:
-    """Approved Tech Discovery answers, in the agent's prd_checkpoints shape (approved ones only)."""
+    """Approved answers of every non-User pillar (Tech, Data), in the agent's prd_checkpoints
+    shape (approved ones only)."""
     return [
         {
             "id": a.get("checkpoint_id"),

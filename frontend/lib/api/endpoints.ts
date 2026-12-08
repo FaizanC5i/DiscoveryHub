@@ -54,6 +54,19 @@ export const API_PATHS = {
     evidence: (projectId: number | string, checkpointId: number | string) =>
       `/api/projects/${projectId}/tech-discovery/checkpoints/${checkpointId}/evidence`,
   },
+  dataDiscovery: {
+    overview: (projectId: number | string) => `/api/projects/${projectId}/data-discovery`,
+    runs: (projectId: number | string) => `/api/projects/${projectId}/data-discovery/runs`,
+    regenerate: (projectId: number | string, checkpointId: number | string) =>
+      `/api/projects/${projectId}/data-discovery/checkpoints/${checkpointId}/regenerate`,
+    input: (projectId: number | string, checkpointId: number | string) =>
+      `/api/projects/${projectId}/data-discovery/checkpoints/${checkpointId}/input`,
+    approve: (projectId: number | string, proposalId: number | string) =>
+      `/api/projects/${projectId}/data-discovery/proposals/${proposalId}/approve`,
+    approveAll: (projectId: number | string) => `/api/projects/${projectId}/data-discovery/proposals/approve-all`,
+    evidence: (projectId: number | string, checkpointId: number | string) =>
+      `/api/projects/${projectId}/data-discovery/checkpoints/${checkpointId}/evidence`,
+  },
   mom: {
     transcripts: "/api/mom/transcripts",
     minutes: "/api/mom/minutes",

@@ -63,3 +63,15 @@ TECH_SPEC = AgentSpec(
     timeout_setting="tech_agent_timeout_seconds",
     lock_key="TECH",
 )
+
+DATA_SPEC = AgentSpec(
+    label="Data Discovery",
+    pillar_code="DATA",
+    db_agent_code="DATA_AGENT",
+    prompt_agent_code="DATA_DISCOVERY_AGENT",
+    prompt_pillar_code="DATA_DISCOVERY",
+    request_prefix="DATA DISCOVERY REQUEST\n",
+    agent_name_setting="agent5i_data_agent_name",
+    timeout_setting="data_agent_timeout_seconds",
+    lock_key="DATA",
+)

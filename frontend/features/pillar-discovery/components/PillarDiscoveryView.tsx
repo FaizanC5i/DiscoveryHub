@@ -11,7 +11,6 @@ import type { PhaseId } from "../types/pillar-discovery.types";
 import { getPillarProgress } from "../utils/pillar-progress";
 import { ChecklistCard } from "./ChecklistCard";
 import { GuidedDesignThinking } from "./GuidedDesignThinking";
-import { PillarChecklist } from "./PillarChecklist";
 import { PillarSubNav } from "./PillarSubNav";
 import { WorkflowNote } from "./WorkflowNote";
 
@@ -49,17 +48,10 @@ export function PillarDiscoveryView({ projectId, pillarId, sources }: PillarDisc
 
       <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         <ContextLibraryWorkspace projectId={Number(projectId)} sources={sources}>
-          {pillarId === "USER" || pillarId === "TECH" ? (
+          {pillarId === "USER" || pillarId === "TECH" || pillarId === "DATA" ? (
             <UserDiscoveryChecklist
               projectId={Number(projectId)}
-              pillar={pillarId === "TECH" ? "tech" : "user"}
-            />
-          ) : pillarId === "DATA" ? (
-            <PillarChecklist
-              title={`${pillar.name} checklist`}
-              description={pillar.description}
-              questions={pillar.questions}
-              progress={progress}
+              pillar={pillarId === "TECH" ? "tech" : pillarId === "DATA" ? "data" : "user"}
             />
           ) : (
             <ChecklistCard

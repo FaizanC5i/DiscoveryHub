@@ -6,7 +6,7 @@ export function toPercent(part: number, total: number): number {
 }
 
 /** Pillars with live data from the database. The headline counts only these, so placeholder pillars do not move it. */
-const COUNTED_PILLARS: Pillar["id"][] = ["USER", "TECH"];
+const COUNTED_PILLARS: Pillar["id"][] = ["USER", "TECH", "DATA"];
 
 /** Project totals. Only checkpoints approved by a person count as verified. */
 export function getDiscoveryStats(pillars: Pillar[]): DiscoveryStats {

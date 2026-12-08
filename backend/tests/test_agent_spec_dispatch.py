@@ -9,7 +9,7 @@ import json
 from dataclasses import dataclass
 
 from app.services.answers import user_agent
-from app.services.answers.agent_specs import TECH_SPEC, USER_SPEC
+from app.services.answers.agent_specs import DATA_SPEC, TECH_SPEC, USER_SPEC
 
 
 @dataclass
@@ -20,8 +20,10 @@ class FakeSettings:
     agent5i_source_input_name: str = "source_files"
     agent5i_user_agent_name: str = "User Discovery Agent"
     agent5i_tech_agent_name: str = "Tech Discovery"
+    agent5i_data_agent_name: str = "Data Discovery Agent"
     user_agent_timeout_seconds: int = 300
     tech_agent_timeout_seconds: int = 240
+    data_agent_timeout_seconds: int = 260
 
 
 class FakeReply:
@@ -71,8 +73,28 @@ def test_call_user_agent_uses_tech_spec_name_prefix_and_timeout(monkeypatch):
     assert captured["timeout"] == 240
 
 
+def test_call_user_agent_uses_data_spec_name_prefix_and_timeout(monkeypatch):
+    monkeypatch.setattr(user_agent, "get_settings", lambda: FakeSettings())
+    captured: dict = {}
+    _patch_urlopen(monkeypatch, captured)
+
+    user_agent.call_user_agent({"project_id": 1}, spec=DATA_SPEC)
+
+    assert captured["body"]["name"] == "Data Discovery Agent"
+    assert captured["body"]["source_files"].startswith("DATA DISCOVERY REQUEST\n")
+    assert captured["timeout"] == 260
+
+
 def test_user_and_tech_specs_do_not_share_identity():
     assert USER_SPEC.pillar_code != TECH_SPEC.pillar_code
     assert USER_SPEC.db_agent_code != TECH_SPEC.db_agent_code
     assert USER_SPEC.lock_key != TECH_SPEC.lock_key
     assert USER_SPEC.request_prefix != TECH_SPEC.request_prefix
+
+
+def test_all_three_specs_do_not_share_identity():
+    specs = [USER_SPEC, TECH_SPEC, DATA_SPEC]
+    assert len({s.pillar_code for s in specs}) == 3
+    assert len({s.db_agent_code for s in specs}) == 3
+    assert len({s.lock_key for s in specs}) == 3
+    assert len({s.request_prefix for s in specs}) == 3

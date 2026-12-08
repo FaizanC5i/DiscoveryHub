@@ -42,7 +42,7 @@ from app.db.session import get_session_factory
 from app.services import pillar_dispatch_service
 from app.services.agent_client import AgentError, call_helper_agent, call_with_retry
 from app.services.answers import answer_pipeline
-from app.services.answers.agent_specs import TECH_SPEC, USER_SPEC, AgentSpec
+from app.services.answers.agent_specs import DATA_SPEC, TECH_SPEC, USER_SPEC, AgentSpec
 from app.services.answers.user_context import STALE_CLAIM_SECONDS, pending_mapping_count
 from app.services.mapping_payload_service import build_mapping_request
 from app.services.mapping_validation_service import (
@@ -98,6 +98,7 @@ def run_mapping_job(chunk_ids: list[int]) -> None:
     for project_id, ids in claimed:
         _start_user_discovery_if_ready(project_id, ids)
         _start_tech_discovery_if_ready(project_id, ids)
+        _start_data_discovery_if_ready(project_id, ids)
 
 
 def recover_stale_claims(db: Session, older_than_seconds: int = STALE_CLAIM_SECONDS) -> int:
@@ -206,11 +207,16 @@ def _start_tech_discovery_if_ready(project_id: int, chunk_ids: list[int]) -> Non
     _start_discovery_if_ready(TECH_SPEC, project_id, chunk_ids)
 
 
+def _start_data_discovery_if_ready(project_id: int, chunk_ids: list[int]) -> None:
+    """After mapping finishes, start a Data Discovery run on the chunks this job just mapped."""
+    _start_discovery_if_ready(DATA_SPEC, project_id, chunk_ids)
+
+
 def _start_discovery_if_ready(spec: AgentSpec, project_id: int, chunk_ids: list[int]) -> None:
     """
-    After mapping finishes, start spec's run (User Discovery or Tech Discovery) on the chunks
+    After mapping finishes, start spec's run (User, Tech or Data Discovery) on the chunks
     this job just mapped, if no chunk is still pending and no run of that same agent is already
-    in progress. A User run and a Tech run on the same project may run at the same time; each
+    in progress. Runs of different pillars on the same project may run at the same time; each
     only ever touches its own pillar's checkpoints. Failures here are logged and never affect
     the mapping outcome.
     """

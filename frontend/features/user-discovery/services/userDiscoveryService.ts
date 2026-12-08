@@ -2,12 +2,16 @@ import { apiRequest } from "@/lib/api/client";
 import { API_PATHS } from "@/lib/api/endpoints";
 import type { ApprovalResult, CheckpointEvidence, UserDiscoveryOverview } from "../types/userDiscovery";
 
-/** Which discovery agent's routes to call. "user" is the default; "tech" is the Tech Discovery agent. */
-export type DiscoveryPillarKey = "user" | "tech";
+/**
+ * Which discovery agent's routes to call. "user" is the default; "tech" is the Tech Discovery
+ * agent and "data" is the Data Discovery agent.
+ */
+export type DiscoveryPillarKey = "user" | "tech" | "data";
 
 const ROUTES = {
   user: API_PATHS.userDiscovery,
   tech: API_PATHS.techDiscovery,
+  data: API_PATHS.dataDiscovery,
 } as const;
 
 /**
