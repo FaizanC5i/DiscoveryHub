@@ -57,16 +57,18 @@ function checklistPillar(base: Pillar, cards: CheckpointCard[]): Pillar {
 /**
  * Project, user, pillars with gaps, and context sources.
  * Each pillar's score (approved / total checkpoints) comes from GET /api/projects/{projectId}/discovery-scores.
- * The User gaps come from GET /api/projects/{projectId}/user-discovery and the Tech gaps from
- * GET /api/projects/{projectId}/tech-discovery. Data has no checkpoints yet, so it shows 0 of 0 and no gaps.
+ * The User gaps come from GET /api/projects/{projectId}/user-discovery, the Tech gaps from
+ * GET /api/projects/{projectId}/tech-discovery, and the Data gaps from
+ * GET /api/projects/{projectId}/data-discovery.
  */
 export async function getDiscoveryOverview(projectId: string): Promise<DiscoveryOverview> {
   const id = Number(projectId);
-  const [project, me, userOverview, techOverview, scores] = await Promise.all([
+  const [project, me, userOverview, techOverview, dataOverview, scores] = await Promise.all([
     apiRequest<Project>(API_PATHS.projects.detail(id)),
     apiRequest<User>(API_PATHS.auth.me),
     getUserDiscovery(id, "user"),
     getUserDiscovery(id, "tech"),
+    getUserDiscovery(id, "data"),
     getDiscoveryScores(projectId),
   ]);
   const pillars = placeholderPillars.map((pillar): Pillar => {
@@ -74,6 +76,7 @@ export async function getDiscoveryOverview(projectId: string): Promise<Discovery
     const base =
       pillar.id === "USER" ? checklistPillar(pillar, userOverview.checkpoints)
       : pillar.id === "TECH" ? checklistPillar(pillar, techOverview.checkpoints)
+      : pillar.id === "DATA" ? checklistPillar(pillar, dataOverview.checkpoints)
       : { ...pillar, gaps: [] };
     // The score endpoint counts approved checkpoints for every pillar, so it is the number to show.
     return { ...base, verified: score?.approved ?? base.verified, total: score?.total ?? base.total };

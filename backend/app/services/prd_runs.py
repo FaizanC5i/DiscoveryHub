@@ -5,8 +5,9 @@ Everything else about the PRD is the BRD code with code="PRD" (brd_service): the
 proposals, clarifications, versions and screens. Only the agent differs: the PRD Generation Agent
 takes one JSON request (prd_agent_io.build_payload) and answers with a sections array.
 
-Input: the project's APPROVED answers of the PRD's pillars (artifact_type_pillars: User + Tech).
-User answers go in approved_user_discovery, Tech answers in prd_checkpoints.
+Input: the project's APPROVED answers of the PRD's pillars (artifact_type_pillars: User, Tech
+and Data). User answers go in approved_user_discovery; every other pillar's answers (Tech, Data)
+go in prd_checkpoints.
 
 Flow (same as the PRD agent builder's stand-alone app):
 1. generate    -> the 25 sections are sent 3 per call (prd_batch_size), a few calls at a time
@@ -53,7 +54,9 @@ def _definition(section: ProjectArtifactSection) -> dict:
 
 
 def _sources(db: Session, project_id: int, checkpoint_ids: set[int] | None = None, first: set[str] | None = None):
-    """(all approved answers, User answers, Tech answers). Codes in `first` are listed first."""
+    """(all approved answers, User answers, every other pillar's answers). Codes in `first` are
+    listed first. "tech" here means everything that isn't User Discovery (Tech and Data today),
+    so a new non-User pillar added to artifact_type_pillars needs no change here."""
     answers = brd.approved_answers(db, project_id, checkpoint_ids, code=CODE)
     if first:
         answers = sorted(answers, key=lambda a: a["code"] not in first)  # stable: keeps the order otherwise

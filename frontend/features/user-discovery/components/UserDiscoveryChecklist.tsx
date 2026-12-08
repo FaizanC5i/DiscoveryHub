@@ -16,6 +16,7 @@ import { ACCENT_BY_STATE, reviewStateOf, statusOf } from "../utils/cardStatus";
 const PILLAR_LABEL: Record<DiscoveryPillarKey, string> = {
   user: "User Discovery",
   tech: "Tech Discovery",
+  data: "Data Discovery",
 };
 
 type Filter = "open" | "all";
@@ -38,7 +39,7 @@ interface UserDiscoveryChecklistProps {
   projectId: number;
   /** "carousel": cards scroll sideways on the page. "stack": cards stack and scroll down (used in the modal). */
   layout?: "carousel" | "stack";
-  /** Which agent's checkpoints to list. "user" (default) or "tech". */
+  /** Which agent's checkpoints to list. "user" (default), "tech" or "data". */
   pillar?: DiscoveryPillarKey;
 }
 
