@@ -7,7 +7,7 @@ import type { Source } from "../types/source";
 import { deleteSource, reprocessSource } from "../services/contextService";
 import { formatFileSize } from "../utils/fileValidation";
 import { isWorking } from "../utils/sourceFilters";
-import { ShimmerBar } from "./ProcessingIndicator";
+import { AnalyzingIndicator } from "./ProcessingIndicator";
 import { SourceStatusBadge } from "./SourceStatusBadge";
 
 interface SourceItemProps {
@@ -49,7 +49,7 @@ export function SourceItem({ projectId, source }: SourceItemProps) {
         <SourceStatusBadge status={source.processing_status} mappingPending={source.mapping_pending} />
       </div>
 
-      {isWorking(source) ? <ShimmerBar /> : null}
+      {isWorking(source) ? <AnalyzingIndicator /> : null}
 
       {source.failure_reason ? <p className="text-caption text-error">{source.failure_reason}</p> : null}
       {error ? (

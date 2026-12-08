@@ -11,8 +11,9 @@ here defaults to USER_SPEC, so existing User Discovery callers are unaffected.
 
 import json
 from dataclasses import dataclass
+from datetime import timedelta
 
-from sqlalchemy import func, select, true
+from sqlalchemy import and_, func, null, or_, select, true
 from sqlalchemy.orm import Session
 
 from app.core.time import utc_now
@@ -38,6 +39,10 @@ DB_AGENT_CODE = USER_SPEC.db_agent_code
 PROMPT_AGENT_CODE = USER_SPEC.prompt_agent_code
 PROMPT_PILLAR_CODE = USER_SPEC.prompt_pillar_code
 PENDING_MAPPING_STATUSES = ("PENDING", "IN_PROGRESS")
+# A mapping claim older than this belongs to a job that died (a restart or timeout). It is recovered and
+# no longer blocks answering. It must be longer than the longest possible mapping batch (agent timeout x
+# attempts, plus waits), so a live batch is never reset.
+STALE_CLAIM_SECONDS = 1800
 
 DEFINITION_FIELDS = (
     "id", "code", "name", "description", "question", "why_it_matters", "priority",
@@ -67,8 +72,12 @@ def project_mapping_rows(
     project_id: int,
     checkpoint_ids: list[int] | None = None,
     spec: AgentSpec = USER_SPEC,
+    include_text: bool = True,
 ) -> list[dict]:
-    """Active mappings of the project for spec's pillar, one row per evidence item, on documents not removed."""
+    """
+    Active mappings of the project for spec's pillar, one row per evidence item, on documents not removed.
+    include_text=False skips the chunk text, for callers that only need source and page (the overview).
+    """
     statement = (
         select(
             ContextCheckpointMapping.id.label("mapping_id"),
@@ -83,7 +92,7 @@ def project_mapping_rows(
             DiscoveryPillar.name.label("pillar_name"),
             ContextChunk.id.label("chunk_id"),
             ContextChunk.chunk_number.label("chunk_number"),
-            ContextChunk.chunk_text.label("chunk_text"),
+            (ContextChunk.chunk_text if include_text else null()).label("chunk_text"),
             ContextChunk.page_number.label("page_number"),
             ContextSource.id.label("source_id"),
             func.coalesce(ContextSource.original_filename, ContextSource.title).label("source_title"),
@@ -132,7 +141,27 @@ def current_answers(db: Session, project_id: int, checkpoint_ids: set[int]) -> d
 
 
 def pending_mapping_count(db: Session, project_id: int) -> int:
-    return _chunk_count(db, project_id, PENDING_MAPPING_STATUSES)
+    """
+    Chunks still waiting for the mapping job: PENDING, or IN_PROGRESS with a recent claim.
+    An IN_PROGRESS chunk whose claim is stale is not counted, so a job that died cannot block answering.
+    """
+    fresh_claim = utc_now() - timedelta(seconds=STALE_CLAIM_SECONDS)
+    return db.scalar(
+        select(func.count(ContextChunk.id))
+        .join(ContextContent, ContextContent.id == ContextChunk.context_content_id)
+        .join(ContextSource, ContextSource.id == ContextContent.context_source_id)
+        .where(
+            ContextSource.project_id == project_id,
+            ContextSource.deleted_at.is_(None),
+            or_(
+                ContextChunk.mapping_status == "PENDING",
+                and_(
+                    ContextChunk.mapping_status == "IN_PROGRESS",
+                    ContextChunk.mapping_claimed_at >= fresh_claim,
+                ),
+            ),
+        )
+    ) or 0
 
 
 def failed_mapping_count(db: Session, project_id: int) -> int:

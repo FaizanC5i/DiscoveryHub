@@ -113,10 +113,84 @@ def approve_proposal(
     return {"proposal_id": proposal.id, "checkpoint_answer_id": answer.id, "version_number": version.version_number}
 
 
+def group_evidence(rows: list[dict], proposal_chunk_ids: set[int], approved_chunk_ids: set[int]) -> list[dict]:
+    """
+    One entry per chunk the agent mapped to a checkpoint, in source order then chunk order.
+    Several mapping rows for the same chunk become one entry that keeps all their reasons.
+    cited_by says whether the current proposal and/or the approved answer uses the chunk.
+    """
+    items: dict[int, dict] = {}
+    for row in rows:
+        item = items.setdefault(row["chunk_id"], {
+            "chunk_id": row["chunk_id"],
+            "source_id": row["source_id"],
+            "source_title": row["source_title"],
+            "page_number": row["page_number"],
+            "chunk_text": row["chunk_text"],
+            "reasons": [],
+            "cited_by": [],
+            "_order": (row["source_id"], row["chunk_number"]),
+        })
+        reason = (row.get("evidence_reason") or "").strip()
+        if reason and reason not in item["reasons"]:
+            item["reasons"].append(reason)
+
+    for item in items.values():
+        if item["chunk_id"] in proposal_chunk_ids:
+            item["cited_by"].append("proposal")
+        if item["chunk_id"] in approved_chunk_ids:
+            item["cited_by"].append("approved")
+
+    ordered = sorted(items.values(), key=lambda item: item.pop("_order"))
+    return ordered
+
+
+def checkpoint_evidence(
+    db: Session,
+    owner_id: int,
+    project_id: int,
+    checkpoint_id: int,
+    spec: AgentSpec = USER_SPEC,
+) -> dict:
+    """Every chunk mapped to one checkpoint, with the text, and whether the proposal or approved answer uses it."""
+    require_owner(db, owner_id, project_id)
+    if checkpoint_id not in active_user_checkpoints(db, spec):
+        raise ReviewError(404, "CHECKPOINT_NOT_FOUND", f"This checkpoint is not part of {spec.label}.")
+
+    rows = project_mapping_rows(db, project_id, checkpoint_ids=[checkpoint_id], spec=spec, include_text=True)
+
+    proposal = _pending_proposals(db, project_id).get(checkpoint_id)
+    proposal_chunk_ids: set[int] = set()
+    if proposal is not None:
+        proposal_chunk_ids = set(db.scalars(
+            select(ProposalEvidence.context_chunk_id).where(ProposalEvidence.proposal_id == proposal.id)
+        ).all())
+
+    approved_chunk_ids: set[int] = set()
+    answer = current_answers(db, project_id, {checkpoint_id}).get(checkpoint_id)
+    if answer is not None and answer.status == ANSWER_APPROVED:
+        approved_chunk_ids = set(db.scalars(
+            select(CheckpointAnswerEvidence.context_chunk_id)
+            .join(CheckpointAnswerVersion, CheckpointAnswerVersion.id == CheckpointAnswerEvidence.answer_version_id)
+            .where(
+                CheckpointAnswerEvidence.checkpoint_answer_id == answer.id,
+                CheckpointAnswerVersion.version_number == latest_version_number(db, answer.id),
+            )
+        ).all())
+
+    items = group_evidence(rows, proposal_chunk_ids, approved_chunk_ids)
+    return {
+        "checkpoint_id": checkpoint_id,
+        "total_chunks": len(items),
+        "total_sources": len({row["source_id"] for row in rows}),
+        "items": items,
+    }
+
+
 def build_overview(db: Session, project_id: int, spec: AgentSpec = USER_SPEC) -> dict:
     defs = sorted(active_user_checkpoints(db, spec).values(), key=lambda cp: (cp.sort_order, cp.id))
     evidence: dict[int, dict[int, dict]] = defaultdict(dict)
-    for row in project_mapping_rows(db, project_id, spec=spec):
+    for row in project_mapping_rows(db, project_id, spec=spec, include_text=False):
         evidence[row["checkpoint_id"]].setdefault(row["chunk_id"], {
             "chunk_id": row["chunk_id"],
             "source_title": row["source_title"],
@@ -125,19 +199,23 @@ def build_overview(db: Session, project_id: int, spec: AgentSpec = USER_SPEC) ->
         })
 
     answers = current_answers(db, project_id, {cp.id for cp in defs})
-    pending = _pending_proposals(db, project_id)
+    pending_views = _proposal_views(db, _pending_proposals(db, project_id))
 
     cards = []
     for cp in defs:
-        items = list(evidence.get(cp.id, {}).values())
-        proposal = pending.get(cp.id)
+        # The overview lists evidence by source and page only. Full chunk text is sent with a
+        # proposal (the review modal needs it), not with every evidence item on every load.
+        items = [
+            {"chunk_id": item["chunk_id"], "source_title": item["source_title"], "page_number": item["page_number"]}
+            for item in evidence.get(cp.id, {}).values()
+        ]
         cards.append({
             "checkpoint": {"id": cp.id, "code": cp.code, "name": cp.name, "question": cp.question},
             "current_answer": answer_summary(answers.get(cp.id)),
             "owner_input": answers[cp.id].owner_input if cp.id in answers else None,
             "chunk_count": len(items),
             "evidence": items,
-            "pending_proposal": _proposal_view(db, proposal) if proposal else None,
+            "pending_proposal": pending_views.get(cp.id),
         })
 
     return {
@@ -146,6 +224,27 @@ def build_overview(db: Session, project_id: int, spec: AgentSpec = USER_SPEC) ->
         "failed_mapping_chunks": failed_mapping_count(db, project_id),
         "checkpoints": cards,
     }
+
+
+def approve_all_pending(db: Session, owner_id: int, project_id: int, spec: AgentSpec = USER_SPEC) -> dict:
+    """
+    Approves every pending proposal of one agent's checkpoints. Each goes through approve_proposal,
+    so it gets the same checks and a version. A proposal that cannot be approved (stale, or no answer
+    yet) is counted as skipped, and the rest still go through.
+    """
+    require_owner(db, owner_id, project_id)
+    checkpoint_ids = set(active_user_checkpoints(db, spec))
+    approved = 0
+    skipped = 0
+    for checkpoint_id, proposal in _pending_proposals(db, project_id).items():
+        if checkpoint_id not in checkpoint_ids:
+            continue
+        try:
+            approve_proposal(db, owner_id, project_id, proposal.id)
+            approved += 1
+        except ReviewError:
+            skipped += 1
+    return {"approved": approved, "skipped": skipped}
 
 
 def _pending_proposals(db: Session, project_id: int) -> dict[int, CheckpointAnswerProposal]:
@@ -161,9 +260,16 @@ def _pending_proposals(db: Session, project_id: int) -> dict[int, CheckpointAnsw
     return {checkpoint_id: proposal for proposal, checkpoint_id in rows}
 
 
-def _proposal_view(db: Session, proposal: CheckpointAnswerProposal) -> dict:
+def _proposal_views(db: Session, proposals: dict[int, CheckpointAnswerProposal]) -> dict[int, dict]:
+    """
+    Views for many proposals (keyed by checkpoint id), with all their evidence fetched in ONE query.
+    Fetching per proposal would cost one round trip each, which is what made the overview slow.
+    """
+    if not proposals:
+        return {}
     rows = db.execute(
         select(
+            ProposalEvidence.proposal_id,
             ProposalEvidence.reason,
             ContextChunk.id,
             ContextChunk.page_number,
@@ -173,28 +279,32 @@ def _proposal_view(db: Session, proposal: CheckpointAnswerProposal) -> dict:
         .join(ContextChunk, ContextChunk.id == ProposalEvidence.context_chunk_id)
         .join(ContextContent, ContextContent.id == ContextChunk.context_content_id)
         .join(ContextSource, ContextSource.id == ContextContent.context_source_id)
-        .where(ProposalEvidence.proposal_id == proposal.id)
+        .where(ProposalEvidence.proposal_id.in_([p.id for p in proposals.values()]))
         .order_by(ContextChunk.id)
     ).all()
 
-    return {
-        "id": proposal.id,
-        "proposed_answer": proposal.proposed_answer,
-        "agent_status": proposal.agent_status,
-        "is_completed": proposal.is_completed,
-        "completion_score": float(proposal.completion_score) if proposal.completion_score is not None else None,
-        "base_version_number": proposal.base_version_number,
-        "created_at": proposal.created_at.isoformat() if proposal.created_at else None,
-        "missing_information": json.loads(proposal.missing_information or "[]"),
-        "clarification_questions": json.loads(proposal.clarification_questions or "[]"),
-        "evidence": [
-            {
-                "chunk_id": chunk_id,
-                "source_title": title,
-                "page_number": page,
-                "chunk_text": text,
-                "reason": reason,
-            }
-            for reason, chunk_id, page, text, title in rows
-        ],
-    }
+    evidence: dict[int, list[dict]] = defaultdict(list)
+    for proposal_id, reason, chunk_id, page, text, title in rows:
+        evidence[proposal_id].append({
+            "chunk_id": chunk_id,
+            "source_title": title,
+            "page_number": page,
+            "chunk_text": text,
+            "reason": reason,
+        })
+
+    views: dict[int, dict] = {}
+    for checkpoint_id, proposal in proposals.items():
+        views[checkpoint_id] = {
+            "id": proposal.id,
+            "proposed_answer": proposal.proposed_answer,
+            "agent_status": proposal.agent_status,
+            "is_completed": proposal.is_completed,
+            "completion_score": float(proposal.completion_score) if proposal.completion_score is not None else None,
+            "base_version_number": proposal.base_version_number,
+            "created_at": proposal.created_at.isoformat() if proposal.created_at else None,
+            "missing_information": json.loads(proposal.missing_information or "[]"),
+            "clarification_questions": json.loads(proposal.clarification_questions or "[]"),
+            "evidence": evidence.get(proposal.id, []),
+        }
+    return views

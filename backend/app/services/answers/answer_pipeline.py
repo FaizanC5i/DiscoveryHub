@@ -292,7 +292,7 @@ def _store_proposal(
         agent_run_id=run_id,
         base_version_number=latest_version_number(db, answer.id),
         proposed_answer=parsed.proposed_answer,
-        completion_score=Decimal(str(parsed.completion_score)),
+        completion_score=Decimal(str(parsed.completion_score)) if parsed.completion_score is not None else None,
         status=PROPOSAL_PENDING,
         agent_status=parsed.agent_status,
         is_completed=parsed.is_completed,

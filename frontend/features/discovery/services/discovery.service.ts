@@ -5,68 +5,82 @@
  * Use the same API helper your dashboard services use (it sends the login cookies).
  * Keep the return types the same and nothing else in the app needs to change.
  */
-import { FEATURED } from "@/features/user-discovery/constants/featuredCheckpoints";
 import { getUserDiscovery } from "@/features/user-discovery/services/userDiscoveryService";
 import type { CheckpointCard } from "@/features/user-discovery/types/userDiscovery";
-import {
-  placeholderPillars,
-  placeholderProject,
-  placeholderSources,
-  placeholderUser,
-  TARGET_PERCENT,
-} from "../data/placeholder-data";
-import type { DiscoveryOverview, Gap, Pillar } from "../types/discovery.types";
+import { apiRequest } from "@/lib/api/client";
+import { API_PATHS } from "@/lib/api/endpoints";
+import type { Project } from "@/types/project";
+import type { User } from "@/types/user";
+import { placeholderPillars, placeholderSources, TARGET_PERCENT } from "../data/placeholder-data";
+import { reviewStateOf } from "@/features/user-discovery/utils/cardStatus";
+import type { DiscoveryOverview, Gap, GapStatus, Pillar } from "../types/discovery.types";
 import { getDiscoveryScores } from "./discovery-scores.service";
 
-const FEATURED_CODES = new Set<string>(Object.values(FEATURED));
+/** A card's gap status, from the same state the question card shows. */
+function gapStatusOf(card: CheckpointCard): GapStatus {
+  switch (reviewStateOf(card)) {
+    case "updated-after-approval":
+      return "updated-after-approval";
+    case "needs-approval":
+      return "awaiting-review";
+    default:
+      return card.chunk_count === 0 ? "no-evidence" : "needs-answer";
+  }
+}
 
 /**
- * The User Discovery pillar, counted the same way as the User Discovery checklist: the featured
- * checkpoints are left out, a checkpoint is verified when its answer is approved, and an open
- * checkpoint with no evidence is a critical gap.
+ * A pillar that has an agent checklist (User or Tech), counted over every active checkpoint of that
+ * pillar, the same set the backend scores use. A checkpoint is verified when its answer is approved.
+ * An open checkpoint is a gap: critical when no evidence supports it, and otherwise waiting for a
+ * person's review (a proposal exists) or still needing an answer (none generated yet).
  */
-function userPillar(cards: CheckpointCard[]): Pillar {
-  const inScope = cards.filter((card) => !FEATURED_CODES.has(card.checkpoint.code));
-  const open = inScope.filter((card) => card.current_answer?.status !== "APPROVED");
+function checklistPillar(base: Pillar, cards: CheckpointCard[]): Pillar {
+  const open = cards.filter((card) => reviewStateOf(card) !== "approved");
 
-  const gaps: Gap[] = open.map((card) => ({
-    id: card.checkpoint.code,
-    question: card.checkpoint.question,
-    whyItMatters:
-      card.pending_proposal?.missing_information[0] ??
-      (card.chunk_count === 0 ? "No evidence in your library yet." : "Answer not generated yet."),
-    source: card.checkpoint.name,
-    priority: card.chunk_count === 0 ? "critical" : "recommended",
-    status: card.chunk_count === 0 ? "no-evidence" : "awaiting-review",
-  }));
+  const gaps: Gap[] = open.map((card): Gap => {
+    const status = gapStatusOf(card);
+    return {
+      id: card.checkpoint.code,
+      question: card.checkpoint.question,
+      whyItMatters:
+        card.pending_proposal?.missing_information[0] ??
+        (card.chunk_count === 0 ? "No evidence in your library yet." : "Answer not generated yet."),
+      source: card.checkpoint.name,
+      priority: card.chunk_count === 0 ? "critical" : "recommended",
+      status,
+    };
+  });
 
-  return {
-    id: "USER",
-    name: "User Discovery",
-    shortName: "User",
-    description: "Who the people are, how they work, what frustrates them and what they need.",
-    verified: inScope.length - open.length,
-    total: inScope.length,
-    gaps,
-  };
+  return { ...base, verified: cards.length - open.length, total: cards.length, gaps };
 }
 
 /**
  * Project, user, pillars with gaps, and context sources.
  * Each pillar's score (approved / total checkpoints) comes from GET /api/projects/{projectId}/discovery-scores.
- * The User Discovery gaps come from GET /api/projects/{projectId}/user-discovery. Data and Tech have no
- * checkpoints yet, so they show 0 of 0 and no gaps.
+ * The User gaps come from GET /api/projects/{projectId}/user-discovery and the Tech gaps from
+ * GET /api/projects/{projectId}/tech-discovery. Data has no checkpoints yet, so it shows 0 of 0 and no gaps.
  */
 export async function getDiscoveryOverview(projectId: string): Promise<DiscoveryOverview> {
-  const [overview, scores] = await Promise.all([getUserDiscovery(Number(projectId)), getDiscoveryScores(projectId)]);
+  const id = Number(projectId);
+  const [project, me, userOverview, techOverview, scores] = await Promise.all([
+    apiRequest<Project>(API_PATHS.projects.detail(id)),
+    apiRequest<User>(API_PATHS.auth.me),
+    getUserDiscovery(id, "user"),
+    getUserDiscovery(id, "tech"),
+    getDiscoveryScores(projectId),
+  ]);
   const pillars = placeholderPillars.map((pillar): Pillar => {
     const score = scores.pillars.find((p) => p.code === pillar.id);
-    const base = pillar.id === "USER" ? userPillar(overview.checkpoints) : { ...pillar, gaps: [] };
-    return { ...base, verified: score?.approved ?? 0, total: score?.total ?? 0 };
+    const base =
+      pillar.id === "USER" ? checklistPillar(pillar, userOverview.checkpoints)
+      : pillar.id === "TECH" ? checklistPillar(pillar, techOverview.checkpoints)
+      : { ...pillar, gaps: [] };
+    // The score endpoint counts approved checkpoints for every pillar, so it is the number to show.
+    return { ...base, verified: score?.approved ?? base.verified, total: score?.total ?? base.total };
   });
   return {
-    project: { id: projectId, name: placeholderProject.name },
-    user: placeholderUser,
+    project: { id: projectId, name: project.name },
+    user: { name: me.name },
     targetPercent: TARGET_PERCENT,
     pillars,
     sources: placeholderSources,

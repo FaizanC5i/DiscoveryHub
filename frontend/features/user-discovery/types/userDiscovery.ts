@@ -1,7 +1,12 @@
-export interface EvidenceItem {
+/** Evidence as the overview lists it: where it came from, without the text. */
+export interface EvidenceSummary {
   chunk_id: number;
   source_title: string;
   page_number: number | null;
+}
+
+/** Evidence attached to a proposal: includes the chunk text the review modal shows. */
+export interface EvidenceItem extends EvidenceSummary {
   chunk_text: string;
   reason?: string;
 }
@@ -32,7 +37,7 @@ export interface CheckpointCard {
   current_answer: CurrentAnswer | null;
   owner_input: string | null;
   chunk_count: number;
-  evidence: EvidenceItem[];
+  evidence: EvidenceSummary[];
   pending_proposal: ProposalView | null;
 }
 
@@ -41,6 +46,24 @@ export interface UserDiscoveryOverview {
   pending_mapping_chunks: number;
   failed_mapping_chunks: number;
   checkpoints: CheckpointCard[];
+}
+
+/** One chunk the agent mapped to a checkpoint, with its text and which answers use it. */
+export interface EvidenceChunk {
+  chunk_id: number;
+  source_id: number;
+  source_title: string;
+  page_number: number | null;
+  chunk_text: string;
+  reasons: string[];
+  cited_by: ("proposal" | "approved")[];
+}
+
+export interface CheckpointEvidence {
+  checkpoint_id: number;
+  total_chunks: number;
+  total_sources: number;
+  items: EvidenceChunk[];
 }
 
 export interface ApprovalResult {

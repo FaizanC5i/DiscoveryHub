@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { YetToBeDone } from "@/components/ui/YetToBeDone";
+import { GeneratingPlaceholder } from "./GeneratingPlaceholder";
 import type { CheckpointCard } from "@/features/user-discovery/types/userDiscovery";
 import { statusOf } from "@/features/user-discovery/utils/cardStatus";
 import { OverviewSection } from "./OverviewSection";
@@ -8,9 +9,11 @@ import { OverviewSection } from "./OverviewSection";
 interface StakeholdersCardProps {
   card: CheckpointCard | null;
   onReview: () => void;
+  /** The agent is still working on this overview, so an empty card shows a generating state. */
+  generating?: boolean;
 }
 
-export function StakeholdersCard({ card, onReview }: StakeholdersCardProps) {
+export function StakeholdersCard({ card, onReview, generating = false }: StakeholdersCardProps) {
   const status = card ? statusOf(card) : null;
   const displayText =
     card?.current_answer?.text ?? card?.pending_proposal?.proposed_answer?.trim() ?? null;
@@ -29,6 +32,8 @@ export function StakeholdersCard({ card, onReview }: StakeholdersCardProps) {
     >
       {displayText ? (
         <p className="line-clamp-6 whitespace-pre-line text-body-medium text-fg">{displayText}</p>
+      ) : generating ? (
+        <GeneratingPlaceholder />
       ) : (
         <YetToBeDone />
       )}

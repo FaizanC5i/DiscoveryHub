@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { DISCOVERY_CHANGED_EVENT } from "@/features/user-discovery/services/userDiscoveryService";
 import { getDiscoveryStats } from "../utils/discovery-stats";
 import { getDiscoveryOverview } from "../services/discovery.service";
 import type { DiscoveryStats, Pillar } from "../types/discovery.types";
@@ -28,6 +29,12 @@ export function useDiscoveryProgress(projectId: number) {
 
   useEffect(() => {
     void refresh();
+  }, [refresh]);
+
+  // Any answer change elsewhere (checklist, side panel, modal) reloads the bars.
+  useEffect(() => {
+    window.addEventListener(DISCOVERY_CHANGED_EVENT, refresh);
+    return () => window.removeEventListener(DISCOVERY_CHANGED_EVENT, refresh);
   }, [refresh]);
 
   return { progress, refresh };

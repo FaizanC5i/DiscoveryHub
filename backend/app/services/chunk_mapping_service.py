@@ -19,10 +19,11 @@ import threading
 import time
 import uuid
 from dataclasses import dataclass
+from datetime import timedelta
 from pathlib import Path
 
 from fastapi import BackgroundTasks
-from sqlalchemy import select, true, update
+from sqlalchemy import or_, select, true, update
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -42,7 +43,7 @@ from app.services import pillar_dispatch_service
 from app.services.agent_client import AgentError, call_helper_agent, call_with_retry
 from app.services.answers import answer_pipeline
 from app.services.answers.agent_specs import TECH_SPEC, USER_SPEC, AgentSpec
-from app.services.answers.user_context import pending_mapping_count
+from app.services.answers.user_context import STALE_CLAIM_SECONDS, pending_mapping_count
 from app.services.mapping_payload_service import build_mapping_request
 from app.services.mapping_validation_service import (
     BatchValidation,
@@ -56,6 +57,7 @@ log = logging.getLogger(__name__)
 HELPER_AGENT_CODE = "HELPER_AGENT"
 CLAIMABLE_STATUSES = ("PENDING", "FAILED")
 GENERIC_FAILURE = "The chunks could not be mapped. Please try again."
+INTERRUPTED_FAILURE = "Mapping was interrupted before it finished (the server restarted or the job timed out). Please retry."
 MAPPING_REPLY_DIR = Path(__file__).resolve().parents[2] / "logs" / "mapping_replies"
 REPLY_PREVIEW_CHARS = 2000
 
@@ -85,6 +87,7 @@ def run_mapping_job(chunk_ids: list[int]) -> None:
     """Claim the chunks that need mapping, then map them in batches. Never raises."""
     sessions = get_session_factory()
     with sessions() as db:
+        recover_stale_claims(db)
         claimed = _claim_chunks(db, chunk_ids)
 
     batch_size = get_settings().mapping_batch_size
@@ -95,6 +98,35 @@ def run_mapping_job(chunk_ids: list[int]) -> None:
     for project_id, ids in claimed:
         _start_user_discovery_if_ready(project_id, ids)
         _start_tech_discovery_if_ready(project_id, ids)
+
+
+def recover_stale_claims(db: Session, older_than_seconds: int = STALE_CLAIM_SECONDS) -> int:
+    """
+    Reset chunks stuck in IN_PROGRESS by a job that died. Their claim is older than the limit, or has no
+    claim time at all. They become FAILED with a clear reason, so the normal retry path picks them up.
+
+    Correctness: the limit is longer than any live batch, so a running batch is never reset. A batch that
+    finishes after a reset still saves its results, and its saved pairs are skipped, so nothing duplicates.
+    """
+    cutoff = utc_now() - timedelta(seconds=older_than_seconds)
+    result = db.execute(
+        update(ContextChunk)
+        .where(
+            ContextChunk.mapping_status == "IN_PROGRESS",
+            or_(ContextChunk.mapping_claimed_at.is_(None), ContextChunk.mapping_claimed_at < cutoff),
+        )
+        .values(
+            mapping_status="FAILED",
+            mapping_claimed_at=None,
+            mapping_error=INTERRUPTED_FAILURE,
+            mapping_attempts=ContextChunk.mapping_attempts + 1,
+        )
+    )
+    db.commit()
+    recovered = result.rowcount or 0
+    if recovered:
+        log.warning("Recovered %d chunk(s) stuck in IN_PROGRESS by an interrupted mapping job.", recovered)
+    return recovered
 
 
 def map_batch(project_id: int, chunk_ids: list[int]) -> BatchOutcome | None:
@@ -258,7 +290,7 @@ def _claim_chunks(db: Session, chunk_ids: list[int]) -> list[tuple[int, list[int
         db.scalars(
             update(ContextChunk)
             .where(ContextChunk.id.in_(chunk_ids), ContextChunk.mapping_status.in_(CLAIMABLE_STATUSES))
-            .values(mapping_status="IN_PROGRESS")
+            .values(mapping_status="IN_PROGRESS", mapping_claimed_at=utc_now())
             .returning(ContextChunk.id)
         )
     )
@@ -389,6 +421,7 @@ def _save_success(
                         .where(ContextChunk.id.in_(ids))
                         .values(
                             mapping_status=status,
+                            mapping_claimed_at=None,
                             mapped_at=now,
                             mapping_error=None,
                             mapping_attempts=ContextChunk.mapping_attempts + 1,
@@ -449,6 +482,7 @@ def _record_failure(agent_run_id: int, chunk_ids: list[int], exc: Exception) -> 
             .where(ContextChunk.id.in_(chunk_ids))
             .values(
                 mapping_status="FAILED",
+                mapping_claimed_at=None,
                 mapping_error=message,
                 mapping_attempts=ContextChunk.mapping_attempts + 1,
             )

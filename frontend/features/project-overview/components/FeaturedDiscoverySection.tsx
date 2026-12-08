@@ -36,18 +36,22 @@ export function FeaturedDiscoverySection({ projectId }: FeaturedDiscoverySection
         <ProblemStatementCard
           card={findCard(FEATURED.PROBLEM_STATEMENT)}
           onReview={() => setOpenCode(FEATURED.PROBLEM_STATEMENT)}
+          generating={ud.analysisActive}
         />
         <ObjectivesCard
           card={findCard(FEATURED.OBJECTIVES)}
           onReview={() => setOpenCode(FEATURED.OBJECTIVES)}
+          generating={ud.analysisActive}
         />
         <StakeholdersCard
           card={findCard(FEATURED.STAKEHOLDERS)}
           onReview={() => setOpenCode(FEATURED.STAKEHOLDERS)}
+          generating={ud.analysisActive}
         />
         <EndUsersCard
           card={findCard(FEATURED.END_USERS)}
           onReview={() => setOpenCode(FEATURED.END_USERS)}
+          generating={ud.analysisActive}
         />
       </div>
 
@@ -55,10 +59,14 @@ export function FeaturedDiscoverySection({ projectId }: FeaturedDiscoverySection
         <CheckpointReviewPanel
           key={openCode}
           card={panelCard}
+          projectId={projectId}
           busy={ud.busy}
           error={ud.error}
           onClose={() => setOpenCode(null)}
           onApprove={handleApprove}
+          onSubmitInput={async (text) => {
+            await ud.submitInput(panelCard.checkpoint.id, text);
+          }}
         />
       ) : null}
     </>

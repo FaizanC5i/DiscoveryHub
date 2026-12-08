@@ -86,6 +86,22 @@ def approve(
         raise _refuse(exc) from None
 
 
+@router.post("/proposals/approve-all")
+def approve_all(project_id: int, user: CurrentUser, db: DbSession) -> dict:
+    try:
+        return answer_review.approve_all_pending(db, user.id, project_id, spec=TECH_SPEC)
+    except ReviewError as exc:
+        raise _refuse(exc) from None
+
+
+@router.get("/checkpoints/{checkpoint_id}/evidence")
+def evidence(project_id: int, checkpoint_id: int, user: CurrentUser, db: DbSession) -> dict:
+    try:
+        return answer_review.checkpoint_evidence(db, user.id, project_id, checkpoint_id, spec=TECH_SPEC)
+    except ReviewError as exc:
+        raise _refuse(exc) from None
+
+
 class OwnerInputBody(BaseModel):
     text: str
 
