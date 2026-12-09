@@ -118,8 +118,6 @@ def _save_brd_reply(reply: dict) -> None:
         log.info("BRD agent reply saved to %s", path)
     except OSError:
         log.exception("Could not save the BRD agent reply")
-<<<<<<< HEAD
-=======
 
 
 PRD_REQUEST_PREFIX = "PRD_REQUEST\n"
@@ -154,7 +152,6 @@ def _save_log(folder: Path, extension: str, text: str) -> None:
         log.info("Agent log saved to %s", path)
     except OSError:
         log.exception("Could not save the agent log in %s", folder)
->>>>>>> a042ebb222297955f6a8f60baecd8bfd49df05d2
 
 
 def call_mom_agent(payload: dict) -> dict:

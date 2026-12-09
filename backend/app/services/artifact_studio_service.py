@@ -315,11 +315,7 @@ def _export_docx(doc: dict) -> bytes:
         blocks.append(("para", f"**{doc['warning']}**"))
     for s in doc["sections"]:
         blocks.append(("heading", 1, s["heading"]))
-<<<<<<< HEAD
-        if s["content"].strip():
-=======
         if (s.get("content") or "").strip():
->>>>>>> a042ebb222297955f6a8f60baecd8bfd49df05d2
             blocks += mom_documents.text_to_blocks(s["content"])
         elif s["bullets"]:
             blocks += [("bullet", b, 1) for b in s["bullets"]]

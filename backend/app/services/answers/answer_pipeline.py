@@ -132,10 +132,6 @@ def save_owner_input(
     db.commit()
 
 
-<<<<<<< HEAD
-def run_in_background(project_id: int, checkpoint_ids: list[int] | None, chunk_ids: set[int] | None = None) -> None:
-    lock = lock_for(project_id)
-=======
 def run_in_background(
     project_id: int,
     checkpoint_ids: list[int] | None,
@@ -143,17 +139,12 @@ def run_in_background(
     spec: AgentSpec = USER_SPEC,
 ) -> None:
     lock = lock_for(project_id, spec)
->>>>>>> a042ebb222297955f6a8f60baecd8bfd49df05d2
     if not lock.acquire(blocking=False):
         log.info("%s run already in progress for project %s.", spec.label, project_id)
         return
     try:
         with get_session_factory()() as db:
-<<<<<<< HEAD
-            execute_run(db, project_id, checkpoint_ids, chunk_ids=chunk_ids)
-=======
             execute_run(db, project_id, checkpoint_ids, chunk_ids=chunk_ids, spec=spec)
->>>>>>> a042ebb222297955f6a8f60baecd8bfd49df05d2
     except Exception:
         log.exception("%s run crashed for project %s", spec.label, project_id)
     finally:
@@ -183,12 +174,6 @@ def execute_run(
     db: Session,
     project_id: int,
     checkpoint_ids: list[int] | None = None,
-<<<<<<< HEAD
-    agent_call=call_user_agent,
-    chunk_ids: set[int] | None = None,
-) -> RunOutcome:
-    built = build_agent_batch(db, project_id, checkpoint_ids, chunk_ids)
-=======
     agent_call=None,
     chunk_ids: set[int] | None = None,
     spec: AgentSpec = USER_SPEC,
@@ -199,7 +184,6 @@ def execute_run(
         agent_call = lambda payload: call_user_agent(payload, spec)  # noqa: E731
 
     built = build_agent_batch(db, project_id, checkpoint_ids, chunk_ids, spec=spec)
->>>>>>> a042ebb222297955f6a8f60baecd8bfd49df05d2
     if built is None:
         log.info(
             "%s nothing to run for project %s (checkpoints %s, chunks %s): no active checkpoint with evidence.",
@@ -224,16 +208,11 @@ def execute_run(
     run_id = run.id
 
     raw_text: str | None = None
-<<<<<<< HEAD
-    log.info(
-        "User Discovery run %s: sending %d checkpoint(s) with %d evidence chunk(s) [%s].",
-=======
     started_at = utc_now()
     result = None
     log.info(
         "%s run %s: sending %d checkpoint(s) with %d evidence chunk(s) [%s].",
         spec.label,
->>>>>>> a042ebb222297955f6a8f60baecd8bfd49df05d2
         run_id,
         len(built.sent),
         built.chunk_count,
@@ -242,20 +221,12 @@ def execute_run(
     try:
         data = agent_call(built.payload)
         raw_text = json.dumps(data, ensure_ascii=False)
-<<<<<<< HEAD
-        log.info("User Discovery run %s: agent responded for %d checkpoint(s).", run_id, len(built.sent))
-        result = parse_proposals(final_output(data), built.sent)
-        outcome = _store(db, project_id, run_id, built.sent, result, raw_text)
-        log.info(
-            "User Discovery run %s finished: %d proposal(s) stored [%s]; %d failed [%s].",
-=======
         log.info("%s run %s: agent responded for %d checkpoint(s).", spec.label, run_id, len(built.sent))
         result = parse_proposals(final_output(data), built.sent)
         outcome = _store(db, project_id, run_id, built.sent, result, raw_text)
         log.info(
             "%s run %s finished: %d proposal(s) stored [%s]; %d failed [%s].",
             spec.label,
->>>>>>> a042ebb222297955f6a8f60baecd8bfd49df05d2
             run_id,
             len(outcome.processed),
             ", ".join(item["checkpoint_code"] for item in outcome.processed) or "-",
@@ -263,12 +234,8 @@ def execute_run(
             "; ".join(f"{item['checkpoint_code']}: {item['error']}" for item in outcome.failed) or "-",
         )
         for warning in result.warnings:
-<<<<<<< HEAD
-            log.info("User Discovery run %s warning: %s", run_id, warning)
-=======
             log.info("%s run %s warning: %s", spec.label, run_id, warning)
         _audit_run(project_id, spec, run_id, started_at, built, raw_text, result, None)
->>>>>>> a042ebb222297955f6a8f60baecd8bfd49df05d2
         return outcome
     except (AgentCallError, ContractError) as exc:
         log.warning("%s run %s failed: %s", spec.label, run_id, exc)

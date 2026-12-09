@@ -18,18 +18,6 @@ export interface StatusView {
   tone: "success" | "brand" | "neutral" | "warning" | "error" | "violet";
 }
 
-<<<<<<< HEAD
-export function statusOf(card: CheckpointCard): StatusView | null {
-  if (card.current_answer?.status === "APPROVED" && card.pending_proposal) {
-    return { label: "New proposal", tone: "brand" };
-  }
-  if (card.current_answer?.status === "APPROVED") return { label: "Approved", tone: "success" };
-  if (card.pending_proposal?.agent_status === "Needs Clarification") {
-    return { label: "Clarification needed", tone: "warning" };
-  }
-  if (card.pending_proposal) return { label: "Not reviewed", tone: "brand" };
-  return null;
-=======
 /** Left accent for a card, one per state. */
 export const ACCENT_BY_STATE: Record<ReviewState, string> = {
   "not-answered": "border-l-(--color-status-error)",
@@ -63,5 +51,4 @@ export function statusOf(card: CheckpointCard): StatusView {
     case "not-answered":
       return { label: "Unanswered", tone: "error" };
   }
->>>>>>> a042ebb222297955f6a8f60baecd8bfd49df05d2
 }

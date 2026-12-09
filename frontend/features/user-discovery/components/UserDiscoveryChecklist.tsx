@@ -25,20 +25,6 @@ function isApproved(card: CheckpointCard): boolean {
   return card.current_answer?.status === "APPROVED";
 }
 
-<<<<<<< HEAD
-function gapOf(card: CheckpointCard): { label: string; tone: "error" | "warning" | "brand" | "success" } {
-  if (isApproved(card) && card.pending_proposal) return { label: "New proposal", tone: "brand" };
-  if (isApproved(card)) return { label: "Answered", tone: "success" };
-  if (card.chunk_count === 0) return { label: "Critical gap", tone: "error" };
-  if (card.pending_proposal?.agent_status === "Needs Clarification") {
-    return { label: "Clarification needed", tone: "warning" };
-  }
-  if (card.pending_proposal) return { label: "Ready to review", tone: "brand" };
-  return { label: "Recommended", tone: "warning" };
-}
-
-=======
->>>>>>> a042ebb222297955f6a8f60baecd8bfd49df05d2
 function missingTextOf(card: CheckpointCard): string {
   if (card.pending_proposal?.missing_information[0]) return card.pending_proposal.missing_information[0];
   if (card.chunk_count === 0) return "No evidence in your library yet.";
@@ -74,8 +60,6 @@ export function UserDiscoveryChecklist({ projectId, layout = "carousel", pillar 
   const criticalCount = cards.filter((c) => !isApproved(c) && c.chunk_count === 0).length;
   const percent = cards.length ? Math.round((answeredCount / cards.length) * 100) : 0;
   const visible = filter === "open" ? cards.filter(needsAttention) : cards;
-<<<<<<< HEAD
-=======
 
   const pendingTotal = cards.filter((c) => c.pending_proposal !== null).length;
 
@@ -85,7 +69,6 @@ export function UserDiscoveryChecklist({ projectId, layout = "carousel", pillar 
     if (!window.confirm(`Approve all ${pendingTotal} ${noun} in the ${label} without reviewing each one?`)) return;
     await ud.approveAll();
   }
->>>>>>> a042ebb222297955f6a8f60baecd8bfd49df05d2
 
   async function handleApprove(proposalId: number, text: string, proposedText: string) {
     const edited = text.trim() !== proposedText.trim();
@@ -207,17 +190,9 @@ export function UserDiscoveryChecklist({ projectId, layout = "carousel", pillar 
                   )}
                 >
                   <div className="flex items-center justify-between gap-3">
-<<<<<<< HEAD
-                    <p className="text-caption font-semibold text-fg-muted">
-                      {card.checkpoint.code} · {!approved ? "OPEN" : card.pending_proposal ? "NEW PROPOSAL" : "ANSWERED"}
-                    </p>
-                    <Badge tone={gap.tone} className="rounded-full px-3">
-                      {gap.label}
-=======
                     <p className="text-caption font-semibold text-fg-muted">{card.checkpoint.code}</p>
                     <Badge tone={status.tone} className="rounded-full px-3">
                       {status.label}
->>>>>>> a042ebb222297955f6a8f60baecd8bfd49df05d2
                     </Badge>
                   </div>
 

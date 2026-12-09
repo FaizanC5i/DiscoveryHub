@@ -186,10 +186,7 @@ def build_agent_batch(
     project_id: int,
     checkpoint_ids: list[int] | None = None,
     chunk_ids: set[int] | None = None,
-<<<<<<< HEAD
-=======
     spec: AgentSpec = USER_SPEC,
->>>>>>> a042ebb222297955f6a8f60baecd8bfd49df05d2
 ) -> AgentBatch | None:
     """
     One request for every active checkpoint of spec's pillar. Checkpoints with no mapped
@@ -201,11 +198,7 @@ def build_agent_batch(
         definitions = [cp for cp in definitions if cp.id in checkpoint_ids]
 
     evidence: dict[int, dict[int, dict]] = defaultdict(dict)
-<<<<<<< HEAD
-    for row in project_mapping_rows(db, project_id):
-=======
     for row in project_mapping_rows(db, project_id, spec=spec):
->>>>>>> a042ebb222297955f6a8f60baecd8bfd49df05d2
         if chunk_ids is None or row["chunk_id"] in chunk_ids:
             evidence[row["checkpoint_id"]].setdefault(row["chunk_id"], row)
 

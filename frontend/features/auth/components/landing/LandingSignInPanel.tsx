@@ -166,15 +166,9 @@ export function LandingSignInPanel({ onBack, onSwitchToSignUp, emailInputRef }: 
           </button>
 
           <p className="dhl-request-access">
-<<<<<<< HEAD
-            Don&apos;t have access?{" "}
-            <button type="button" className="dhl-link-button" onClick={() => onSwitchToSignUp(values.email)}>
-              Request access
-=======
             Don&apos;t have an account?{" "}
             <button type="button" className="dhl-link-button" onClick={() => onSwitchToSignUp(values.email)}>
               Sign up
->>>>>>> a042ebb222297955f6a8f60baecd8bfd49df05d2
             </button>
           </p>
         </form>
