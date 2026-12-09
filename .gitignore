@@ -32,3 +32,12 @@ backend/logs/mapping_replies/
 
 # Run audit documents: every mapping batch and agent run, with chunk text and answers (client data)
 backend/logs/run_audit/
+
+# All other backend logs (client text, agent replies, checkpoint data) - never commit any of it
+backend/logs/
+
+# Ad-hoc exports and local debug captures with real project/client data
+backend/exports/
+brd_last_run_input.md
+brd_last_run_response.json
+brd_system_prompt_updated.md
