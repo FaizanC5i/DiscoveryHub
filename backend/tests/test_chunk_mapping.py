@@ -53,12 +53,16 @@ ANSWERS = {
 @pytest.fixture
 def fake_agent(monkeypatch):
     """Replaces the webhook. Records every call and can be told to fail."""
-    state = {"calls": 0, "error": None, "bad_quote_for": None}
+    state = {"calls": 0, "error": None, "bad_quote_for": None, "empty_replies": 0}
 
     def _call(payload):
         state["calls"] += 1
         if state["error"] is not None:
             raise state["error"]
+        if state["empty_replies"] > 0:
+            # The Helper's final step returned no mapping, as the live Agent5i run did.
+            state["empty_replies"] -= 1
+            return {"success": True, "message": {"checkpoint_mapping_output": ""}, "metainfo": {}}
         entries = []
         for chunk in payload["context_chunks"]:
             matches = []
@@ -206,6 +210,39 @@ def test_an_http_401_is_not_retried(seeded, fake_agent):
     assert _chunk_rows(seeded["chunk_ids"])[seeded["chunk_ids"][0]][0] == "FAILED"
 
 
+def test_an_empty_reply_is_retried_and_the_second_try_maps_the_chunks(seeded, fake_agent):
+    fake_agent["empty_replies"] = 1
+
+    chunk_mapping_service.run_mapping_job(seeded["chunk_ids"])
+
+    assert fake_agent["calls"] == 2
+    rows = _chunk_rows(seeded["chunk_ids"])
+    assert all(status in ("MAPPED", "NO_MATCH") for status, _, _ in rows.values())
+    assert _active_mappings(seeded["project_id"])
+
+
+def test_retries_stop_at_the_attempt_limit(seeded, fake_agent):
+    fake_agent["empty_replies"] = 100
+
+    chunk_mapping_service.run_mapping_job(seeded["chunk_ids"])
+
+    limit = chunk_mapping_service.get_settings().mapping_max_attempts
+    assert fake_agent["calls"] == limit
+    status, attempts, error = _chunk_rows(seeded["chunk_ids"])[seeded["chunk_ids"][0]]
+    assert status == "FAILED"
+    assert attempts == limit
+    assert "no chunk_results" in error
+
+
+def test_a_retry_is_not_sent_for_a_failure_that_cannot_clear(seeded, fake_agent):
+    fake_agent["error"] = AgentHttpError(401)
+
+    chunk_mapping_service.run_mapping_job(seeded["chunk_ids"])
+
+    assert fake_agent["calls"] == 1
+    assert _chunk_rows(seeded["chunk_ids"])[seeded["chunk_ids"][0]][1] == 1
+
+
 def test_chunks_already_mapped_are_not_sent_again_even_when_mixed_with_new_ones(seeded, fake_agent):
     chunk_mapping_service.run_mapping_job(seeded["chunk_ids"][:2])
     calls = fake_agent["calls"]
@@ -299,3 +336,21 @@ def test_a_project_with_mappings_can_still_be_deleted(seeded, fake_agent, make_u
     with get_session_factory()() as db:
         assert db.query(ContextCheckpointMapping).filter(
             ContextCheckpointMapping.project_id == seeded["project_id"]).count() == 0
+
+
+def test_every_mapping_batch_writes_an_audit_document(seeded, fake_agent, tmp_path, monkeypatch):
+    from app.services import run_audit
+
+    monkeypatch.setattr(run_audit, "AUDIT_ROOT", tmp_path)
+
+    chunk_mapping_service.run_mapping_job(seeded["chunk_ids"])
+
+    folder = tmp_path / f"project_{seeded['project_id']}"
+    documents = sorted(folder.glob("mapping_*.md"))
+    assert documents, "no audit document was written"
+    text = documents[0].read_text(encoding="utf-8")
+    assert "# Mapping batch" in text
+    assert "## Mapped: chunk to checkpoint" in text
+    assert "## Chunks sent to the Helper Agent" in text
+    assert any(p.name.endswith("_request.json") for p in folder.iterdir())
+    assert any(p.name.endswith("_reply.json") for p in folder.iterdir())

@@ -2,7 +2,7 @@
 
 This is a reference for every table in the `Discoveryhub` database on Azure SQL. It lists what each table stores, its columns, keys, constraints and indexes. Structure (types, keys, indexes, constraints, row counts) was read from the live database catalog on 2026-11-30, so it describes the real database, not the ORM models or earlier documentation.
 
-The schema is created only by Alembic migrations in `backend/alembic/versions/`. Current revision: `027_prd_data_pillar` (the latest migration in `backend/alembic/versions/`).
+The schema is created only by Alembic migrations in `backend/alembic/versions/`. Current revision: `029_brd_14_sections_v2` (the latest migration in `backend/alembic/versions/`).
 
 **30 tables** (29 application tables plus `alembic_version`), 30 clustered primary keys, 60 other indexes, 63 foreign keys and 37 check constraints. For which indexes help which queries, see `DATABASE_INDEX_ANALYSIS.md`.
 
@@ -34,7 +34,7 @@ The schema is created only by Alembic migrations in `backend/alembic/versions/`.
 | `checkpoint_answer_evidence` | 197 | Chunks that support one saved answer version | Proposal approval |
 | `artifact_types` | 2 | The kinds of document Discovery Hub writes (BRD, PRD) | Migrations 012, 019 (seeded) |
 | `artifact_type_pillars` | 4 | Which pillars' approved answers an artifact type is written from | Migration 014 (BRD: USER), 019 (PRD: USER, TECH), 027 (PRD: DATA) |
-| `artifact_sections` | 39 | Template sections of an artifact type (BRD 14, PRD 25) | Migrations 012, 018, 019 (seeded) |
+| `artifact_sections` | 47 | Template sections of an artifact type (BRD 14 active + 8 retired, PRD 25) | Migrations 012, 018, 019, 029 (seeded) |
 | `artifact_section_checkpoints` | 0 | Which checkpoint feeds which section (a section with no rows reads every answer) | Configuration; empty today |
 | `project_artifacts` | 9 | One artifact (BRD or PRD) of one project: status, version, draft settings | BRD and PRD services |
 | `project_artifact_sections` | 148 | Current content and review state of each section of a project's artifact | BRD and PRD services |
@@ -989,7 +989,10 @@ Which pillars' approved answers an artifact type is written from. 4 rows (BRD: U
 
 ## artifact_sections
 
-Template sections of an artifact type (BRD 14, PRD 25). 39 rows.
+Template sections of an artifact type (BRD 14 active + 8 retired = 22, PRD 25). 47 rows.
+Migration `029` replaced 8 of the BRD's 14 sections, kept 6 in place (same key, new title/order),
+and set the 8 old ones `is_active = 0` instead of deleting them, so existing proposals and
+clarifications attached to those rows stay valid as history.
 
 | Column | Type | Nullable | Default | Meaning |
 |---|---|---|---|---|

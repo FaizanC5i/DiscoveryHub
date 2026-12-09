@@ -31,6 +31,7 @@ from app.db.models import (
     ProposalEvidence,
 )
 from app.db.session import get_session_factory
+from app.services import run_audit
 from app.services.answers.agent_specs import USER_SPEC, AgentSpec
 from app.services.answers.common import ReviewError, latest_version_number, require_owner
 from app.services.answers.user_agent import (
@@ -207,6 +208,8 @@ def execute_run(
     run_id = run.id
 
     raw_text: str | None = None
+    started_at = utc_now()
+    result = None
     log.info(
         "%s run %s: sending %d checkpoint(s) with %d evidence chunk(s) [%s].",
         spec.label,
@@ -232,15 +235,36 @@ def execute_run(
         )
         for warning in result.warnings:
             log.info("%s run %s warning: %s", spec.label, run_id, warning)
+        _audit_run(project_id, spec, run_id, started_at, built, raw_text, result, None)
         return outcome
     except (AgentCallError, ContractError) as exc:
         log.warning("%s run %s failed: %s", spec.label, run_id, exc)
         if raw_text is not None:
             log.warning("%s run %s reply preview: %s", spec.label, run_id, raw_text[:1000])
+        _audit_run(project_id, spec, run_id, started_at, built, raw_text, result, str(exc))
         return _fail_run(db, run_id, str(exc), built.sent, raw_text)
     except Exception as exc:
         log.exception("%s run %s crashed", spec.label, run_id)
-        return _fail_run(db, run_id, f"Unexpected error: {type(exc).__name__}", built.sent, raw_text)
+        message = f"Unexpected error: {type(exc).__name__}"
+        _audit_run(project_id, spec, run_id, started_at, built, raw_text, result, message)
+        return _fail_run(db, run_id, message, built.sent, raw_text)
+
+
+def _audit_run(project_id, spec, run_id, started_at, built, raw_text, result, error) -> None:
+    """Writes the run's audit document. Never raises: an audit problem must not change the run."""
+    run_audit.write_discovery_run(
+        project_id=project_id,
+        agent_label=spec.label,
+        run_id=run_id,
+        started_at=started_at,
+        sent=built.sent,
+        payload=built.payload,
+        raw_text=raw_text,
+        accepted=result.accepted if result is not None else {},
+        failures=result.failures if result is not None else {},
+        warnings=result.warnings if result is not None else [],
+        error=error,
+    )
 
 
 def _store(

@@ -1,8 +1,10 @@
 # BRD generation
 
 The BRD is written by the Agent5i **BRD Extraction Agent** from the project's **approved User Discovery
-answers**: `project_checkpoint_answers` rows with `approved_at` set, for the checkpoints USR-01 to USR-19.
-Answers of other pillars are not sent (`artifact_type_pillars`: BRD → USER). It does not read uploaded files.
+answers** (`project_checkpoint_answers` rows with `approved_at` set, for checkpoints USR-01 to USR-19),
+plus nine specific Data and Tech checkpoints: DAT-10, DAT-11, DAT-17, DAT-18, TEC-03, TEC-07, TEC-08,
+TEC-09, TEC-10 (`artifact_type_checkpoints`, migration `028`). No other Data or Tech answers are sent
+(`artifact_type_pillars`: BRD → USER). It does not read uploaded files.
 Everything else works like the stand-alone BRD app: generate, clarify, regenerate, edit, approve.
 
 **Refresh button.** The draft editor shows how many answers were approved since the BRD was generated
@@ -24,7 +26,8 @@ approved checkpoint answers ──► BRD agent ──► proposals (one per sec
                                                        approve BRD ──► frozen version (v1, v2 ...)
 ```
 
-1. **Generate** – one agent call writes all 14 sections from every approved User Discovery answer,
+1. **Generate** – one agent call writes all 14 sections from every approved User Discovery answer
+   plus the nine listed Data and Tech checkpoints (see "What the agent receives" below),
    plus the user's saved clarification answers of every section (so a refresh keeps them). Sections the agent
    cannot write come back as `NEEDS_CLARIFICATION`, each with up to 3 questions (fetched automatically
    if the agent gave none).
@@ -78,6 +81,7 @@ The agent's prompt on Agent5i still talks about an "uploaded file"; its owner ma
 |---|---|
 | `artifact_types` | Kinds of document. BRD is one row, linked to `BRD_AGENT` |
 | `artifact_type_pillars` | Which pillars' answers each type reads. BRD → USER. PRD → USER, TECH and DATA (see `PRD_GENERATION.md`) |
+| `artifact_type_checkpoints` | Single checkpoints each type also reads (migration `028`). BRD → DAT-10, DAT-11, DAT-17, DAT-18, TEC-03, TEC-07, TEC-08, TEC-09, TEC-10 |
 | `artifact_sections` | The 14 BRD sections (template) |
 | `artifact_section_checkpoints` | Which checkpoints feed which section (Assumptions has none = reads every answer) |
 | `project_artifacts` | One BRD per project: `NOT_STARTED` / `DRAFT` / `IN_REVIEW` / `APPROVED`, current version |
@@ -88,9 +92,23 @@ The agent's prompt on Agent5i still talks about an "uploaded file"; its owner ma
 | `agent_runs` (changed) | + `project_artifact_id`, `project_artifact_section_id`; `run_type` also allows the 3 BRD values |
 | `agents` (new row) | `BRD_AGENT` |
 
+**The 14 BRD sections (migration `029`), in order:** Executive Summary, Business Problem and
+Opportunity, Business Objectives and KPIs, Stakeholders/Users/Roles, Current State, Scope and Out
+of Scope, Business Requirements, Business Rules, Constraints, Integrations, Security and
+Compliance, Assumptions/Dependencies/Risks, Success Criteria, Business Acceptance and Sign-off.
+This replaced the older 14 sections (Business Objectives, Users & Stakeholders, Current State,
+Scope, Functional Requirements, Out of Scope, Business Rules, Constraints, Assumptions,
+Dependencies, Success Criteria, Risks, Integrations, Security & Compliance), which are now
+`is_active = 0`: their content and history stay in the database but they no longer appear in the
+draft editor. Six section keys were kept in place because their meaning is unchanged
+(`current_state`, `business_rules`, `constraints`, `integrations`, `security_compliance`,
+`success_criteria`), so existing proposals and clarifications for those stayed attached. The
+other 8 old keys were retired and 8 new ones added.
+
 Section → checkpoints routing: `artifact_section_checkpoints` is empty for the BRD since the old
-checkpoints were replaced by USR-01..USR-19, so every section reads every approved User Discovery answer.
-Add rows there only if a section should read fewer checkpoints.
+checkpoints were replaced by USR-01..USR-19, so every section reads every approved User Discovery
+answer plus the nine `artifact_type_checkpoints` rows above. Add rows there only if a section
+should read fewer checkpoints.
 
 Section statuses use the frontend's names (`NOT_STARTED`, `DRAFT`, `PENDING_REVIEW`,
 `NEEDS_CLARIFICATION`, `APPROVED`), so `APPROVED` is used where the design doc says `CONFIRMED`.
@@ -111,8 +129,11 @@ body with the API call (`backend/app/api/routes/artifact_studio.py`, `services/a
 | Save new version | POST `/api/projects/{id}/artifacts/BRD/versions` | `{versionNumber, label}`. The previous version moves to `project_artifact_versions`; the drafts on screen become the current content |
 | Export | GET `/api/projects/{id}/artifacts/BRD/export?format=md\|docx\|pdf&sources=true&questions=true` | the file |
 
-`sectionId` is the section key (`business_objectives`, `users_stakeholders`, `current_state`, `scope`,
-`functional_requirements`). Other artifact codes answer 404 `ARTIFACT_NOT_AVAILABLE` until they are built.
+`sectionId` is the section key (`executive_summary`, `business_problem_opportunity`,
+`business_objectives_kpis`, `stakeholders_users_roles`, `current_state`, `scope_out_of_scope`,
+`business_requirements`, `business_rules`, `constraints`, `integrations`, `security_compliance`,
+`assumptions_dependencies_risks`, `success_criteria`, `business_acceptance_signoff`). Other
+artifact codes answer 404 `ARTIFACT_NOT_AVAILABLE` until they are built.
 A section shows the agent's draft waiting for review first (PENDING_REVIEW), else its approved content,
 else the agent's questions (NEEDS_CLARIFICATION).
 
@@ -162,6 +183,7 @@ BRD_AUTO_REFRESH=true           # regenerate the BRD when a User Discovery answe
 | `backend/app/api/routes/answers.py` | Approving an answer queues `brd_service.refresh_brd` |
 | `backend/alembic/versions/016_artifact_draft_settings.py` | Title / audience / scope |
 | `backend/alembic/versions/018_brd_all_sections.py` | All 14 BRD sections on again |
+| `backend/alembic/versions/029_brd_14_sections_v2.py` | New 14-section structure; 8 old sections retired, 8 new added, 6 kept in place |
 | `backend/app/services/artifact_readiness.py` | Verified / awaiting review / missing per checkpoint |
 | `backend/app/services/artifact_studio_service.py`, `api/routes/artifact_studio.py` | The screens' API, bullets, versions, export |
 | `backend/app/services/brd_agent_io.py` | Builds the agent input, reads the reply (pure) |

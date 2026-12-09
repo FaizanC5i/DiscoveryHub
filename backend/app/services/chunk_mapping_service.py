@@ -39,8 +39,15 @@ from app.db.models import (
     Project,
 )
 from app.db.session import get_session_factory
-from app.services import pillar_dispatch_service
-from app.services.agent_client import AgentError, call_helper_agent, call_with_retry
+from app.services import pillar_dispatch_service, run_audit
+from app.services.agent_client import (
+    AgentConnectionError,
+    AgentError,
+    AgentHttpError,
+    AgentInvalidResponseError,
+    call_helper_agent,
+    call_with_retry,
+)
 from app.services.answers import answer_pipeline
 from app.services.answers.agent_specs import DATA_SPEC, TECH_SPEC, USER_SPEC, AgentSpec
 from app.services.answers.user_context import STALE_CLAIM_SECONDS, pending_mapping_count
@@ -72,6 +79,16 @@ class BatchOutcome:
     skipped_existing: int
 
 
+@dataclass(frozen=True)
+class BatchFailure:
+    """A batch that failed and whose chunks are now FAILED. `retryable` says whether the job may try again."""
+
+    agent_run_id: int
+    project_id: int
+    chunk_ids: list[int]
+    retryable: bool
+
+
 def enqueue_chunk_mapping(background: BackgroundTasks, chunk_ids: list[int]) -> None:
     """
     Queue mapping for these chunks. The work runs after the HTTP response is sent.
@@ -84,21 +101,67 @@ def enqueue_chunk_mapping(background: BackgroundTasks, chunk_ids: list[int]) -> 
 
 
 def run_mapping_job(chunk_ids: list[int]) -> None:
-    """Claim the chunks that need mapping, then map them in batches. Never raises."""
+    """
+    Claim the chunks that need mapping, map them in batches, and retry batches that failed for a
+    retryable reason (a bad or empty reply, a connection error, a server error). Each chunk gets at
+    most mapping_max_attempts attempts in total, with a growing wait between tries. Never raises.
+    """
+    settings = get_settings()
     sessions = get_session_factory()
     with sessions() as db:
         recover_stale_claims(db)
         claimed = _claim_chunks(db, chunk_ids)
 
-    batch_size = get_settings().mapping_batch_size
+    touched: dict[int, set[int]] = {}
+    _remember(touched, claimed)
+    failed = _map_claimed(claimed, settings.mapping_batch_size)
+
+    for attempt in range(2, settings.mapping_max_attempts + 1):
+        if not failed:
+            break
+        time.sleep(settings.mapping_retry_delay_seconds * (attempt - 1))
+        failed_ids = [chunk_id for failure in failed for chunk_id in failure.chunk_ids]
+        with sessions() as db:
+            retry_ids = _retryable_chunk_ids(db, failed_ids, settings.mapping_max_attempts)
+            if not retry_ids:
+                break
+            claimed = _claim_chunks(db, retry_ids)
+        if not claimed:
+            break
+        log.info(
+            "Retrying %d chunk(s) after a failed mapping batch (attempt %d of %d): %s",
+            len(retry_ids), attempt, settings.mapping_max_attempts, retry_ids,
+        )
+        _remember(touched, claimed)
+        failed = _map_claimed(claimed, settings.mapping_batch_size)
+
+    if failed:
+        log.warning(
+            "Giving up on %d batch(es) after %d attempt(s); their chunks stay FAILED until a manual retry.",
+            len(failed), settings.mapping_max_attempts,
+        )
+
+    for project_id, ids in touched.items():
+        ids_list = sorted(ids)
+        _start_user_discovery_if_ready(project_id, ids_list)
+        _start_tech_discovery_if_ready(project_id, ids_list)
+        _start_data_discovery_if_ready(project_id, ids_list)
+
+
+def _remember(touched: dict[int, set[int]], claimed: list[tuple[int, list[int]]]) -> None:
+    for project_id, ids in claimed:
+        touched.setdefault(project_id, set()).update(ids)
+
+
+def _map_claimed(claimed: list[tuple[int, list[int]]], batch_size: int) -> list[BatchFailure]:
+    """Map every batch of the claimed chunks. Returns the failed batches that may be retried."""
+    retryable: list[BatchFailure] = []
     for project_id, ids in claimed:
         for start in range(0, len(ids), batch_size):
-            map_batch(project_id, ids[start : start + batch_size])
-
-    for project_id, ids in claimed:
-        _start_user_discovery_if_ready(project_id, ids)
-        _start_tech_discovery_if_ready(project_id, ids)
-        _start_data_discovery_if_ready(project_id, ids)
+            result = map_batch(project_id, ids[start : start + batch_size])
+            if isinstance(result, BatchFailure) and result.retryable:
+                retryable.append(result)
+    return retryable
 
 
 def recover_stale_claims(db: Session, older_than_seconds: int = STALE_CLAIM_SECONDS) -> int:
@@ -130,11 +193,11 @@ def recover_stale_claims(db: Session, older_than_seconds: int = STALE_CLAIM_SECO
     return recovered
 
 
-def map_batch(project_id: int, chunk_ids: list[int]) -> BatchOutcome | None:
+def map_batch(project_id: int, chunk_ids: list[int]) -> BatchOutcome | BatchFailure:
     """
     Run one agent call for these chunks and save the result.
 
-    Returns the outcome, or None when the batch failed. Failure is recorded on the chunks,
+    Returns the outcome, or a BatchFailure when the batch failed. Failure is recorded on the chunks,
     so the caller never needs to handle it.
     """
     sessions = get_session_factory()
@@ -156,7 +219,29 @@ def map_batch(project_id: int, chunk_ids: list[int]) -> BatchOutcome | None:
         agent_run_id = run.id
 
     started = time.monotonic()
+    started_at = utc_now()
+    reply = None
+    validation = None
     log.info("Mapping batch %s: sending %d chunk(s) to the Helper Agent.", agent_run_id, len(chunk_ids))
+
+    def audit(error: str | None, kept: int = 0, skipped: int = 0) -> None:
+        run_audit.write_mapping_batch(
+            project_id=project_id,
+            agent_run_id=agent_run_id,
+            started_at=started_at,
+            chunks=chunks,
+            checkpoints=checkpoints,
+            payload=payload,
+            reply=reply,
+            matches=validation.matches if validation else [],
+            matched_chunk_ids=validation.matched_chunk_ids if validation else set(),
+            warnings=validation.warnings if validation else [],
+            dropped=validation.dropped if validation else 0,
+            kept=kept,
+            skipped_existing=skipped,
+            error=error,
+        )
+
     try:
         reply = _call_with_retry(payload, agent_run_id)
         log.info(
@@ -177,7 +262,13 @@ def map_batch(project_id: int, chunk_ids: list[int]) -> BatchOutcome | None:
             "Mapping batch %s failed after %.1fs for chunks %s: %s",
             agent_run_id, time.monotonic() - started, chunk_ids, _failure_message(exc),
         )
-        return None
+        audit(_failure_message(exc))
+        return BatchFailure(
+            agent_run_id=agent_run_id,
+            project_id=project_id,
+            chunk_ids=chunk_ids,
+            retryable=_is_retryable(exc),
+        )
 
     outcome = BatchOutcome(
         agent_run_id=agent_run_id,
@@ -192,6 +283,7 @@ def map_batch(project_id: int, chunk_ids: list[int]) -> BatchOutcome | None:
         outcome.agent_run_id, time.monotonic() - started, chunk_ids,
         outcome.kept, outcome.dropped, outcome.skipped_existing,
     )
+    audit(None, kept=kept, skipped=skipped)
     if outcome.kept:
         _dispatch_to_pillar_agents(agent_run_id)
     return outcome
@@ -266,6 +358,34 @@ def _dispatch_to_pillar_agents(agent_run_id: int) -> None:
         pillar_dispatch_service.dispatch_mapping_run(agent_run_id)
     except Exception:
         log.exception("Could not dispatch mapping batch %s to the pillar agents", agent_run_id)
+
+
+def _is_retryable(exc: Exception) -> bool:
+    """
+    Whether another attempt can succeed. A bad or empty reply, a dropped connection, and a server
+    or rate-limit error can clear on their own. A timeout is not retried here, since the agent call
+    already retried it. A 4xx answer or a configuration problem will fail the same way again.
+    """
+    if isinstance(exc, (MappingResponseError, AgentInvalidResponseError, AgentConnectionError)):
+        return True
+    if isinstance(exc, AgentHttpError):
+        return exc.status_code == 429 or exc.status_code >= 500
+    return False
+
+
+def _retryable_chunk_ids(db: Session, chunk_ids: list[int], max_attempts: int) -> list[int]:
+    """The chunks of failed batches that are still FAILED and have attempts left."""
+    return list(
+        db.scalars(
+            select(ContextChunk.id)
+            .where(
+                ContextChunk.id.in_(chunk_ids),
+                ContextChunk.mapping_status == "FAILED",
+                ContextChunk.mapping_attempts < max_attempts,
+            )
+            .order_by(ContextChunk.id)
+        )
+    )
 
 
 def retry_chunk_ids(db: Session, content_id: int) -> list[int]:

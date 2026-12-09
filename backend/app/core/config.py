@@ -96,6 +96,11 @@ class Settings(BaseSettings):
     agent5i_timeout_seconds: int = 180
     # Chunks per agent call. Larger batches cut the number of calls and the repeated checkpoint prompt.
     mapping_batch_size: int = 20
+    # A batch whose reply is bad or unreachable is retried by the mapping job, up to this many
+    # attempts per chunk in total (the first try counts). Timeouts are not retried here: the agent
+    # call already retries them. Waits are mapping_retry_delay_seconds x attempt number.
+    mapping_max_attempts: int = 3
+    mapping_retry_delay_seconds: int = 15
 
     agent5i_user_agent_name: str = "User Discovery Agent"
     user_agent_timeout_seconds: int = 300

@@ -10,7 +10,6 @@ import type { CheckpointCard } from "../types/userDiscovery";
 import { statusOf } from "../utils/cardStatus";
 import type { DiscoveryPillarKey } from "../services/userDiscoveryService";
 import { CheckpointEvidenceSection } from "./CheckpointEvidenceSection";
-import { ConfidenceBadge } from "./ConfidenceBadge";
 
 interface CheckpointReviewPanelProps {
   card: CheckpointCard;
@@ -112,10 +111,7 @@ export function CheckpointReviewPanel({
 
           {approved ? (
             <section className="flex flex-col gap-2">
-              <div className="flex items-center justify-between gap-4">
-                <h3 className="text-body-medium font-semibold text-fg">Approved answer</h3>
-                <ConfidenceBadge score={approved.completion_score} />
-              </div>
+              <h3 className="text-body-medium font-semibold text-fg">Approved answer</h3>
               <div className="rounded-card border border-border-subtle bg-page p-4">
                 <p className="whitespace-pre-line text-body-medium text-fg">{approved.text}</p>
               </div>
@@ -124,12 +120,9 @@ export function CheckpointReviewPanel({
 
           {proposal ? (
             <section className="flex flex-col gap-4">
-              <div className="flex items-center justify-between gap-4">
-                <h3 className="text-body-medium font-semibold text-fg">
-                  {proposal.proposed_answer.trim() ? "Agent's proposed answer" : "No answer yet"}
-                </h3>
-                <ConfidenceBadge score={proposal.completion_score} />
-              </div>
+              <h3 className="text-body-medium font-semibold text-fg">
+                {proposal.proposed_answer.trim() ? "Agent's proposed answer" : "No answer yet"}
+              </h3>
 
               <Textarea
                 value={editedText}
@@ -157,16 +150,17 @@ export function CheckpointReviewPanel({
               ) : null}
 
               {proposal.clarification_questions.length > 0 ? (
-                <details className="rounded-card border border-border-subtle p-4">
-                  <summary className="cursor-pointer text-body-small font-semibold text-fg">
-                    {`Questions for the team (${proposal.clarification_questions.length})`}
-                  </summary>
-                  <ul className="mt-3 list-disc pl-5 text-body-small text-fg-secondary">
-                    {proposal.clarification_questions.map((item) => (
-                      <li key={item}>{item}</li>
+                <div className="flex flex-col gap-2 rounded-card border border-border-subtle bg-page p-4">
+                  <h4 className="text-body-small font-semibold text-fg">
+                    {`The agent needs answers to ${proposal.clarification_questions.length === 1 ? "this question" : "these questions"}`}
+                  </h4>
+                  <ul className="list-disc pl-5 text-body-medium text-fg">
+                    {proposal.clarification_questions.map((item, index) => (
+                      <li key={`${index}-${item}`}>{item}</li>
                     ))}
                   </ul>
-                </details>
+                  <p className="text-caption text-fg-muted">Answer them in "Your input" below, then send to the agent.</p>
+                </div>
               ) : null}
             </section>
           ) : (

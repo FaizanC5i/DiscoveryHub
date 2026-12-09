@@ -41,7 +41,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 
 from fastapi import HTTPException
-from sqlalchemy import case, event, func, select, true, update
+from sqlalchemy import case, event, func, or_, select, true, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, defer, joinedload
 
@@ -56,6 +56,7 @@ from app.db.models import (
     ArtifactSectionClarification,
     ArtifactSectionProposal,
     ArtifactType,
+    ArtifactTypeCheckpoint,
     ArtifactTypePillar,
     DiscoveryCheckpoint,
     DiscoveryPillar,
@@ -228,6 +229,17 @@ def _feeding_checkpoint_ids(db: Session, artifact_section_id: int) -> set[int] |
     return ids or None
 
 
+def _brd_input_filter(db: Session, code: str = ARTIFACT_CODE):
+    """Which checkpoints feed the artifact: every checkpoint of its pillars (artifact_type_pillars), plus the
+    single checkpoints listed for it (artifact_type_checkpoints, e.g. some DATA and TECH checkpoints for the BRD)."""
+    listed = (
+        select(ArtifactTypeCheckpoint.checkpoint_id)
+        .join(ArtifactType, ArtifactType.id == ArtifactTypeCheckpoint.artifact_type_id)
+        .where(ArtifactType.code == code)
+    )
+    return or_(DiscoveryCheckpoint.pillar_id.in_(_brd_pillar_ids(db, code)), DiscoveryCheckpoint.id.in_(listed))
+
+
 def _brd_pillar_ids(db: Session, code: str = ARTIFACT_CODE) -> set[int]:
     """The pillars whose answers the BRD is written from (artifact_type_pillars). User Discovery today.
     Read once per session (one request or one job): it is configuration and many helpers need it."""
@@ -268,7 +280,7 @@ def approved_answers(
             ProjectCheckpointAnswer.project_id == project_id,
             ProjectCheckpointAnswer.approved_at.is_not(None),
             ProjectCheckpointAnswer.current_answer.is_not(None),
-            DiscoveryCheckpoint.pillar_id.in_(_brd_pillar_ids(db, code)),
+            _brd_input_filter(db, code),
         )
         .order_by(DiscoveryPillar.id, DiscoveryCheckpoint.sort_order, DiscoveryCheckpoint.code)
     )
@@ -293,7 +305,7 @@ def _answer_stats(db: Session, project_id: int, code: str) -> tuple[int, datetim
                 func.max(case((answer.current_answer.is_not(None), answer.approved_at))),
             )
             .join(DiscoveryCheckpoint, DiscoveryCheckpoint.id == answer.checkpoint_id)
-            .where(answer.project_id == project_id, DiscoveryCheckpoint.pillar_id.in_(_brd_pillar_ids(db, code)))
+            .where(answer.project_id == project_id, _brd_input_filter(db, code))
         ).one()
         return row[0] or 0, row[1]
 
@@ -696,7 +708,7 @@ def answers_approved_since(db: Session, project_id: int, since, code: str = ARTI
         .where(
             ProjectCheckpointAnswer.project_id == project_id,
             ProjectCheckpointAnswer.approved_at.is_not(None),
-            DiscoveryCheckpoint.pillar_id.in_(_brd_pillar_ids(db, code)),
+            _brd_input_filter(db, code),
         )
     )
     if since is not None:

@@ -790,6 +790,27 @@ class ArtifactTypePillar(Base):
     created_at: Mapped[datetime] = mapped_column(DATETIME2, nullable=False, server_default=UTC_NOW)
 
 
+class ArtifactTypeCheckpoint(Base):
+    """A single checkpoint whose APPROVED answers an artifact type is written from, in addition to the
+    whole pillars listed in artifact_type_pillars (BRD: some DATA and TECH checkpoints)."""
+
+    __tablename__ = "artifact_type_checkpoints"
+    __table_args__ = (UniqueConstraint("artifact_type_id", "checkpoint_id", name="uq_artifact_type_checkpoints"),)
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    artifact_type_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("artifact_types.id", ondelete="CASCADE", name="fk_artifact_type_checkpoints_artifact_type_id"),
+        nullable=False,
+    )
+    checkpoint_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("discovery_checkpoints.id", name="fk_artifact_type_checkpoints_checkpoint_id"),
+        nullable=False,
+    )
+    created_at: Mapped[datetime] = mapped_column(DATETIME2, nullable=False, server_default=UTC_NOW)
+
+
 class ArtifactSection(Base):
     """One section of an artifact template, such as the BRD's "Scope". Configuration rows."""
 

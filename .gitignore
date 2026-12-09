@@ -22,3 +22,13 @@ Thumbs.db
 # PRD agent request/reply logs (contain client text)
 backend/logs/prd_agent_inputs/
 backend/logs/prd_agent_replies/
+
+# BRD agent request/reply logs (contain client text)
+backend/logs/brd_agent_inputs/
+backend/logs/brd_agent_replies/
+
+# Helper Agent mapping batch replies (contain client text)
+backend/logs/mapping_replies/
+
+# Run audit documents: every mapping batch and agent run, with chunk text and answers (client data)
+backend/logs/run_audit/
