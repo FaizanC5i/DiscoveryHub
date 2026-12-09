@@ -66,7 +66,7 @@ To plug in a real agent: pass a `send` function to `dispatch_mapping_run(run_id,
 
 ## Not done yet (next steps)
 
-1. The pillar agents (User, Data, Tech) themselves.
+1. The pillar agents (User, Data, Tech) themselves. **Status (later):** all three are built and run from the mapping job's auto-start (`chunk_mapping_service.py`), which calls each agent directly with the chunks it just mapped. The outbox above still writes its JSON files alongside, and is not used by the agents. See `UDA.md`, `TECH_DISCOVERY.md` and `DATA_DISCOVERY.md`.
 2. Saving each agent's reply as a draft in `checkpoint_answer_proposals` (+ `proposal_evidence`). Note:
    a draft requires an `agent_run_id`, and `agent_runs.run_type` only allows `checkpoint_mapping` and
    `user_discovery`; a value for pillar-agent runs (for example `checkpoint_answer`) must be added first.

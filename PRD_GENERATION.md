@@ -6,7 +6,7 @@ things differ: what it reads, its sections, and its agent.
 
 | | BRD | PRD |
 |---|---|---|
-| Reads | approved User Discovery answers | approved User Discovery **and** Tech Discovery answers |
+| Reads | approved User Discovery answers | approved User, Tech **and** Data Discovery answers |
 | Sections | 14 | 25 (migration 019) |
 | Agent | BRD Extraction Agent (text request) | PRD Generation Agent (JSON request) |
 
@@ -15,7 +15,7 @@ things differ: what it reads, its sections, and its agent.
 1. `alembic upgrade head` (migration `019_prd_artifact`): adds rows only, no new tables.
    - `agents`: PRD_AGENT
    - `artifact_types`: PRD
-   - `artifact_type_pillars`: PRD reads USER and TECH
+   - `artifact_type_pillars`: PRD reads USER, TECH and DATA (DATA added by migration `027_prd_data_pillar`)
    - `artifact_sections`: the 25 sections. `prompt` holds each section's definition as JSON
      (key contents, required details, expected format, question). `fallback_questions` holds
      3 questions, used when the agent sends none.
@@ -23,11 +23,12 @@ things differ: what it reads, its sections, and its agent.
    - `PRD_AGENT_NAME` (default "PRD Generation Agent")
    - `PRD_AGENT5I_USERNAME` / `PRD_AGENT5I_PASSWORD` (empty means use the AGENT5I_* login)
    - `PRD_TIMEOUT_SECONDS=300`, `PRD_BATCH_SIZE=3`, `PRD_PARALLEL_CALLS=3`
-3. Tech answers: the 4 Tech checkpoints (PRDCP01 Frontend Requirements, PRDCP02 Backend
-   Requirements, PRDCP03 Current Technology Stack, PRDCP04 Current System Architecture) are
-   **not** added yet. Adding them changes chunk mapping for everyone (the Helper Agent maps
-   to every active checkpoint), so agree on it with the team first. Until then the PRD is
-   written from the User answers only.
+3. Which answers feed the PRD is set by `artifact_type_pillars`, not by code. The code reads
+   every approved answer whose pillar is not USER into `prd_checkpoints`, so a new non-User
+   pillar only needs a row there. The database has no PRDCP01-PRDCP04 checkpoints; the PRD
+   reads the TEC-xx and DAT-xx checkpoints (see `TECH_DISCOVERY.md` and `DATA_DISCOVERY.md`).
+   Only approved answers are sent. Until a Tech or Data answer is approved, the PRD is
+   written without it.
 
 ## The agent request
 
@@ -36,7 +37,7 @@ stand-alone app (`app/services/prd_agent_io.py`):
 
 - `action`: generate | clarify | regenerate
 - `approved_user_discovery`: User answers
-- `prd_checkpoints`: Tech answers (approved only)
+- `prd_checkpoints`: approved Tech and Data answers (every non-User pillar)
 - `prd_sections`: the sections to write, ids 1-25 (= sort_order), codes PRDS01-PRDS25
 - `existing_sections`: current text and the saved clarification answers
 - `clarifications`, `target_section_id`

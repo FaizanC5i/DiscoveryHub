@@ -2,7 +2,7 @@
 
 This is a reference for every table in the `Discoveryhub` database on Azure SQL. It lists what each table stores, its columns, keys, constraints and indexes. Structure (types, keys, indexes, constraints, row counts) was read from the live database catalog on 2026-11-30, so it describes the real database, not the ORM models or earlier documentation.
 
-The schema is created only by Alembic migrations in `backend/alembic/versions/`. Current revision: `023_performance_indexes` (migration `023_performance_indexes.py`).
+The schema is created only by Alembic migrations in `backend/alembic/versions/`. Current revision: `027_prd_data_pillar` (the latest migration in `backend/alembic/versions/`).
 
 **30 tables** (29 application tables plus `alembic_version`), 30 clustered primary keys, 60 other indexes, 63 foreign keys and 37 check constraints. For which indexes help which queries, see `DATABASE_INDEX_ANALYSIS.md`.
 
@@ -20,7 +20,7 @@ The schema is created only by Alembic migrations in `backend/alembic/versions/`.
 | `context_content` | 32 | The text of a document or note | Upload, note create and edit, retry |
 | `context_chunks` | 722 | Overlapping pieces of the text, with their mapping progress | Chunking, mapping job |
 | `discovery_pillars` | 3 | The three discovery areas (User, Data, Tech) | Migration 007 (fixed data) |
-| `discovery_checkpoints` | 19 | The questions each pillar must answer | Migration 022 (fixed data): the 19 User Discovery checkpoints |
+| `discovery_checkpoints` | 55 | The questions each pillar must answer | Migration 022 (19 User), 024 (18 Tech, ids 301-318), 026 (18 Data, ids 201-218) |
 | `agents` | 6 | Who produced a mapping, run or artifact: Helper, pillar agents, BRD and PRD agents | Migrations 008, 009, 012, 019 (seeded) |
 | `agent_runs` | 132 | One row per agent execution: mapping batches, pillar answer runs, BRD and PRD runs | Mapping job, answer pipeline, BRD and PRD services |
 | `agent_run_checkpoints` | 182 | Per-checkpoint result inside one `pillar_answer` run | Answer pipeline |
@@ -33,7 +33,7 @@ The schema is created only by Alembic migrations in `backend/alembic/versions/`.
 | `checkpoint_answer_versions` | 104 | Saved, numbered snapshots of each checkpoint answer | Proposal approval |
 | `checkpoint_answer_evidence` | 197 | Chunks that support one saved answer version | Proposal approval |
 | `artifact_types` | 2 | The kinds of document Discovery Hub writes (BRD, PRD) | Migrations 012, 019 (seeded) |
-| `artifact_type_pillars` | 3 | Which pillars' approved answers an artifact type is written from | Migration 014, 019 (seeded) |
+| `artifact_type_pillars` | 4 | Which pillars' approved answers an artifact type is written from | Migration 014 (BRD: USER), 019 (PRD: USER, TECH), 027 (PRD: DATA) |
 | `artifact_sections` | 39 | Template sections of an artifact type (BRD 14, PRD 25) | Migrations 012, 018, 019 (seeded) |
 | `artifact_section_checkpoints` | 0 | Which checkpoint feeds which section (a section with no rows reads every answer) | Configuration; empty today |
 | `project_artifacts` | 9 | One artifact (BRD or PRD) of one project: status, version, draft settings | BRD and PRD services |
@@ -398,7 +398,7 @@ The three discovery areas (User, Data, Tech). 3 rows.
 
 ## discovery_checkpoints
 
-The questions each pillar must answer. 19 rows.
+The questions each pillar must answer. 55 rows (19 USER, 18 DATA, 18 TECH).
 
 | Column | Type | Nullable | Default | Meaning |
 |---|---|---|---|---|
@@ -434,7 +434,7 @@ The questions each pillar must answer. 19 rows.
 |---|---|---|---|---|
 | `uq_discovery_checkpoints_code` | code |  |  | yes |
 
-The database holds 19 checkpoints, all in the User pillar (IDs 101 to 119, codes `USR-01` to `USR-19`), and none for Data or Tech. Migration 007 seeded 15 others (IDs 201 to 205 Data, 301 to 305 Tech, 401 to 405 User); the replacement was first made by hand, and migration 022 now records it: it inserts any missing `USR-xx` row and deletes an old seeded row only when nothing references it. Code and tests should look checkpoints up by `code`, not by ID (`tests/checkpoint_lookup.py`).
+The database holds 55 checkpoints: 19 in the User pillar (IDs 101 to 119, codes `USR-01` to `USR-19`), 18 in the Data pillar (IDs 201 to 218, codes `DAT-01` to `DAT-18`, migration 026) and 18 in the Tech pillar (IDs 301 to 318, codes `TEC-01` to `TEC-18`, migration 024). Migration 007 originally seeded 15 others (IDs 201 to 205 Data, 301 to 305 Tech, 401 to 405 User); the replacement was first made by hand, and migration 022 now records it: it inserts any missing `USR-xx` row and deletes an old seeded row only when nothing references it. Code and tests should look checkpoints up by `code`, not by ID (`tests/checkpoint_lookup.py`).
 
 ---
 
@@ -957,7 +957,7 @@ Live rows: `BRD` (id 1, agent 60020) and `PRD` (id 4, agent 60038).
 
 ## artifact_type_pillars
 
-Which pillars' approved answers an artifact type is written from. 3 rows.
+Which pillars' approved answers an artifact type is written from. 4 rows (BRD: USER; PRD: USER, TECH, DATA).
 
 | Column | Type | Nullable | Default | Meaning |
 |---|---|---|---|---|
@@ -1278,5 +1278,5 @@ The migration revision the database is at. 1 rows.
 - **Mapping history:** mappings are deactivated, not deleted. When a note's text changes or the note is removed, its active mappings are deactivated, so retrieval never uses a mapping whose chunk text is no longer current. Deleting an uploaded file does not deactivate its mappings.
 - **Filtered indexes:** several indexes carry a `WHERE` clause (for example `is_active = 1`). SQL Server can use one only when the query's predicate matches it exactly; a bound parameter in place of the literal (`status = ?`) prevents this. See `DATABASE_INDEX_ANALYSIS.md`.
 - **Models and migrations:** the ORM models in `backend/app/db/models.py` match the live columns and indexes; `alembic check` reports no differences. Migration 023 added three indexes and removed four redundant ones (see `DATABASE_INDEX_ANALYSIS.md`).
-- **Checkpoint data:** migration 007 seeds 15 checkpoints and migration 022 replaces them with the 19 `USR-xx` ones; see that table's note.
+- **Checkpoint data:** migration 007 seeds 15 checkpoints and migration 022 replaces them with the 19 `USR-xx` ones. Migration 024 adds 18 `TEC-xx` (ids 301-318) and migration 026 adds 18 `DAT-xx` (ids 201-218). See that table's note.
 - **`agent_run_chunks`** is empty: mapping runs record their chunks through `context_checkpoint_mappings.agent_run_id`, and nothing else writes to it.

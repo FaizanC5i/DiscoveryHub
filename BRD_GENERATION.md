@@ -77,7 +77,7 @@ The agent's prompt on Agent5i still talks about an "uploaded file"; its owner ma
 | Table | What it holds |
 |---|---|
 | `artifact_types` | Kinds of document. BRD is one row, linked to `BRD_AGENT` |
-| `artifact_type_pillars` | Which pillars' answers each type reads. BRD → USER (PRD later: USER + TECH) |
+| `artifact_type_pillars` | Which pillars' answers each type reads. BRD → USER. PRD → USER, TECH and DATA (see `PRD_GENERATION.md`) |
 | `artifact_sections` | The 14 BRD sections (template) |
 | `artifact_section_checkpoints` | Which checkpoints feed which section (Assumptions has none = reads every answer) |
 | `project_artifacts` | One BRD per project: `NOT_STARTED` / `DRAFT` / `IN_REVIEW` / `APPROVED`, current version |

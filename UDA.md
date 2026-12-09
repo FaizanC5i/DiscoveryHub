@@ -36,7 +36,7 @@ A run is always `execute_run()` in `answer_pipeline.py`, executed by `run_in_bac
 | Owner clicks "Run" | `POST /api/projects/{id}/user-discovery/runs` (`answers.py`) | all | none | `request_run` checks first (see section 4) |
 | Owner clicks "Regenerate" on one checkpoint | `POST .../checkpoints/{checkpoint_id}/regenerate` | `[checkpoint_id]` | none | Same checks |
 | Owner submits input for a checkpoint | `POST .../checkpoints/{checkpoint_id}/input` | `[checkpoint_id]` | none | Saves the text, then starts a run |
-| Mapping finished | `_start_user_discovery_if_ready()` in `chunk_mapping_service.py` | all | the chunks this mapping job just mapped | Automatic. Starts only if no chunk is still pending and no run is active. Runs in a daemon thread. |
+| Mapping finished | `_start_user_discovery_if_ready()`, `_start_tech_discovery_if_ready()` and `_start_data_discovery_if_ready()` in `chunk_mapping_service.py` | all | the chunks this mapping job just mapped | Automatic, one start per agent (User, Tech, Data). Each starts only if no chunk is still pending and that agent has no active run. Runs in a daemon thread. |
 
 Approving a proposal does **not** start a run. It calls `brd_service.refresh_brd(project_id)` in the background instead (see section 9).
 
@@ -234,7 +234,9 @@ Every proposal is checked on its own. A bad proposal fails only its own checkpoi
 | `status` must be `Pending Approval` or `Needs Clarification`. | Checkpoint fails. |
 | `proposed_answer` must be a string. For `Pending Approval` it must not be blank. | Checkpoint fails. |
 | `is_completed` from the agent is **ignored**. It is set to `status == 'Pending Approval'`. | None. |
-| `completion_score` must be a number from 0 to 1 (not a bool). It is rounded to 2 decimals. | Checkpoint fails. |
+| `completion_score` is optional. When sent, it must be a number from 0 to 1 (not a bool), rounded to 2 decimals. When absent, it is stored as NULL and the status alone decides completion. | Checkpoint fails only when a sent value is invalid. |
+| The list of proposals may be named `proposals` or `checkpoint_results` (both are unwrapped the same way). Evidence reason may be `reason` or `supporting_information`. | None. |
+| The list must be a JSON array. A prose string in its place fails the whole run: `Agent final output has no proposals list.` | Run fails. |
 | Each evidence `chunk_id` (text or whole number) must be one of the chunks sent for that checkpoint. Other ids are dropped with a warning. | Evidence item dropped. |
 | `missing_information` and `clarification_questions`: non-empty strings only. | Non-strings dropped. |
 | A checkpoint sent but not answered gets the failure "The agent returned no proposal for this checkpoint." | Checkpoint fails. |
@@ -387,7 +389,7 @@ These are verified in code and are listed in `VULNERABILITIES.md`. They matter f
 - **Overview cost.** `build_overview` is heavy and polled. (`DATABASE_OPTIMIZATION_IMPLEMENTATION_PLAN.md`)
 - **Mapping-side stale state.** If a mapping job is interrupted, chunks stay `IN_PROGRESS`. `request_run` then refuses to run with `MAPPING_IN_PROGRESS` until someone fixes the rows. (`REL-01`)
 - **Migration 022 on fresh databases.** A fresh build can leave old, seeded User checkpoints active, so the agent would receive more than 19 checkpoints. (`DB-01`)
-- **Checkpoint definition source.** The live database holds the 19 `USR-xx` rows (pillar `USER`, id 1). As of migration `024_tech_checkpoints`, it also holds 18 `TEC-xx` rows (pillar `TECH`, id 3, ids 301-318) for the Tech Discovery Agent — see `TECH_DISCOVERY.md`. Neither agent reads the other's pillar.
+- **Checkpoint definition source.** The live database holds 19 `USR-xx` rows (pillar `USER`, id 1, ids 101-119), 18 `TEC-xx` rows (pillar `TECH`, id 3, ids 301-318, migration `024_tech_checkpoints`) and 18 `DAT-xx` rows (pillar `DATA`, id 2, ids 201-218, migration `026_data_checkpoints`). Each agent reads only its own pillar — see `TECH_DISCOVERY.md` and `DATA_DISCOVERY.md`.
 
 ---
 
