@@ -84,6 +84,26 @@ def approve(
     return result
 
 
+@router.post("/proposals/approve-all")
+def approve_all(project_id: int, background: BackgroundTasks, user: CurrentUser, db: DbSession) -> dict:
+    try:
+        result = answer_review.approve_all_pending(db, user.id, project_id)
+    except ReviewError as exc:
+        raise _refuse(exc) from None
+    # One BRD rewrite for the whole batch, not one per proposal.
+    if result["approved"]:
+        background.add_task(brd_service.refresh_brd, project_id)
+    return result
+
+
+@router.get("/checkpoints/{checkpoint_id}/evidence")
+def evidence(project_id: int, checkpoint_id: int, user: CurrentUser, db: DbSession) -> dict:
+    try:
+        return answer_review.checkpoint_evidence(db, user.id, project_id, checkpoint_id)
+    except ReviewError as exc:
+        raise _refuse(exc) from None
+
+
 class OwnerInputBody(BaseModel):
     text: str
 

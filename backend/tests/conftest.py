@@ -50,8 +50,19 @@ def make_user() -> Iterator[Callable[[str], SignedInUser]]:
 
 @pytest.fixture(autouse=True)
 def no_background_mapping(monkeypatch):
-    """Keep the real Helper Agent out of every test. Mapping tests call run_mapping_job directly."""
+    """
+    Keep the real Helper Agent, and the real User/Tech Discovery agents it auto-triggers, out of
+    every test. Mapping tests call run_mapping_job directly, which (via
+    chunk_mapping_service._start_discovery_if_ready) would otherwise start a real background
+    thread calling the live Agent5i webhook once mapping succeeds. Tests that exercise that
+    auto-start logic itself (test_auto_discovery.py) mock threading.Thread, so run_in_background
+    is never actually invoked there and this patch does not affect them. Tests that exercise the
+    discovery pipeline itself (test_answer_flow.py, test_tech_agent_flow.py) call execute_run /
+    approve_proposal directly, bypassing run_in_background entirely, so they are unaffected too.
+    """
     from app.services import chunk_mapping_service
+    from app.services.answers import answer_pipeline
 
     monkeypatch.setattr(chunk_mapping_service, "enqueue_chunk_mapping", lambda background, chunk_ids: None)
+    monkeypatch.setattr(answer_pipeline, "run_in_background", lambda *args, **kwargs: None)
 

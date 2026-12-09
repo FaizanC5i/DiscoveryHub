@@ -3,7 +3,7 @@
  *
  * Connected to the backend (backend/app/api/routes/artifact_studio.py). The backend returns the
  * same shapes as artifact-studio.types.ts, so the components did not change.
- * Only the BRD can be generated today; other artifact codes answer ARTIFACT_NOT_AVAILABLE.
+ * The BRD and the PRD can be generated; other artifact codes answer ARTIFACT_NOT_AVAILABLE.
  */
 import { API_BASE_URL, ApiError, apiRequest } from "@/lib/api/client";
 import type {

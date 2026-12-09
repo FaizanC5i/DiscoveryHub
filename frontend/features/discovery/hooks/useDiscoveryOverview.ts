@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { DISCOVERY_CHANGED_EVENT } from "@/features/user-discovery/services/userDiscoveryService";
 import { getDiscoveryOverview } from "../services/discovery.service";
 import type { DiscoveryOverview } from "../types/discovery.types";
 
@@ -30,5 +31,14 @@ export function useDiscoveryOverview(projectId: string) {
     setReloadKey((k) => k + 1);
   }
 
-  return { overview, error, retry };
+  /** Reload in the background, keeping the current numbers on screen. */
+  const refresh = useCallback(() => setReloadKey((k) => k + 1), []);
+
+  // Any answer change elsewhere (checklist, side panel, modal) reloads the Hub.
+  useEffect(() => {
+    window.addEventListener(DISCOVERY_CHANGED_EVENT, refresh);
+    return () => window.removeEventListener(DISCOVERY_CHANGED_EVENT, refresh);
+  }, [refresh]);
+
+  return { overview, error, retry, refresh };
 }

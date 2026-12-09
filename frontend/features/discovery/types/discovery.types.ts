@@ -1,6 +1,11 @@
 export type PillarId = "USER" | "DATA" | "TECH";
 export type GapPriority = "critical" | "recommended";
-export type GapStatus = "no-evidence" | "awaiting-review";
+/**
+ * no-evidence: no document supports this checkpoint yet.
+ * awaiting-review: the agent proposed an answer and a person has not approved it yet.
+ * needs-answer: evidence exists but no proposal has been generated yet.
+ */
+export type GapStatus = "no-evidence" | "awaiting-review" | "needs-answer" | "updated-after-approval";
 
 export interface Gap {
   id: string;

@@ -10,12 +10,14 @@ import { getReadinessStatus } from "../utils/getReadinessStatus";
 interface DiscoveryReadinessCardProps {
   readiness: DiscoveryReadiness;
   gapsHref: string;
+  /** Opens the side panel for a question. */
+  onOpenQuestion: (code: string) => void;
 }
 
 // 9999px pill shape is an exception outside the radius tokens (no pill token exists).
 const pillBadgeClasses = "gap-1.5 rounded-full px-3 py-1";
 
-export function DiscoveryReadinessCard({ readiness, gapsHref }: DiscoveryReadinessCardProps) {
+export function DiscoveryReadinessCard({ readiness, gapsHref, onOpenQuestion }: DiscoveryReadinessCardProps) {
   const {
     percentComplete,
     reviewed,
@@ -70,12 +72,16 @@ export function DiscoveryReadinessCard({ readiness, gapsHref }: DiscoveryReadine
           </p>
 
           {nextGap ? (
-            <p className="text-body-medium text-fg-secondary">
+            <button
+              type="button"
+              onClick={() => onOpenQuestion(nextGap.code)}
+              className="cursor-pointer text-left text-body-medium text-fg-secondary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-brand-strong"
+            >
               <span className="font-semibold text-fg">
                 Next gap · {nextGap.topic}:
               </span>{" "}
               {nextGap.question}
-            </p>
+            </button>
           ) : null}
 
           <Link

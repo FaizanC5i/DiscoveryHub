@@ -57,7 +57,7 @@ export function PhasePanel({ phase, openQuestionCount, isExpanded, onToggle, onU
 
       {isExpanded ? (
         <div id={bodyId} className="flex flex-col gap-5 px-6 pb-6 sm:pl-20">
-          <p className="text-body-large text-fg">{phase.description}</p>
+          {phase.description ? <p className="text-body-large text-fg">{phase.description}</p> : null}
 
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone="brand" className="rounded-full px-3 py-1 text-body-small">

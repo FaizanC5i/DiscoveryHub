@@ -10,13 +10,15 @@ interface ContextLibraryWorkspaceProps {
   projectId: number;
   sources: Source[];
   children: ReactNode;
+  /** Shown full width at the bottom of the page, below the content and the library. */
+  footer?: ReactNode;
 }
 
 /**
  * The page content on the left and the context library on the right. Every project
  * tab uses this, so the library looks and behaves the same everywhere.
  */
-export function ContextLibraryWorkspace({ projectId, sources, children }: ContextLibraryWorkspaceProps) {
+export function ContextLibraryWorkspace({ projectId, sources, children, footer }: ContextLibraryWorkspaceProps) {
   const [isLibraryOpen, setIsLibraryOpen] = useState(true);
 
   return (
@@ -41,6 +43,8 @@ export function ContextLibraryWorkspace({ projectId, sources, children }: Contex
           </div>
         ) : null}
       </div>
+
+      {footer}
     </div>
   );
 }

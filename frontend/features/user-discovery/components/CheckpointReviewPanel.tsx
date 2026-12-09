@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/Button";
 import { Textarea } from "@/components/ui/Textarea";
 import type { CheckpointCard } from "../types/userDiscovery";
 import { statusOf } from "../utils/cardStatus";
+import type { DiscoveryPillarKey } from "../services/userDiscoveryService";
+import { CheckpointEvidenceSection } from "./CheckpointEvidenceSection";
 
 interface CheckpointReviewPanelProps {
   card: CheckpointCard;
@@ -16,6 +18,11 @@ interface CheckpointReviewPanelProps {
   onClose: () => void;
   onApprove: (proposalId: number, text: string) => Promise<void>;
   onSubmitInput?: (text: string) => Promise<void>;
+  /** Name of the agent that answers this question, e.g. "Tech Discovery". */
+  agentName?: string;
+  /** With the project and pillar, the panel loads and shows every chunk of evidence for the question. */
+  projectId?: number;
+  pillar?: DiscoveryPillarKey;
 }
 
 export function CheckpointReviewPanel({
@@ -25,6 +32,9 @@ export function CheckpointReviewPanel({
   onClose,
   onApprove,
   onSubmitInput,
+  agentName = "User Discovery",
+  projectId,
+  pillar = "user",
 }: CheckpointReviewPanelProps) {
   const proposal = card.pending_proposal;
   const approved = card.current_answer?.status === "APPROVED" ? card.current_answer : null;
@@ -110,16 +120,9 @@ export function CheckpointReviewPanel({
 
           {proposal ? (
             <section className="flex flex-col gap-4">
-              <div className="flex items-center justify-between gap-4">
-                <h3 className="text-body-medium font-semibold text-fg">
-                  {proposal.proposed_answer.trim() ? "Agent's proposed answer" : "No answer yet"}
-                </h3>
-                {proposal.completion_score !== null ? (
-                  <Badge tone={proposal.completion_score >= 0.7 ? "success" : "warning"}>
-                    {`${Math.round(proposal.completion_score * 100)}% complete`}
-                  </Badge>
-                ) : null}
-              </div>
+              <h3 className="text-body-medium font-semibold text-fg">
+                {proposal.proposed_answer.trim() ? "Agent's proposed answer" : "No answer yet"}
+              </h3>
 
               <Textarea
                 value={editedText}
@@ -147,29 +150,39 @@ export function CheckpointReviewPanel({
               ) : null}
 
               {proposal.clarification_questions.length > 0 ? (
-                <details className="rounded-card border border-border-subtle p-4">
-                  <summary className="cursor-pointer text-body-small font-semibold text-fg">
-                    {`Questions for the team (${proposal.clarification_questions.length})`}
-                  </summary>
-                  <ul className="mt-3 list-disc pl-5 text-body-small text-fg-secondary">
-                    {proposal.clarification_questions.map((item) => (
-                      <li key={item}>{item}</li>
+                <div className="flex flex-col gap-2 rounded-card border border-border-subtle bg-page p-4">
+                  <h4 className="text-body-small font-semibold text-fg">
+                    {`The agent needs answers to ${proposal.clarification_questions.length === 1 ? "this question" : "these questions"}`}
+                  </h4>
+                  <ul className="list-disc pl-5 text-body-medium text-fg">
+                    {proposal.clarification_questions.map((item, index) => (
+                      <li key={`${index}-${item}`}>{item}</li>
                     ))}
                   </ul>
-                </details>
+                  <p className="text-caption text-fg-muted">Answer them in "Your input" below, then send to the agent.</p>
+                </div>
               ) : null}
             </section>
           ) : (
             <p className="text-body-small text-fg-muted">
-              No proposal yet. Run User Discovery to generate an answer for this checkpoint.
+              No proposal yet. Run {agentName} to generate an answer for this checkpoint.
             </p>
           )}
+
+          {projectId !== undefined ? (
+            <CheckpointEvidenceSection
+              projectId={projectId}
+              checkpointId={card.checkpoint.id}
+              pillar={pillar}
+              refreshKey={`${proposal?.id ?? "none"}:${approved?.approved_at ?? "-"}`}
+            />
+          ) : null}
 
           {onSubmitInput ? (
             <section className="flex flex-col gap-3 border-t border-border-subtle pt-6">
               <h3 className="text-body-medium font-semibold text-fg">Your input</h3>
               <p className="text-caption text-fg-muted">
-                Add what you know about this question. Sending it runs User Discovery again for this checkpoint.
+                Add what you know about this question. Sending it runs {agentName} again for this checkpoint.
               </p>
               <Textarea
                 value={ownerText}

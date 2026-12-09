@@ -1,4 +1,45 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
+
+const ANALYSIS_STAGES = [
+  "Reading the document",
+  "Identifying key topics",
+  "Matching to discovery checkpoints",
+];
+const STAGE_INTERVAL_MS = 2200;
+
+/**
+ * Shown on a source while it is extracted, split and mapped. The stages cycle as a visual cue;
+ * they are not measured progress, because the server does not report how far along a file is.
+ */
+export function AnalyzingIndicator({ className }: { className?: string }) {
+  const [stage, setStage] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => setStage((current) => (current + 1) % ANALYSIS_STAGES.length), STAGE_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <div role="status" aria-label="Analyzing document" className={cn("flex flex-col gap-2", className)}>
+      <div className="flex items-center gap-2">
+        <span aria-hidden="true" className="flex items-center gap-1">
+          {[0, 1, 2].map((dot) => (
+            <span
+              key={dot}
+              className="size-1.5 rounded-full bg-accent animate-bounce motion-reduce:animate-none"
+              style={{ animationDelay: `${dot * 150}ms` }}
+            />
+          ))}
+        </span>
+        <p className="text-caption font-medium text-fg-muted">{ANALYSIS_STAGES[stage]}…</p>
+      </div>
+      <ShimmerBar />
+    </div>
+  );
+}
 
 /** A small pulsing dot with a label, shown in place of a status while a source is being processed. */
 export function ProcessingBadge({ label = "Processing" }: { label?: string }) {

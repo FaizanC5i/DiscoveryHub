@@ -31,35 +31,42 @@ export function FeaturedDiscoverySection({ projectId }: FeaturedDiscoverySection
 
   return (
     <>
-      <ProblemStatementCard
-        card={findCard(FEATURED.PROBLEM_STATEMENT)}
-        onReview={() => setOpenCode(FEATURED.PROBLEM_STATEMENT)}
-      />
-
-      <div className="grid gap-6 md:grid-cols-2">
+      {/* Same-size cards: a 2 x 2 grid where every row is as tall as the tallest card. */}
+      <div className="grid auto-rows-fr gap-6 md:grid-cols-2">
+        <ProblemStatementCard
+          card={findCard(FEATURED.PROBLEM_STATEMENT)}
+          onReview={() => setOpenCode(FEATURED.PROBLEM_STATEMENT)}
+          generating={ud.analysisActive}
+        />
         <ObjectivesCard
           card={findCard(FEATURED.OBJECTIVES)}
           onReview={() => setOpenCode(FEATURED.OBJECTIVES)}
+          generating={ud.analysisActive}
         />
         <StakeholdersCard
           card={findCard(FEATURED.STAKEHOLDERS)}
           onReview={() => setOpenCode(FEATURED.STAKEHOLDERS)}
+          generating={ud.analysisActive}
+        />
+        <EndUsersCard
+          card={findCard(FEATURED.END_USERS)}
+          onReview={() => setOpenCode(FEATURED.END_USERS)}
+          generating={ud.analysisActive}
         />
       </div>
-
-      <EndUsersCard
-        card={findCard(FEATURED.END_USERS)}
-        onReview={() => setOpenCode(FEATURED.END_USERS)}
-      />
 
       {panelCard ? (
         <CheckpointReviewPanel
           key={openCode}
           card={panelCard}
+          projectId={projectId}
           busy={ud.busy}
           error={ud.error}
           onClose={() => setOpenCode(null)}
           onApprove={handleApprove}
+          onSubmitInput={async (text) => {
+            await ud.submitInput(panelCard.checkpoint.id, text);
+          }}
         />
       ) : null}
     </>

@@ -96,9 +96,22 @@ class Settings(BaseSettings):
     agent5i_timeout_seconds: int = 180
     # Chunks per agent call. Larger batches cut the number of calls and the repeated checkpoint prompt.
     mapping_batch_size: int = 20
+    # A batch whose reply is bad or unreachable is retried by the mapping job, up to this many
+    # attempts per chunk in total (the first try counts). Timeouts are not retried here: the agent
+    # call already retries them. Waits are mapping_retry_delay_seconds x attempt number.
+    mapping_max_attempts: int = 3
+    mapping_retry_delay_seconds: int = 15
 
     agent5i_user_agent_name: str = "User Discovery Agent"
     user_agent_timeout_seconds: int = 300
+
+    # --- Agent5i Tech Discovery agent, same webhook and login as the User Discovery agent ---
+    agent5i_tech_agent_name: str = "Tech Discovery"
+    tech_agent_timeout_seconds: int = 300
+
+    # --- Agent5i Data Discovery agent, same webhook and login as the User Discovery agent ---
+    agent5i_data_agent_name: str = "Data Discovery Agent"
+    data_agent_timeout_seconds: int = 300
 
     # --- Agent5i Meeting Minutes agent (MoM assistant), same webhook and login as above ---
     mom_agent_name: str = "Meeting Minutes"
@@ -121,6 +134,16 @@ class Settings(BaseSettings):
     # Off: the BRD changes only when the user clicks Generate, Refresh, Regenerate or Clarify
     # (every automatic run costs a full agent call). On: regenerate after each approved answer.
     brd_auto_refresh: bool = False
+
+    # --- Agent5i PRD agent (PRD generation from approved User + Tech Discovery answers) --
+    # Same webhook. PRD_AGENT5I_USERNAME / PRD_AGENT5I_PASSWORD empty means "use the AGENT5I_* login".
+    prd_agent_name: str = "PRD Generation Agent"
+    prd_agent5i_username: str = ""
+    prd_agent5i_password: str = ""
+    # One call writes up to 3 sections (prd_batch_size); prd_parallel_calls calls run at once.
+    prd_timeout_seconds: int = 300
+    prd_batch_size: int = 3
+    prd_parallel_calls: int = 3
 
     @field_validator("jwt_secret_key")
     @classmethod

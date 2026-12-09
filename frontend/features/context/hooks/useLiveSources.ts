@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { notifyDiscoveryChanged } from "@/features/user-discovery/services/userDiscoveryService";
 import { listSources } from "../services/contextService";
 import type { Source } from "../types/source";
 import { isWorking } from "../utils/sourceFilters";
@@ -18,10 +19,11 @@ interface LiveList {
  * being mapped. Sources the user just saved are added at once, so they show their
  * processing state from the start. Polling then replaces them with the server's state.
  */
-export function useLiveSources(projectId: number, serverSources: Source[]) {
+export function useLiveSources(projectId: number, serverSources: Source[], analysisActive = false) {
   const [live, setLive] = useState<LiveList | null>(null);
   const current = live && live.base === serverSources ? live.items : serverSources;
-  const working = current.some(isWorking);
+  // Keep polling while the agent is still answering, not only while files are being mapped.
+  const working = analysisActive || current.some(isWorking);
 
   useEffect(() => {
     if (!working) return;
@@ -39,6 +41,14 @@ export function useLiveSources(projectId: number, serverSources: Source[]) {
     };
   }, [working, projectId, serverSources]);
 
+  // When the helper agent finishes mapping, the discovery overview and progress views
+  // hold stale numbers. They refresh on this event, so tell them.
+  const wasWorking = useRef(working);
+  useEffect(() => {
+    if (wasWorking.current && !working) notifyDiscoveryChanged();
+    wasWorking.current = working;
+  }, [working]);
+
   const addSaved = useCallback(
     (saved: Source[]) => {
       if (saved.length === 0) return;
@@ -47,6 +57,8 @@ export function useLiveSources(projectId: number, serverSources: Source[]) {
         base: serverSources,
         items: [...saved, ...current.filter((source) => !savedIds.has(source.id))],
       });
+      // New content starts mapping on the server, so the overview and the agent's views must reload now.
+      notifyDiscoveryChanged();
     },
     [current, serverSources],
   );

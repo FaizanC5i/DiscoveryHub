@@ -1,6 +1,7 @@
 "use client";
 
 import { Alert } from "@/components/ui/Alert";
+import { ConfidenceBadge } from "./ConfidenceBadge";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import type { CheckpointCard } from "../types/userDiscovery";
@@ -40,7 +41,10 @@ export function UserDiscoveryReviewModal({
 
         {approved ? (
           <section className="flex flex-col gap-2">
-            <h3 className="text-body-medium font-semibold text-fg">Approved answer</h3>
+            <div className="flex items-center justify-between gap-4">
+              <h3 className="text-body-medium font-semibold text-fg">Approved answer</h3>
+              <ConfidenceBadge score={approved.completion_score} />
+            </div>
             <p className="whitespace-pre-line text-body-medium text-fg">{approved.text}</p>
           </section>
         ) : null}
@@ -51,9 +55,7 @@ export function UserDiscoveryReviewModal({
               <h3 className="text-body-medium font-semibold text-fg">
                 {hasText ? "Proposed answer" : "No answer yet"}
               </h3>
-              <span className="text-caption text-fg-muted">
-                Completion {proposal.completion_score?.toFixed(2) ?? "-"}
-              </span>
+              <ConfidenceBadge score={proposal.completion_score} />
             </div>
 
             {hasText ? (

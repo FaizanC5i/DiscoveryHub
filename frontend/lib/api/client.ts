@@ -79,13 +79,26 @@ export async function apiRequest<T>(path: string, init: ApiRequestInit = {}): Pr
   }
 
   // The access token has probably expired. Refresh once, then retry the original request.
-  const refreshed = await refreshSession();
-  if (!refreshed) {
+  let outcome = await refreshSession();
+  if (outcome === "race") {
+    // Another request (often the Next.js proxy during a navigation) rotated the session a moment ago.
+    // The session is still valid, so wait for the new cookies to land and retry once.
+    await delay(RACE_RETRY_DELAY_MS);
+    outcome = "ok";
+  }
+  if (outcome !== "ok") {
     redirectToLogin();
     throw new ApiError("Your session has expired. Please sign in again.", 401, "SESSION_EXPIRED");
   }
 
   return parseResponse<T>(await sendRequest(path, requestInit));
+}
+
+/** Wait this long before retrying a request whose refresh lost a race with another refresh. */
+const RACE_RETRY_DELAY_MS = 500;
+
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 /*
@@ -96,13 +109,24 @@ export async function apiRequest<T>(path: string, init: ApiRequestInit = {}): Pr
  * the others are still holding, and the backend would read it as reuse. Sharing
  * one in-flight promise means one refresh serves all of them.
  */
-let inFlightRefresh: Promise<boolean> | null = null;
+type RefreshOutcome = "ok" | "race" | "failed";
 
-function refreshSession(): Promise<boolean> {
+let inFlightRefresh: Promise<RefreshOutcome> | null = null;
+
+/**
+ * "race": the backend says this refresh token was rotated a few seconds ago by another request.
+ * The session is still good, so the caller retries rather than signing the user out.
+ * "failed": the session is really gone (or the server could not be reached).
+ */
+function refreshSession(): Promise<RefreshOutcome> {
   if (!inFlightRefresh) {
     inFlightRefresh = sendRequest(API_PATHS.auth.refresh, { method: "POST" })
-      .then((response) => response.ok)
-      .catch(() => false)
+      .then(async (response): Promise<RefreshOutcome> => {
+        if (response.ok) return "ok";
+        const error = await toApiError(response);
+        return error.code === "REFRESH_RACE" ? "race" : "failed";
+      })
+      .catch((): RefreshOutcome => "failed")
       .finally(() => {
         inFlightRefresh = null;
       });

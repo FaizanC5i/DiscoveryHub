@@ -2,12 +2,23 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
+<<<<<<< HEAD
 import { CloseIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { YetToBeDone } from "@/components/ui/YetToBeDone";
 import { ProposedAnswersDialog } from "@/features/user-discovery/components/ProposedAnswersDialog";
 import { usePendingProposalCount } from "@/features/user-discovery/hooks/usePendingProposalCount";
+=======
+import { ChecklistIcon, CloseIcon } from "@/components/icons";
+import { Button } from "@/components/ui/Button";
+import { Modal } from "@/components/ui/Modal";
+import { DiscoveryProgressCard } from "@/features/discovery/components/DiscoveryProgressCard";
+import { useDiscoveryProgress } from "@/features/discovery/hooks/useDiscoveryProgress";
+import { UserDiscoveryChecklist } from "@/features/user-discovery/components/UserDiscoveryChecklist";
+import { usePendingProposalCount } from "@/features/user-discovery/hooks/usePendingProposalCount";
+import { useUserDiscovery } from "@/features/user-discovery/hooks/useUserDiscovery";
+>>>>>>> a042ebb222297955f6a8f60baecd8bfd49df05d2
 import { useLiveSources } from "../hooks/useLiveSources";
 import { useSourceSearch } from "../hooks/useSourceSearch";
 import { createNote } from "../services/contextService";
@@ -19,7 +30,7 @@ import { ContextActions } from "./ContextActions";
 import { ContextEntryList } from "./ContextEntryList";
 import { ContextFilters } from "./ContextFilters";
 import { NoteDetailDialog } from "./NoteDetailDialog";
-import { ProcessingPanel } from "./ProcessingIndicator";
+import { AnalyzingIndicator, ProcessingPanel } from "./ProcessingIndicator";
 
 interface ContextLibraryProps {
   projectId: number;
@@ -32,11 +43,19 @@ interface ContextLibraryProps {
  * Sources come from the server. Notes are created, opened, and edited through the same API.
  */
 export function ContextLibrary({ projectId, sources: serverSources, onHide }: ContextLibraryProps) {
-  const { sources, addSaved } = useLiveSources(projectId, serverSources);
+  // The library stays in its analyzing state until the agent has answered, not just until mapping ends.
+  const { analysisActive } = useUserDiscovery(projectId);
+  const { sources, addSaved } = useLiveSources(projectId, serverSources, analysisActive);
   const router = useRouter();
   const [isNoteDialogOpen, setIsNoteDialogOpen] = useState(false);
+<<<<<<< HEAD
   const [isProposalsOpen, setIsProposalsOpen] = useState(false);
   const pendingCount = usePendingProposalCount(projectId);
+=======
+  const [isChecklistOpen, setIsChecklistOpen] = useState(false);
+  const pendingCount = usePendingProposalCount(projectId);
+  const { progress, refresh: refreshProgress } = useDiscoveryProgress(projectId);
+>>>>>>> a042ebb222297955f6a8f60baecd8bfd49df05d2
   const [selectedNoteId, setSelectedNoteId] = useState<number | null>(null);
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<SourceTypeFilter>("all");
@@ -73,6 +92,7 @@ export function ContextLibrary({ projectId, sources: serverSources, onHide }: Co
         </button>
       </div>
 
+<<<<<<< HEAD
       <div className="flex flex-col gap-2 rounded-card bg-page p-4">
         <div className="flex items-center justify-between gap-3">
           <p className="text-body-small font-semibold text-fg">Discovery progress</p>
@@ -92,6 +112,35 @@ export function ContextLibrary({ projectId, sources: serverSources, onHide }: Co
         </div>
         <YetToBeDone />
       </div>
+=======
+      {progress ? (
+        <DiscoveryProgressCard
+          pillars={progress.pillars}
+          stats={progress.stats}
+          action={
+            <button
+              type="button"
+              onClick={() => setIsChecklistOpen(true)}
+              aria-label={`Open discovery checklists${pendingCount > 0 ? `, ${pendingCount} proposal(s) waiting for approval` : ""}`}
+              title="Discovery checklists"
+              className="relative inline-flex size-9 shrink-0 items-center justify-center rounded-control text-icon hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-border-brand-strong"
+            >
+              <ChecklistIcon className="size-5" />
+              {pendingCount > 0 ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute -right-1 -top-1 min-w-5 rounded-full bg-(--color-status-warning) px-1 text-center text-caption font-semibold text-fg"
+                >
+                  {pendingCount}
+                </span>
+              ) : null}
+            </button>
+          }
+        />
+      ) : (
+        <p className="text-body-small text-fg-muted">Loading discovery…</p>
+      )}
+>>>>>>> a042ebb222297955f6a8f60baecd8bfd49df05d2
 
       <ContextActions projectId={projectId} onAddNote={() => setIsNoteDialogOpen(true)} onSaved={addSaved} />
 
@@ -108,6 +157,11 @@ export function ContextLibrary({ projectId, sources: serverSources, onHide }: Co
           <span className="text-caption text-fg-muted">{sources.length} total</span>
         </div>
         {workingCount > 0 ? <ProcessingPanel count={workingCount} /> : null}
+        {workingCount === 0 && analysisActive ? (
+          <div className="rounded-card bg-page p-4">
+            <AnalyzingIndicator />
+          </div>
+        ) : null}
         {searchError ? (
           <p role="alert" className="text-caption text-error">
             {searchError}
@@ -121,11 +175,28 @@ export function ContextLibrary({ projectId, sources: serverSources, onHide }: Co
         />
       </section>
 
+<<<<<<< HEAD
       <ProposedAnswersDialog
         projectId={projectId}
         open={isProposalsOpen}
         onClose={() => setIsProposalsOpen(false)}
       />
+=======
+      <Modal
+        open={isChecklistOpen}
+        onClose={() => {
+          setIsChecklistOpen(false);
+          void refreshProgress();
+        }}
+        title="Discovery checklists"
+      >
+        <div className="flex flex-col gap-8">
+          <UserDiscoveryChecklist projectId={projectId} layout="stack" pillar="user" />
+          <UserDiscoveryChecklist projectId={projectId} layout="stack" pillar="tech" />
+          <UserDiscoveryChecklist projectId={projectId} layout="stack" pillar="data" />
+        </div>
+      </Modal>
+>>>>>>> a042ebb222297955f6a8f60baecd8bfd49df05d2
 
       <AddNoteDialog
         open={isNoteDialogOpen}

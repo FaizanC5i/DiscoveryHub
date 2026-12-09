@@ -1,10 +1,14 @@
 """
-Runs the User Discovery agent on a project's mapped evidence and stores what it returns.
+Runs a pillar discovery agent (User Discovery or Tech Discovery) on a project's mapped
+evidence and stores what it returns.
 
 Analogy: the case desk. One request goes to the specialist with every checkpoint that has
 evidence. Each opinion that passes the checks becomes a proposal waiting for the owner. If the
 call fails, or anything goes wrong while storing, nothing from that run is kept and the run is
 recorded as failed.
+
+Every public function defaults to spec=USER_SPEC, so existing User Discovery callers behave
+exactly as before. Passing spec=TECH_SPEC runs the same pipeline for Tech Discovery instead.
 """
 
 import json
@@ -27,6 +31,8 @@ from app.db.models import (
     ProposalEvidence,
 )
 from app.db.session import get_session_factory
+from app.services import run_audit
+from app.services.answers.agent_specs import USER_SPEC, AgentSpec
 from app.services.answers.common import ReviewError, latest_version_number, require_owner
 from app.services.answers.user_agent import (
     AgentCallError,
@@ -38,7 +44,6 @@ from app.services.answers.user_agent import (
     parse_proposals,
 )
 from app.services.answers.user_context import (
-    DB_AGENT_CODE,
     active_user_checkpoints,
     build_agent_batch,
     pending_mapping_count,
@@ -55,17 +60,19 @@ ANSWER_NOT_STARTED = "NOT_STARTED"
 PROPOSAL_PENDING = "PENDING"
 PROPOSAL_SUPERSEDED = "SUPERSEDED"
 
-_locks: dict[int, threading.Lock] = {}
+# Keyed by (project_id, spec.lock_key) so a User Discovery run and a Tech Discovery run on the
+# same project never block each other, while two runs of the same agent still cannot overlap.
+_locks: dict[tuple[int, str], threading.Lock] = {}
 _locks_guard = threading.Lock()
 
 
-def lock_for(project_id: int) -> threading.Lock:
+def lock_for(project_id: int, spec: AgentSpec = USER_SPEC) -> threading.Lock:
     with _locks_guard:
-        return _locks.setdefault(project_id, threading.Lock())
+        return _locks.setdefault((project_id, spec.lock_key), threading.Lock())
 
 
-def is_running(project_id: int) -> bool:
-    return lock_for(project_id).locked()
+def is_running(project_id: int, spec: AgentSpec = USER_SPEC) -> bool:
+    return lock_for(project_id, spec).locked()
 
 
 @dataclass
@@ -77,32 +84,45 @@ class RunOutcome:
     warnings: list[str] = field(default_factory=list)
 
 
-def request_run(db: Session, owner_id: int, project_id: int, checkpoint_ids: list[int] | None = None) -> None:
+def request_run(
+    db: Session,
+    owner_id: int,
+    project_id: int,
+    checkpoint_ids: list[int] | None = None,
+    spec: AgentSpec = USER_SPEC,
+) -> None:
     """Checks that a run may start now. Raises ReviewError when it may not."""
     require_owner(db, owner_id, project_id)
-    if is_running(project_id):
-        raise ReviewError(409, "RUN_ALREADY_IN_PROGRESS", "A User Discovery run is already in progress.")
+    if is_running(project_id, spec):
+        raise ReviewError(409, "RUN_ALREADY_IN_PROGRESS", f"A {spec.label} run is already in progress.")
     pending = pending_mapping_count(db, project_id)
     if pending:
         raise ReviewError(
             409,
             "MAPPING_IN_PROGRESS",
-            f"{pending} chunks are still being mapped. Run User Discovery after mapping has finished.",
+            f"{pending} chunks are still being mapped. Run {spec.label} after mapping has finished.",
         )
-    if not project_mapping_rows(db, project_id, checkpoint_ids):
+    if not project_mapping_rows(db, project_id, checkpoint_ids, spec=spec):
         raise ReviewError(422, "NO_EVIDENCE", "There is no mapped evidence to send.")
 
 
-def save_owner_input(db: Session, owner_id: int, project_id: int, checkpoint_id: int, text: str) -> None:
+def save_owner_input(
+    db: Session,
+    owner_id: int,
+    project_id: int,
+    checkpoint_id: int,
+    text: str,
+    spec: AgentSpec = USER_SPEC,
+) -> None:
     """Stores the owner's own answer for one checkpoint, to be sent with the next run for it."""
     require_owner(db, owner_id, project_id)
     cleaned = text.strip()
     if not cleaned:
         raise ReviewError(422, "EMPTY_INPUT", "Write something before sending.")
-    if checkpoint_id not in active_user_checkpoints(db):
-        raise ReviewError(404, "CHECKPOINT_NOT_FOUND", "This checkpoint is not part of User Discovery.")
-    if is_running(project_id):
-        raise ReviewError(409, "RUN_ALREADY_IN_PROGRESS", "A User Discovery run is already in progress.")
+    if checkpoint_id not in active_user_checkpoints(db, spec):
+        raise ReviewError(404, "CHECKPOINT_NOT_FOUND", f"This checkpoint is not part of {spec.label}.")
+    if is_running(project_id, spec):
+        raise ReviewError(409, "RUN_ALREADY_IN_PROGRESS", f"A {spec.label} run is already in progress.")
     pending = pending_mapping_count(db, project_id)
     if pending:
         raise ReviewError(409, "MAPPING_IN_PROGRESS", f"{pending} chunks are still being mapped.")
@@ -112,16 +132,30 @@ def save_owner_input(db: Session, owner_id: int, project_id: int, checkpoint_id:
     db.commit()
 
 
+<<<<<<< HEAD
 def run_in_background(project_id: int, checkpoint_ids: list[int] | None, chunk_ids: set[int] | None = None) -> None:
     lock = lock_for(project_id)
+=======
+def run_in_background(
+    project_id: int,
+    checkpoint_ids: list[int] | None,
+    chunk_ids: set[int] | None = None,
+    spec: AgentSpec = USER_SPEC,
+) -> None:
+    lock = lock_for(project_id, spec)
+>>>>>>> a042ebb222297955f6a8f60baecd8bfd49df05d2
     if not lock.acquire(blocking=False):
-        log.info("User Discovery run already in progress for project %s.", project_id)
+        log.info("%s run already in progress for project %s.", spec.label, project_id)
         return
     try:
         with get_session_factory()() as db:
+<<<<<<< HEAD
             execute_run(db, project_id, checkpoint_ids, chunk_ids=chunk_ids)
+=======
+            execute_run(db, project_id, checkpoint_ids, chunk_ids=chunk_ids, spec=spec)
+>>>>>>> a042ebb222297955f6a8f60baecd8bfd49df05d2
     except Exception:
-        log.exception("User Discovery run crashed for project %s", project_id)
+        log.exception("%s run crashed for project %s", spec.label, project_id)
     finally:
         lock.release()
 
@@ -149,16 +183,33 @@ def execute_run(
     db: Session,
     project_id: int,
     checkpoint_ids: list[int] | None = None,
+<<<<<<< HEAD
     agent_call=call_user_agent,
     chunk_ids: set[int] | None = None,
 ) -> RunOutcome:
     built = build_agent_batch(db, project_id, checkpoint_ids, chunk_ids)
+=======
+    agent_call=None,
+    chunk_ids: set[int] | None = None,
+    spec: AgentSpec = USER_SPEC,
+) -> RunOutcome:
+    """agent_call defaults to calling spec's own agent (call_user_agent bound with spec).
+    Tests override agent_call directly, so the spec it would have picked never matters there."""
+    if agent_call is None:
+        agent_call = lambda payload: call_user_agent(payload, spec)  # noqa: E731
+
+    built = build_agent_batch(db, project_id, checkpoint_ids, chunk_ids, spec=spec)
+>>>>>>> a042ebb222297955f6a8f60baecd8bfd49df05d2
     if built is None:
+        log.info(
+            "%s nothing to run for project %s (checkpoints %s, chunks %s): no active checkpoint with evidence.",
+            spec.label, project_id, checkpoint_ids or "all", sorted(chunk_ids) if chunk_ids else "all",
+        )
         return RunOutcome(status="nothing_to_run")
 
-    agent_id = db.scalar(select(Agent.id).where(Agent.agent_code == DB_AGENT_CODE))
+    agent_id = db.scalar(select(Agent.id).where(Agent.agent_code == spec.db_agent_code))
     if agent_id is None:
-        raise RuntimeError("The User Discovery agent row is missing. Run the database migrations.")
+        raise RuntimeError(f"The {spec.label} agent row is missing. Run the database migrations.")
 
     run = AgentRun(
         project_id=project_id,
@@ -173,8 +224,16 @@ def execute_run(
     run_id = run.id
 
     raw_text: str | None = None
+<<<<<<< HEAD
     log.info(
         "User Discovery run %s: sending %d checkpoint(s) with %d evidence chunk(s) [%s].",
+=======
+    started_at = utc_now()
+    result = None
+    log.info(
+        "%s run %s: sending %d checkpoint(s) with %d evidence chunk(s) [%s].",
+        spec.label,
+>>>>>>> a042ebb222297955f6a8f60baecd8bfd49df05d2
         run_id,
         len(built.sent),
         built.chunk_count,
@@ -183,11 +242,20 @@ def execute_run(
     try:
         data = agent_call(built.payload)
         raw_text = json.dumps(data, ensure_ascii=False)
+<<<<<<< HEAD
         log.info("User Discovery run %s: agent responded for %d checkpoint(s).", run_id, len(built.sent))
         result = parse_proposals(final_output(data), built.sent)
         outcome = _store(db, project_id, run_id, built.sent, result, raw_text)
         log.info(
             "User Discovery run %s finished: %d proposal(s) stored [%s]; %d failed [%s].",
+=======
+        log.info("%s run %s: agent responded for %d checkpoint(s).", spec.label, run_id, len(built.sent))
+        result = parse_proposals(final_output(data), built.sent)
+        outcome = _store(db, project_id, run_id, built.sent, result, raw_text)
+        log.info(
+            "%s run %s finished: %d proposal(s) stored [%s]; %d failed [%s].",
+            spec.label,
+>>>>>>> a042ebb222297955f6a8f60baecd8bfd49df05d2
             run_id,
             len(outcome.processed),
             ", ".join(item["checkpoint_code"] for item in outcome.processed) or "-",
@@ -195,14 +263,41 @@ def execute_run(
             "; ".join(f"{item['checkpoint_code']}: {item['error']}" for item in outcome.failed) or "-",
         )
         for warning in result.warnings:
+<<<<<<< HEAD
             log.info("User Discovery run %s warning: %s", run_id, warning)
+=======
+            log.info("%s run %s warning: %s", spec.label, run_id, warning)
+        _audit_run(project_id, spec, run_id, started_at, built, raw_text, result, None)
+>>>>>>> a042ebb222297955f6a8f60baecd8bfd49df05d2
         return outcome
     except (AgentCallError, ContractError) as exc:
-        log.warning("User Discovery run %s failed: %s", run_id, exc)
+        log.warning("%s run %s failed: %s", spec.label, run_id, exc)
+        if raw_text is not None:
+            log.warning("%s run %s reply preview: %s", spec.label, run_id, raw_text[:1000])
+        _audit_run(project_id, spec, run_id, started_at, built, raw_text, result, str(exc))
         return _fail_run(db, run_id, str(exc), built.sent, raw_text)
     except Exception as exc:
-        log.exception("User Discovery run %s crashed", run_id)
-        return _fail_run(db, run_id, f"Unexpected error: {type(exc).__name__}", built.sent, raw_text)
+        log.exception("%s run %s crashed", spec.label, run_id)
+        message = f"Unexpected error: {type(exc).__name__}"
+        _audit_run(project_id, spec, run_id, started_at, built, raw_text, result, message)
+        return _fail_run(db, run_id, message, built.sent, raw_text)
+
+
+def _audit_run(project_id, spec, run_id, started_at, built, raw_text, result, error) -> None:
+    """Writes the run's audit document. Never raises: an audit problem must not change the run."""
+    run_audit.write_discovery_run(
+        project_id=project_id,
+        agent_label=spec.label,
+        run_id=run_id,
+        started_at=started_at,
+        sent=built.sent,
+        payload=built.payload,
+        raw_text=raw_text,
+        accepted=result.accepted if result is not None else {},
+        failures=result.failures if result is not None else {},
+        warnings=result.warnings if result is not None else [],
+        error=error,
+    )
 
 
 def _store(
@@ -254,7 +349,7 @@ def _store_proposal(
         agent_run_id=run_id,
         base_version_number=latest_version_number(db, answer.id),
         proposed_answer=parsed.proposed_answer,
-        completion_score=Decimal(str(parsed.completion_score)),
+        completion_score=Decimal(str(parsed.completion_score)) if parsed.completion_score is not None else None,
         status=PROPOSAL_PENDING,
         agent_status=parsed.agent_status,
         is_completed=parsed.is_completed,

@@ -71,9 +71,10 @@ def test_approved_status_from_agent_is_rejected():
     assert "Unsupported status" in result.failures[401]
 
 
-def test_is_completed_must_match_status():
+def test_is_completed_follows_status_when_agent_flag_disagrees():
     result = parse_proposals({"proposals": [item(is_completed=False)]}, sent())
-    assert "is_completed" in result.failures[401]
+    assert result.accepted[401].is_completed is True
+    assert 401 not in result.failures
 
 
 def test_pending_without_answer_is_rejected():
