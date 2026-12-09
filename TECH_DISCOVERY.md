@@ -1,6 +1,6 @@
 # Tech Discovery Agent (TDA): flow, data and tables
 
-This document describes the Tech Discovery Agent as implemented on branch `feature/score_logic`. It runs the **same pipeline** as the [User Discovery Agent](UDA.md) — `answer_pipeline.py`, `user_context.py`, `user_agent.py`, `answer_review.py` — parameterized by an `AgentSpec` (`backend/app/services/answers/agent_specs.py`) instead of a second copy of the code. Read `UDA.md` first: everything there about the run lifecycle, validation rules, proposal storage, and state machines applies here unchanged. This document only lists what is different for Tech Discovery, plus the checkpoint set and the agent call shape.
+This document describes the Tech Discovery Agent. It runs the **same pipeline** as the [User Discovery Agent](UDA.md) (and the [Data Discovery Agent](DATA_DISCOVERY.md)): `answer_pipeline.py`, `user_context.py`, `user_agent.py`, `answer_review.py`, parameterized by an `AgentSpec` (`backend/app/services/answers/agent_specs.py`). Read `UDA.md` first. This document lists only what is specific to Tech Discovery.
 
 ---
 
@@ -8,34 +8,30 @@ This document describes the Tech Discovery Agent as implemented on branch `featu
 
 Shared (identical code path, driven by `spec`):
 
-- `build_agent_batch`, `active_user_checkpoints`, `project_mapping_rows` (`user_context.py`)
-- `call_user_agent`, `final_output`, `parse_proposals`, `_validate` (`user_agent.py`) — the reply contract, unwrap depth, and every validation rule in UDA.md section 8 are unchanged.
-- `request_run`, `save_owner_input`, `run_in_background`, `execute_run`, `_store`, `_store_proposal`, `_link_evidence`, `_fail_run` (`answer_pipeline.py`)
-- `approve_proposal`, `build_overview` (`answer_review.py`)
-- The state machines in UDA.md section 10 (run, answer, proposal, per-checkpoint).
-- Auto-start after mapping (`chunk_mapping_service.run_mapping_job`): both a User run and a Tech run are started for the chunks a mapping job just mapped.
+- The batch builder, the Agent5i call, the reply unwrap and validation (UDA.md sections 7 and 8).
+- Run, proposal, approval and overview code (`answer_pipeline.py`, `answer_review.py`).
+- The state machines in UDA.md section 10.
+- Auto-start after mapping: `chunk_mapping_service.run_mapping_job` starts a User, a Tech and a Data run on the chunks a mapping job just mapped.
 
-Different, defined in `AgentSpec` (`agent_specs.py`):
+Different, defined in `AgentSpec`:
 
-| Field | `USER_SPEC` | `TECH_SPEC` |
-|---|---|---|
-| `pillar_code` | `USER` | `TECH` |
-| `db_agent_code` (`agents.agent_code`) | `USER_AGENT` | `TECH_AGENT` |
-| `prompt_agent_code` (sent to Agent5i) | `USER_DISCOVERY_AGENT` | `TECH_DISCOVERY_AGENT` |
-| `prompt_pillar_code` (sent to Agent5i) | `USER_DISCOVERY` | `TECH_DISCOVERY` |
-| `request_prefix` | `USER DISCOVERY REQUEST\n` | `TECH DISCOVERY REQUEST\n` |
-| Agent5i `name` (config) | `AGENT5I_USER_AGENT_NAME` (default `User Discovery Agent`) | `AGENT5I_TECH_AGENT_NAME` (default `Tech Discovery`) |
-| Timeout (config) | `USER_AGENT_TIMEOUT_SECONDS` (300) | `TECH_AGENT_TIMEOUT_SECONDS` (300) |
-| In-process run lock key | `USER` | `TECH` |
-| BRD refresh on approve | yes (route adds the background task) | no |
+| Field | `TECH_SPEC` |
+|---|---|
+| `pillar_code` | `TECH` |
+| `db_agent_code` (`agents.agent_code`) | `TECH_AGENT` |
+| `prompt_agent_code` / `prompt_pillar_code` (sent to Agent5i) | `TECH_DISCOVERY_AGENT` / `TECH_DISCOVERY` |
+| `request_prefix` | `TECH DISCOVERY REQUEST\n` |
+| Agent5i `name` (config) | `AGENT5I_TECH_AGENT_NAME` (default `Tech Discovery`) |
+| Timeout (config) | `TECH_AGENT_TIMEOUT_SECONDS` (300) |
+| In-process run lock key | `TECH` |
 
-A User run and a Tech run on the same project use **different locks**, so they may run at the same time; two runs of the *same* agent on the same project still cannot overlap (same as before).
+A Tech run and a User or Data run on the same project use different locks and may overlap. Two runs of the same agent on the same project cannot.
 
 ---
 
 ## 2. Checkpoints
 
-18 active checkpoints, pillar `TECH` (`discovery_pillars.id = 3`), ids 301-318, codes `TEC-01`..`TEC-18`, added by migration `024_tech_checkpoints` (inserted only when the code is missing, so re-running it is harmless). `config_json` holds `expected_information` for every row, same shape as the User checkpoints.
+18 active checkpoints, pillar `TECH` (`discovery_pillars.id = 3`), ids 301-318, codes `TEC-01`..`TEC-18`, added by migration `024_tech_checkpoints` (inserted only when the code is missing, so re-running it is harmless). `config_json` holds `expected_information` and `evidence_examples` for every row.
 
 | Code | Name |
 |---|---|
@@ -58,13 +54,13 @@ A User run and a Tech run on the same project use **different locks**, so they m
 | TEC-17 | Fault Tolerance and Resilience Assessment |
 | TEC-18 | Backup and Disaster Recovery Assessment |
 
-The `agents` row `TECH_AGENT` (pillar_id 3) already existed before this change (migration `009_rebuild_agent_tables`); `execute_run` looks it up by `spec.db_agent_code` the same way it looks up `USER_AGENT`.
+The `agents` row `TECH_AGENT` (pillar 3) already existed before this work (migration `009_rebuild_agent_tables`).
 
 ---
 
 ## 3. The agent call
 
-Same transport and wrapping as the User Discovery Agent (UDA.md section 7), with the Tech values substituted:
+Same transport and wrapping as the User agent (UDA.md section 7), with the Tech values:
 
 ```json
 {
@@ -75,33 +71,16 @@ Same transport and wrapping as the User Discovery Agent (UDA.md section 7), with
 }
 ```
 
-Batch shape (identical structure to the User batch, one entry per active `TEC-xx` checkpoint):
+The batch holds one entry per active `TEC-xx` checkpoint, with `agent.agent_code = "TECH_DISCOVERY_AGENT"` and `agent.pillar_code = "TECH_DISCOVERY"`.
 
-```json
-{
-  "project_id": 12,
-  "run_id": null,
-  "agent": { "agent_code": "TECH_DISCOVERY_AGENT", "pillar_code": "TECH_DISCOVERY" },
-  "checkpoints": [
-    {
-      "checkpoint": {
-        "id": 301, "code": "TEC-01", "name": "Solution Architecture Assessment",
-        "description": "...", "question": "What is the overall architecture of the solution...?",
-        "why_it_matters": "...", "priority": "high", "readiness_required_count": 1,
-        "feeds_details": "TECH_AGENT — solution architecture, component inventory, and architecture overview",
-        "sort_order": 1, "is_active": true,
-        "config_json": { "expected_information": ["..."], "evidence_examples": ["..."] }
-      },
-      "chunk_ids": ["5601"],
-      "evidence": [{ "chunk_id": 5601, "source_title": "Architecture.docx", "page_number": 3, "chunk_text": "..." }],
-      "current_answer": null,
-      "owner_input": null
-    }
-  ]
-}
-```
+The reply follows the contract in UDA.md sections 7.3 and 8, with two extra accepted forms:
 
-Reply shape and unwrap rules (`message` → `chunk_results` → `proposals`, max depth 4) and the proposal fields (`checkpoint_code`, `status`, `completion_score`, `evidence`, ...) are unchanged from UDA.md sections 7.3 and 8 — the Tech agent on Agent5i must follow the same contract, with `checkpoint_code` values from the `TEC-xx` set.
+- The list may be named `proposals` or `checkpoint_results`. The live Tech agent uses `checkpoint_results`.
+- The evidence reason may be `reason` or `supporting_information`. The live Tech agent uses `supporting_information`.
+
+`completion_score` is optional. When omitted, the status decides completion.
+
+Known problem: the live Tech agent has returned `Needs Clarification` for every checkpoint. That is a configuration issue in Agent5i, not in this repo.
 
 ---
 
@@ -115,13 +94,27 @@ All under `/api/projects/{project_id}/tech-discovery` (`backend/app/api/routes/t
 | `POST /runs` | Run all Tech checkpoints | yes (202) |
 | `POST /checkpoints/{checkpoint_id}/regenerate` | Run one Tech checkpoint | yes (202) |
 | `POST /checkpoints/{checkpoint_id}/input` | Save owner input, then run that checkpoint | yes (202) |
-| `POST /proposals/{proposal_id}/approve` | Approve a proposal, optionally with edited text | no (does **not** refresh the BRD or PRD) |
+| `POST /proposals/{proposal_id}/approve` | Approve a proposal, optionally with edited text | no |
+| `POST /proposals/approve-all` | Approve every pending Tech proposal | no |
+| `GET /checkpoints/{checkpoint_id}/evidence` | Every chunk mapped to one checkpoint, with text | no |
 
-Approving a Tech proposal writes a `checkpoint_answer_versions` row exactly as approving a User proposal does. It does not trigger any background regeneration: the PRD is built on demand (`prd_runs.py`), and already reads approved answers from both the `USER` and `TECH` pillars (`artifact_type_pillars`, migration `019_prd_artifact`), so a newly approved Tech answer is picked up the next time someone runs or refreshes the PRD.
+Approving a Tech proposal writes a `checkpoint_answer_versions` row, the same as a User approval. It starts no background regeneration. The PRD is built on demand (`prd_runs.py`) and reads approved answers from the USER, TECH and DATA pillars, so an approved Tech answer is used the next time the PRD runs or refreshes. The BRD does not read Tech answers.
 
 ---
 
-## 5. What is not yet built
+## 5. Frontend
 
-- **Frontend.** The Tech Discovery feature folder (`frontend/features/pillar-discovery/data/tech-discovery-data.ts`) still serves placeholder data; it has not been wired to the new `/tech-discovery` endpoints.
-- **Agent5i side.** This document assumes the Tech agent configured in Agent5i under the name in `AGENT5I_TECH_AGENT_NAME` accepts the request shape in section 3 and replies with `TEC-xx` checkpoint codes. That has not been verified against a live Agent5i call.
+- **Tech page** (`/discovery/tech`): renders the shared `UserDiscoveryChecklist` with `pillar="tech"`, which calls the endpoints above.
+- **Discovery checklists modal** (Context Library): includes a Tech checklist.
+- **Side panel:** `QuestionSidePanel` and the review panel label the agent as "Tech Discovery", not "User Discovery".
+- **Badge:** the checklist icon's count includes Tech proposals waiting for review.
+- **Hub score:** the Discovery Hub counts TECH in its headline numbers.
+
+The page's design-thinking phases still come from placeholder data (`frontend/features/pillar-discovery/data/tech-discovery-data.ts`). Only the checklist is live.
+
+---
+
+## 6. What is not yet built
+
+- **Agent5i configuration.** The Tech agent must return `Pending Approval` or `Needs Clarification` per checkpoint with a real answer when evidence exists. Until it does, the checklist shows mostly "Needs Clarification".
+- **Phase placeholders.** The phase and artifact panels on the Tech page are placeholders.
