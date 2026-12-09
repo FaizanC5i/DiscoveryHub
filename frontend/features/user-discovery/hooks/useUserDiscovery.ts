@@ -16,7 +16,6 @@ import {
 import type { UserDiscoveryOverview } from "../types/userDiscovery";
 
 const POLL_MS = 3000;
-const MAX_POLLS = 200;
 
 function messageOf(err: unknown): string {
   return err instanceof Error ? err.message : "Something went wrong. Please try again.";
@@ -57,8 +56,9 @@ export function useUserDiscovery(projectId: number, pillar: DiscoveryPillarKey =
     return () => window.removeEventListener(DISCOVERY_CHANGED_EVENT, load);
   }, [load]);
 
-  // Poll while a run is in progress. Two polls at minimum, so a run that has just
-  // started is not mistaken for a finished one.
+  // Poll while a run is in progress or chunks are still being mapped, however long that takes
+  // (large uploads can take well over ten minutes). Stop only when the server reports nothing
+  // is pending. Two polls at minimum, so a run that has just started is not mistaken for a finished one.
   useEffect(() => {
     if (!watching) return;
     let ticks = 0;
@@ -66,7 +66,7 @@ export function useUserDiscovery(projectId: number, pillar: DiscoveryPillarKey =
       ticks += 1;
       const next = await load();
       const settled = next !== null && !next.running && next.pending_mapping_chunks === 0;
-      if ((settled && ticks >= 2) || ticks >= MAX_POLLS) setWatching(false);
+      if (settled && ticks >= 2) setWatching(false);
     }, POLL_MS);
     return () => clearInterval(timer);
   }, [watching, load]);

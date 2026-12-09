@@ -14,11 +14,13 @@ exactly as before. Passing spec=TECH_SPEC runs the same pipeline for Tech Discov
 import json
 import logging
 import threading
+import time
 import uuid
 from dataclasses import dataclass, field
 from decimal import Decimal
 
 from sqlalchemy import select
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
 from app.core.time import utc_now
@@ -223,7 +225,7 @@ def execute_run(
         raw_text = json.dumps(data, ensure_ascii=False)
         log.info("%s run %s: agent responded for %d checkpoint(s).", spec.label, run_id, len(built.sent))
         result = parse_proposals(final_output(data), built.sent)
-        outcome = _store(db, project_id, run_id, built.sent, result, raw_text)
+        outcome = _store_with_deadlock_retry(db, project_id, run_id, built.sent, result, raw_text)
         log.info(
             "%s run %s finished: %d proposal(s) stored [%s]; %d failed [%s].",
             spec.label,
@@ -265,6 +267,40 @@ def _audit_run(project_id, spec, run_id, started_at, built, raw_text, result, er
         warnings=result.warnings if result is not None else [],
         error=error,
     )
+
+
+DEADLOCK_ATTEMPTS = 3
+DEADLOCK_DELAY_SECONDS = 2
+
+
+def _is_deadlock(exc: BaseException) -> bool:
+    """SQL Server error 1205: this transaction was chosen as the deadlock victim and must be rerun."""
+    text = str(exc)
+    return "(1205)" in text or "'40001'" in text or "deadlock" in text.lower()
+
+
+def _store_with_deadlock_retry(
+    db: Session,
+    project_id: int,
+    run_id: int,
+    sent: list[SentCheckpoint],
+    result: ParseResult,
+    raw_text: str,
+) -> RunOutcome:
+    """Runs _store again after a deadlock. The agent's reply is already in hand, so only the save repeats."""
+    for attempt in range(1, DEADLOCK_ATTEMPTS + 1):
+        try:
+            return _store(db, project_id, run_id, sent, result, raw_text)
+        except DBAPIError as exc:
+            if not _is_deadlock(exc) or attempt == DEADLOCK_ATTEMPTS:
+                raise
+            # Undo the half-written save, then wait a little so the other transaction can finish.
+            db.rollback()
+            log.warning(
+                "Run %s: save hit a deadlock (attempt %d of %d); retrying.", run_id, attempt, DEADLOCK_ATTEMPTS
+            )
+            time.sleep(DEADLOCK_DELAY_SECONDS * attempt)
+    raise AssertionError("unreachable")
 
 
 def _store(
