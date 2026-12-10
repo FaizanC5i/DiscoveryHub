@@ -7,7 +7,7 @@ things differ: what it reads, its sections, and its agent.
 | | BRD | PRD |
 |---|---|---|
 | Reads | approved User Discovery answers | approved User, Tech **and** Data Discovery answers |
-| Sections | 14 | 25 (migration 019) |
+| Sections | 14 | 13 (migration 030; the 25 of migration 019 are retired) |
 | Agent | BRD Extraction Agent (text request) | PRD Generation Agent (JSON request) |
 
 ## Setup
@@ -16,7 +16,7 @@ things differ: what it reads, its sections, and its agent.
    - `agents`: PRD_AGENT
    - `artifact_types`: PRD
    - `artifact_type_pillars`: PRD reads USER, TECH and DATA (DATA added by migration `027_prd_data_pillar`)
-   - `artifact_sections`: the 25 sections. `prompt` holds each section's definition as JSON
+   - `artifact_sections`: the 13 sections of migration 030 (Product Summary, Goals and Success Metrics, Users and Scope, Functional Requirements, Business Rules and Validation, User Stories, UX and Screens, Technical Specification, Data Model Spec, Nonfunctional Requirements, QA Test Matrix, Delivery Plan and Release Criteria, Risks, Assumptions and Open Decisions). The 25 sections of migration 019 are switched off and renamed with a `_v1` suffix (their content stays as history). `prompt` holds each section's definition as JSON
      (key contents, required details, expected format, question). `fallback_questions` holds
      3 questions, used when the agent sends none.
 2. Optional `.env` settings (the defaults work):
@@ -38,7 +38,7 @@ stand-alone app (`app/services/prd_agent_io.py`):
 - `action`: generate | clarify | regenerate
 - `approved_user_discovery`: User answers
 - `prd_checkpoints`: approved Tech and Data answers (every non-User pillar)
-- `prd_sections`: the sections to write, ids 1-25 (= sort_order), codes PRDS01-PRDS25
+- `prd_sections`: the sections to write, ids 1-13 (= sort_order), codes PRDS01-PRDS13
 - `existing_sections`: current text and the saved clarification answers
 - `clarifications`, `target_section_id`
 - Added by us: `document_settings` (title, audience, scope) and `new_or_updated_answers`
@@ -51,7 +51,7 @@ The reply is a `sections` array: `section_id`, `proposed_answer`, `missing_infor
 
 | Button | Agent call |
 |---|---|
-| Generate / Refresh | `generate`, 3 sections per call (9 calls for 25 sections), 3 calls at a time. A section the agent leaves out is asked for again on its own. |
+| Generate / Refresh | `generate`, 3 sections per call (5 calls for 13 sections), 3 calls at a time. A section the agent leaves out is asked for again on its own. |
 | Clarify | `generate` for 1 section, asking for 3 questions (fallback questions if it sends none) |
 | Regenerate with answers | `clarify` for 1 section with the user's answers; no new questions after that |
 | Regenerate without answers | `regenerate` for 1 section |

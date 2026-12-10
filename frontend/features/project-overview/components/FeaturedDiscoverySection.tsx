@@ -24,6 +24,12 @@ export function FeaturedDiscoverySection({ projectId }: FeaturedDiscoverySection
 
   const panelCard = openCode ? findCard(openCode) : null;
 
+  // A card keeps its loader while the agent is still working on it. Once any featured card has an
+  // answer, every loader stops.
+  function loading(code: string): boolean {
+    return !ud.featuredAnswered && (ud.analysisActive || ud.isAwaitingAnswer(code));
+  }
+
   async function handleApprove(proposalId: number, text: string) {
     await ud.approve(proposalId, text);
     setOpenCode(null);
@@ -36,22 +42,22 @@ export function FeaturedDiscoverySection({ projectId }: FeaturedDiscoverySection
         <ProblemStatementCard
           card={findCard(FEATURED.PROBLEM_STATEMENT)}
           onReview={() => setOpenCode(FEATURED.PROBLEM_STATEMENT)}
-          generating={ud.analysisActive}
+          generating={loading(FEATURED.PROBLEM_STATEMENT)}
         />
         <ObjectivesCard
           card={findCard(FEATURED.OBJECTIVES)}
           onReview={() => setOpenCode(FEATURED.OBJECTIVES)}
-          generating={ud.analysisActive}
+          generating={loading(FEATURED.OBJECTIVES)}
         />
         <StakeholdersCard
           card={findCard(FEATURED.STAKEHOLDERS)}
           onReview={() => setOpenCode(FEATURED.STAKEHOLDERS)}
-          generating={ud.analysisActive}
+          generating={loading(FEATURED.STAKEHOLDERS)}
         />
         <EndUsersCard
           card={findCard(FEATURED.END_USERS)}
           onReview={() => setOpenCode(FEATURED.END_USERS)}
-          generating={ud.analysisActive}
+          generating={loading(FEATURED.END_USERS)}
         />
       </div>
 

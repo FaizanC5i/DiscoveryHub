@@ -183,6 +183,15 @@ def _get_or_create_brd(db: Session, project_id: int, user_id: int, code: str = A
         artifact = ProjectArtifact(project_id=project_id, artifact_type_id=artifact_type.id, created_by=user_id)
         db.add(artifact)
         db.flush()
+    _add_missing_sections(db, artifact, artifact_type)
+    return artifact
+
+
+def _add_missing_sections(db: Session, artifact: ProjectArtifact, artifact_type: ArtifactType) -> bool:
+    """Adds a section row for every active template section the BRD does not have yet. True if any were added.
+
+    A template section added after the BRD was created (migration 029) has no row until this runs.
+    """
     existing = set(
         db.scalars(
             select(ProjectArtifactSection.artifact_section_id).where(
@@ -190,11 +199,13 @@ def _get_or_create_brd(db: Session, project_id: int, user_id: int, code: str = A
             )
         )
     )
+    added = False
     for section in _template(db, artifact_type.id):
         if section.id not in existing:
             db.add(ProjectArtifactSection(project_artifact_id=artifact.id, artifact_section_id=section.id))
+            added = True
     db.flush()
-    return artifact
+    return added
 
 
 def _section_rows(db: Session, artifact_id: int) -> list[ProjectArtifactSection]:
@@ -916,6 +927,9 @@ def get_brd(db: Session, owner_id: int, project_id: int, code: str = ARTIFACT_CO
             "latest_run": None,
         }
 
+    # Sections added to the template after this BRD was created get their rows now, so they show up.
+    if _add_missing_sections(db, artifact, artifact_type):
+        db.commit()
     rows = _section_rows(db, artifact.id)
     ids = [row.id for row in rows]
     # One query each for every section's open proposal and saved clarifications (the database is remote).

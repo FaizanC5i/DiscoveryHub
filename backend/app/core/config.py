@@ -126,7 +126,7 @@ class Settings(BaseSettings):
     # --- Agent5i BRD agent (BRD generation from approved checkpoint answers) --
     # Same webhook as the Helper. When the BRD agent lives in another Agent5i account, set
     # BRD_AGENT5I_USERNAME / BRD_AGENT5I_PASSWORD; empty means "use the AGENT5I_* login".
-    brd_agent_name: str = "BRD Extraction Agent"
+    brd_agent_name: str = "BRD AGENT"
     brd_agent5i_username: str = ""
     brd_agent5i_password: str = ""
     brd_timeout_seconds: int = 300
@@ -137,7 +137,7 @@ class Settings(BaseSettings):
 
     # --- Agent5i PRD agent (PRD generation from approved User + Tech Discovery answers) --
     # Same webhook. PRD_AGENT5I_USERNAME / PRD_AGENT5I_PASSWORD empty means "use the AGENT5I_* login".
-    prd_agent_name: str = "PRD Generation Agent"
+    prd_agent_name: str = "PRD AGENT"
     prd_agent5i_username: str = ""
     prd_agent5i_password: str = ""
     # One call writes up to 3 sections (prd_batch_size); prd_parallel_calls calls run at once.

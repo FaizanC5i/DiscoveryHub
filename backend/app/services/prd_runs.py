@@ -10,7 +10,7 @@ and Data). User answers go in approved_user_discovery; every other pillar's answ
 go in prd_checkpoints.
 
 Flow (same as the PRD agent builder's stand-alone app):
-1. generate    -> the 25 sections are sent 3 per call (prd_batch_size), a few calls at a time
+1. generate    -> the 13 sections are sent 3 per call (prd_batch_size), a few calls at a time
                   (prd_parallel_calls). A section the agent leaves out is asked for again on its own.
                   A section can come back with text, with questions, or with both.
 2. clarify     -> our Clarify button: the agent is asked for 3 questions for one section.

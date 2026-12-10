@@ -10,7 +10,7 @@ The format is the one the PRD agent's builder defined (their stand-alone PRD app
     instructions             the evidence rules (approved answers only, 3 questions when missing)
     approved_user_discovery  [{checkpoint_code, name, approved_answer, evidence}]          User pillar
     prd_checkpoints          [{id, code, name, question, description, is_approved, approved_answer}]  non-User pillars (Tech, Data)
-    prd_sections             the sections to write: [{id 1-25, code PRDS01.., title, key_contents, ...}]
+    prd_sections             the sections to write: [{id 1-13, code PRDS01.., title, key_contents, ...}]
     existing_sections        [{section_id, current_answer, is_approved, missing_information, clarification_history}]
     clarifications           the user's new answers for the target section [{id, question, answer}]
     target_section_id        the section for clarify / regenerate (None for generate)
