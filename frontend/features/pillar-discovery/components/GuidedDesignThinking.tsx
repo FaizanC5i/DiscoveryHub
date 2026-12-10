@@ -18,6 +18,8 @@ interface GuidedDesignThinkingProps {
   onSelectPhase: (phaseId: PhaseId) => void;
   onTogglePhase: (phaseId: PhaseId) => void;
   onUploadArtifact: (phaseId: PhaseId, artifactId: string, file: File) => Promise<void>;
+  /** The workspace page of an artifact, when it has one. */
+  workspaceHref?: (artifactId: string) => string | undefined;
 }
 
 /** "Guided design thinking": the five phase tiles, then one accordion panel per phase. */
@@ -29,6 +31,7 @@ export function GuidedDesignThinking({
   onSelectPhase,
   onTogglePhase,
   onUploadArtifact,
+  workspaceHref,
 }: GuidedDesignThinkingProps) {
   return (
     <section aria-labelledby="guided-design-thinking-title" className="flex flex-col gap-4">
@@ -77,6 +80,7 @@ export function GuidedDesignThinking({
             isExpanded={phase.id === activePhaseId}
             onToggle={() => onTogglePhase(phase.id)}
             onUploadArtifact={(artifactId, file) => onUploadArtifact(phase.id, artifactId, file)}
+            workspaceHref={workspaceHref}
           />
         ))}
       </div>

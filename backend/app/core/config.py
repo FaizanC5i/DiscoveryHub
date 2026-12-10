@@ -145,6 +145,20 @@ class Settings(BaseSettings):
     prd_batch_size: int = 3
     prd_parallel_calls: int = 3
 
+    # --- Agent5i Solution Architecture agent (one Markdown document from approved discovery answers) --
+    # Same webhook. SAD_AGENT5I_USERNAME / SAD_AGENT5I_PASSWORD empty means "use the AGENT5I_* login".
+    sad_agent_name: str = "Solution Architecture Agent"
+    sad_agent5i_username: str = ""
+    sad_agent5i_password: str = ""
+    sad_timeout_seconds: int = 300
+
+    # --- Agent5i Data Model agent (Mermaid ER diagram document from approved discovery answers) --
+    # Same webhook. DATA_MODEL_AGENT5I_USERNAME / _PASSWORD empty means "use the AGENT5I_* login".
+    data_model_agent_name: str = "Data Model Agent"
+    data_model_agent5i_username: str = ""
+    data_model_agent5i_password: str = ""
+    data_model_timeout_seconds: int = 300
+
     @field_validator("jwt_secret_key")
     @classmethod
     def _secret_must_be_strong(cls, value: str) -> str:

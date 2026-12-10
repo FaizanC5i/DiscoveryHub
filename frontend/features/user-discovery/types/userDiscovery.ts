@@ -39,6 +39,8 @@ export interface CheckpointCard {
   chunk_count: number;
   evidence: EvidenceSummary[];
   pending_proposal: ProposalView | null;
+  /** Artifacts that help answer this checkpoint, by name (e.g. "Solution Architecture Document"). */
+  suggested_artifacts: string[];
 }
 
 export interface UserDiscoveryOverview {

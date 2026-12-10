@@ -1,0 +1,26 @@
+/**
+ * Artifacts that have their own workspace page, keyed by the artifact id (lower case, as the
+ * catalogue stores it). Their "Create" button opens the workspace instead of the placeholder.
+ */
+const WORKSPACE_SLUGS: Record<string, string> = {
+  "art-tec-001": "solution-architecture", // Solution Architecture Document
+  "art-dat-004": "data-model", // Data Model / ER Diagram
+};
+
+/** The same workspaces, keyed by the artifact's name (checkpoint suggestions carry names, not ids). */
+const WORKSPACE_SLUGS_BY_NAME: Record<string, string> = {
+  "Solution Architecture Document": "solution-architecture",
+  "Data Model / ER Diagram": "data-model",
+};
+
+/** The workspace URL for a suggested artifact name, or undefined when it has no workspace. */
+export function suggestedArtifactHref(projectId: string, artifactName: string): string | undefined {
+  const slug = WORKSPACE_SLUGS_BY_NAME[artifactName];
+  return slug ? `/projects/${encodeURIComponent(projectId)}/${slug}` : undefined;
+}
+
+/** The workspace URL for an artifact, or undefined when it has none yet. */
+export function artifactWorkspaceHref(projectId: string, artifactId: string): string | undefined {
+  const slug = WORKSPACE_SLUGS[artifactId.toLowerCase()];
+  return slug ? `/projects/${encodeURIComponent(projectId)}/${slug}` : undefined;
+}

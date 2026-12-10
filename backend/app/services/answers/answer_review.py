@@ -23,6 +23,7 @@ from app.db.models import (
     CheckpointAnswerVersion,
     ContextChunk,
     ContextContent,
+    CheckpointArtifactSuggestion,
     ContextSource,
     ProjectCheckpointAnswer,
     ProposalEvidence,
@@ -200,6 +201,7 @@ def build_overview(db: Session, project_id: int, spec: AgentSpec = USER_SPEC) ->
 
     answers = current_answers(db, project_id, {cp.id for cp in defs})
     pending_views = _proposal_views(db, _pending_proposals(db, project_id))
+    suggestions = _suggested_artifacts(db, {cp.id for cp in defs})
 
     cards = []
     for cp in defs:
@@ -216,6 +218,7 @@ def build_overview(db: Session, project_id: int, spec: AgentSpec = USER_SPEC) ->
             "chunk_count": len(items),
             "evidence": items,
             "pending_proposal": pending_views.get(cp.id),
+            "suggested_artifacts": suggestions.get(cp.id, []),
         })
 
     return {
@@ -245,6 +248,21 @@ def approve_all_pending(db: Session, owner_id: int, project_id: int, spec: Agent
         except ReviewError:
             skipped += 1
     return {"approved": approved, "skipped": skipped}
+
+
+def _suggested_artifacts(db: Session, checkpoint_ids: set[int]) -> dict[int, list[str]]:
+    """Artifact names that help answer each checkpoint, in their listed order. One query for all."""
+    if not checkpoint_ids:
+        return {}
+    rows = db.execute(
+        select(CheckpointArtifactSuggestion.checkpoint_id, CheckpointArtifactSuggestion.artifact_name)
+        .where(CheckpointArtifactSuggestion.checkpoint_id.in_(checkpoint_ids))
+        .order_by(CheckpointArtifactSuggestion.checkpoint_id, CheckpointArtifactSuggestion.sort_order)
+    ).all()
+    grouped: dict[int, list[str]] = defaultdict(list)
+    for checkpoint_id, artifact_name in rows:
+        grouped[checkpoint_id].append(artifact_name)
+    return dict(grouped)
 
 
 def _pending_proposals(db: Session, project_id: int) -> dict[int, CheckpointAnswerProposal]:

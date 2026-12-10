@@ -307,6 +307,27 @@ class DiscoveryCheckpoint(Base):
     pillar: Mapped[DiscoveryPillar] = relationship()
 
 
+class CheckpointArtifactSuggestion(Base):
+    """
+    An artifact that helps answer a checkpoint (one row per checkpoint and artifact). The side panel
+    shows these as "Suggested artifacts". Reference data, seeded by migration 032.
+    """
+
+    __tablename__ = "checkpoint_artifact_suggestions"
+    __table_args__ = (
+        UniqueConstraint("checkpoint_id", "artifact_name", name="uq_checkpoint_artifact_suggestions"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    checkpoint_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("discovery_checkpoints.id", ondelete="CASCADE", name="fk_checkpoint_artifact_suggestions_checkpoint"),
+        nullable=False,
+    )
+    artifact_name: Mapped[str] = mapped_column(NVARCHAR(255), nullable=False)
+    sort_order: Mapped[int] = mapped_column(Integer, nullable=False)
+
+
 class Agent(Base):
     """
     An author of mappings. Each pillar has one agent. The Helper Agent has no pillar
@@ -1029,3 +1050,58 @@ class ProjectArtifactVersion(Base):
         BigInteger, ForeignKey("users.id", name="fk_project_artifact_versions_approved_by"), nullable=True
     )
     approved_at: Mapped[datetime] = mapped_column(DATETIME2, nullable=False, server_default=UTC_NOW)
+
+
+class ProjectDocument(Base):
+    """
+    A document a project's agent writes from its approved discovery answers: one row per project
+    and document type (Solution Architecture Document, Data Model / ER Diagram). It holds the
+    Markdown the agent wrote (and the user edited), the status, and the Context Library source it
+    was added as.
+
+    Every change to the text bumps `version`. An approval or a Context Library link always names the
+    version it was made from, so an old copy can never be approved or added by mistake.
+    """
+
+    __tablename__ = "project_documents"
+    __table_args__ = (
+        UniqueConstraint("project_id", "document_type", name="uq_project_documents_project_type"),
+        CheckConstraint(
+            "document_type IN ('SOLUTION_ARCHITECTURE', 'DATA_MODEL')",
+            name="ck_project_documents_document_type",
+        ),
+        CheckConstraint(
+            "status IN ('GENERATING', 'GENERATED', 'DRAFT', 'APPROVED', 'GENERATION_FAILED')",
+            name="ck_project_documents_status",
+        ),
+        CheckConstraint("version >= 0", name="ck_project_documents_version"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    project_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("projects.id", ondelete="CASCADE", name="fk_project_documents_project_id"),
+        nullable=False,
+    )
+    document_type: Mapped[str] = mapped_column(NVARCHAR(40), nullable=False)
+    status: Mapped[str] = mapped_column(NVARCHAR(30), nullable=False)
+    version: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
+    content_md: Mapped[str | None] = mapped_column(NVARCHAR(length="max"), nullable=True)
+    source_chunk_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    error_message: Mapped[str | None] = mapped_column(NVARCHAR(1000), nullable=True)
+    started_at: Mapped[datetime | None] = mapped_column(DATETIME2, nullable=True)
+    generated_at: Mapped[datetime | None] = mapped_column(DATETIME2, nullable=True)
+    approved_by: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("users.id", name="fk_project_documents_approved_by"), nullable=True
+    )
+    approved_at: Mapped[datetime | None] = mapped_column(DATETIME2, nullable=True)
+    # NO ACTION: the project cascade already reaches the context source (as agent_runs does).
+    context_source_id: Mapped[int | None] = mapped_column(
+        BigInteger,
+        ForeignKey("context_sources.id", name="fk_project_documents_context_source_id"),
+        nullable=True,
+    )
+    context_added_version: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    context_added_at: Mapped[datetime | None] = mapped_column(DATETIME2, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DATETIME2, nullable=False, server_default=UTC_NOW)
+    updated_at: Mapped[datetime] = mapped_column(DATETIME2, nullable=False, server_default=UTC_NOW)

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef } from "react";
 import { FileTextIcon } from "@/components/icons";
 import { Badge, type BadgeTone } from "@/components/ui/Badge";
@@ -32,10 +33,12 @@ interface PhaseArtifactCardProps {
   position: number; // 1-based
   count: number;
   onUpload: (file: File) => Promise<void>;
+  /** Set when the artifact has its own workspace page; "Create" then opens it. */
+  createHref?: string;
 }
 
 /** One artifact inside a phase: "ARTIFACT 1 OF 3 · User personas". */
-export function PhaseArtifactCard({ artifact, position, count, onUpload }: PhaseArtifactCardProps) {
+export function PhaseArtifactCard({ artifact, position, count, onUpload, createHref }: PhaseArtifactCardProps) {
   const fileInput = useRef<HTMLInputElement>(null);
   const status = STATUS[artifact.status];
   const hasFile = Boolean(artifact.file);
@@ -72,10 +75,16 @@ export function PhaseArtifactCard({ artifact, position, count, onUpload }: Phase
 
       <div className="mt-auto flex flex-col items-start gap-3 pt-2">
         <div className="flex flex-nowrap gap-2">
-          {/* PLACEHOLDER: Open and Create in platform have no design yet. */}
-          <button type="button" className={cn(compactButton, compactSecondary)}>
-            {hasFile ? "Open" : "Create in platform"}
-          </button>
+          {createHref ? (
+            <Link href={createHref} className={cn(compactButton, compactSecondary, "no-underline")}>
+              {hasFile ? "Open" : "Create"}
+            </Link>
+          ) : (
+            /* PLACEHOLDER: Open and Create in platform have no design yet. */
+            <button type="button" className={cn(compactButton, compactSecondary)}>
+              {hasFile ? "Open" : "Create in platform"}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => fileInput.current?.click()}

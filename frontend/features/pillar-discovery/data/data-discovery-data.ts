@@ -116,7 +116,6 @@ export const placeholderDataDiscovery: PillarDiscovery = {
       "Understand how data is organized, modelled, stored, classified, and maintained.",
       ["Q03"],
       [
-        ["ART-DAT-003", "Database Schema and Data Dictionary", "Documents database tables, columns, data types, relationships, constraints, and business definitions of data elements."],
         ["ART-DAT-004", "Data Model / ER Diagram", "Illustrates business entities, their attributes, and relationships. May be part of the database design documentation."],
         ["ART-DAT-005", "Data Classification and Privacy Policy", "Defines data sensitivity levels, personal data categories, handling requirements, and privacy obligations."],
         ["ART-DAT-006", "Database and Data Volume Reports", "Provides information about database sizes, data volumes, growth trends, storage utilization, and update frequency."],

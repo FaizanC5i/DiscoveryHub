@@ -22,6 +22,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from app.core.config import get_settings
+from app.services.document_types import AgentCallSettings
 
 log = logging.getLogger(__name__)
 
@@ -154,6 +155,32 @@ def _save_log(folder: Path, extension: str, text: str) -> None:
         log.exception("Could not save the agent log in %s", folder)
 
 
+DOCUMENT_INPUT_KEY = "source_chunks"
+DOCUMENT_LOGS = Path(__file__).resolve().parents[2] / "logs"
+
+
+def call_document_agent(call: "AgentCallSettings", source_chunks: list[dict], log_folder: str) -> dict:
+    """
+    A document agent (Solution Architecture, Data Model). Each reads one input, `source_chunks`: a
+    JSON array of chunks built from the approved discovery answers (agent_document_io). Returns the
+    reply as it arrived (a plain-text reply is wrapped as {"message": text}); the caller finds the
+    document with agent_document_io.extract_document. The request and reply are saved under logs/.
+    """
+    text_input = json.dumps(source_chunks, ensure_ascii=False)
+    _save_log(DOCUMENT_LOGS / f"{log_folder}_inputs", "json", text_input)
+    reply = _post_text(
+        text_input,
+        agent_name=call.name,
+        username=call.username,
+        password=call.password,
+        timeout_seconds=call.timeout_seconds,
+        input_key=DOCUMENT_INPUT_KEY,
+        allow_text_reply=True,
+    )
+    _save_log(DOCUMENT_LOGS / f"{log_folder}_replies", "json", json.dumps(reply, indent=2, ensure_ascii=False))
+    return reply
+
+
 def call_mom_agent(payload: dict) -> dict:
     """Meeting minutes: the payload is sent as JSON text in source_files, as the agent expects."""
     settings = get_settings()
@@ -203,7 +230,15 @@ def _post(payload: dict, agent_name_field: str, prefix: str) -> dict:
     )
 
 
-def _post_text(text_input: str, agent_name: str, username: str, password: str, timeout_seconds: int) -> dict:
+def _post_text(
+    text_input: str,
+    agent_name: str,
+    username: str,
+    password: str,
+    timeout_seconds: int,
+    input_key: str | None = None,
+    allow_text_reply: bool = False,
+) -> dict:
     settings = get_settings()
     if not (settings.agent5i_webhook_url and username and password):
         raise AgentConfigurationError(NOT_CONFIGURED)
@@ -212,7 +247,7 @@ def _post_text(text_input: str, agent_name: str, username: str, password: str, t
         "username": username,
         "password": password,
         "name": agent_name,
-        settings.agent5i_source_input_name: text_input,
+        input_key or settings.agent5i_source_input_name: text_input,
     }
     request = Request(
         settings.agent5i_webhook_url,
@@ -245,5 +280,8 @@ def _post_text(text_input: str, agent_name: str, username: str, password: str, t
     try:
         return json.loads(raw.decode("utf-8"))
     except ValueError:
+        if allow_text_reply:
+            # The reference treats a plain-text reply as the message itself.
+            return {"message": raw.decode("utf-8", errors="replace")}
         log.warning("Agent5i reply from %s is not JSON", agent_name)
         raise AgentInvalidResponseError("Agent5i returned a body that is not JSON.") from None

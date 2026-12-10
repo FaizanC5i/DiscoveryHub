@@ -27,6 +27,7 @@ from app.api.routes.tech_answers import router as tech_answers_router
 from app.api.routes.data_answers import router as data_answers_router
 from app.api.routes.mom import router as mom_router
 from app.api.routes.discovery import router as discovery_router
+from app.api.routes.project_documents import router as project_documents_router
 
 logging.basicConfig(
     level=logging.INFO,
@@ -87,6 +88,7 @@ app.include_router(tech_answers_router)
 app.include_router(data_answers_router)
 app.include_router(mom_router)
 app.include_router(discovery_router)
+app.include_router(project_documents_router)
 
 
 @app.get("/")

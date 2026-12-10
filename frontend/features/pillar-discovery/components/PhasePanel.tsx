@@ -11,10 +11,19 @@ interface PhasePanelProps {
   isExpanded: boolean;
   onToggle: () => void;
   onUploadArtifact: (artifactId: string, file: File) => Promise<void>;
+  /** The workspace page of an artifact, when it has one. */
+  workspaceHref?: (artifactId: string) => string | undefined;
 }
 
 /** One phase in the accordion. Expanded, it shows the phase's artifacts. */
-export function PhasePanel({ phase, openQuestionCount, isExpanded, onToggle, onUploadArtifact }: PhasePanelProps) {
+export function PhasePanel({
+  phase,
+  openQuestionCount,
+  isExpanded,
+  onToggle,
+  onUploadArtifact,
+  workspaceHref,
+}: PhasePanelProps) {
   const bodyId = `phase-${phase.id}-body`;
 
   return (
@@ -81,6 +90,7 @@ export function PhasePanel({ phase, openQuestionCount, isExpanded, onToggle, onU
                 position={index + 1}
                 count={phase.artifacts.length}
                 onUpload={(file) => onUploadArtifact(artifact.id, file)}
+                createHref={workspaceHref?.(artifact.id)}
               />
             ))}
           </div>

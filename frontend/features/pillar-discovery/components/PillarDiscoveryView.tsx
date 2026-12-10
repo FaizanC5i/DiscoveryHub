@@ -8,6 +8,7 @@ import type { PillarId } from "@/features/discovery/types/discovery.types";
 import { UserDiscoveryChecklist } from "@/features/user-discovery/components/UserDiscoveryChecklist";
 import { usePillarDiscovery } from "../hooks/usePillarDiscovery";
 import type { PhaseId } from "../types/pillar-discovery.types";
+import { artifactWorkspaceHref } from "../utils/artifact-workspaces";
 import { getPillarProgress } from "../utils/pillar-progress";
 import { ChecklistCard } from "./ChecklistCard";
 import { GuidedDesignThinking } from "./GuidedDesignThinking";
@@ -73,6 +74,7 @@ export function PillarDiscoveryView({ projectId, pillarId, sources }: PillarDisc
             onSelectPhase={showPhase}
             onTogglePhase={(phaseId) => setActivePhaseId(activePhaseId === phaseId ? null : phaseId)}
             onUploadArtifact={uploadArtifact}
+            workspaceHref={(artifactId) => artifactWorkspaceHref(projectId, artifactId)}
           />
 
           <WorkflowNote />

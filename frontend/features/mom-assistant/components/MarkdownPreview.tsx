@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from "react";
+import { MermaidDiagram } from "@/components/markdown/MermaidDiagram";
 import { cn } from "@/lib/cn";
 
 /** One item of a list, with the items nested under it. */
@@ -241,6 +242,7 @@ function renderBlock(block: Block) {
   if (block.kind === "list") return <ListView nodes={block.nodes} />;
   if (block.kind === "table") return <TableView headers={block.headers} rows={block.rows} />;
   if (block.kind === "code") {
+    if (block.language.toLowerCase() === "mermaid") return <MermaidDiagram code={block.text} />;
     return (
       <div className="overflow-hidden rounded-control border border-border-subtle bg-surface-muted">
         {block.language ? (

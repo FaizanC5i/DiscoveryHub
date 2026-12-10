@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CloseIcon } from "@/components/icons";
 import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Textarea } from "@/components/ui/Textarea";
+import { suggestedArtifactHref } from "@/features/pillar-discovery/utils/artifact-workspaces";
 import type { CheckpointCard } from "../types/userDiscovery";
 import { statusOf } from "../utils/cardStatus";
 import type { DiscoveryPillarKey } from "../services/userDiscoveryService";
@@ -168,6 +170,29 @@ export function CheckpointReviewPanel({
               No proposal yet. Run {agentName} to generate an answer for this checkpoint.
             </p>
           )}
+
+          {card.suggested_artifacts.length > 0 ? (
+            <section className="flex flex-col gap-2">
+              <h3 className="text-body-medium font-semibold text-fg">Suggested artifacts</h3>
+              <p className="text-caption text-fg-muted">Completing these artifacts helps answer this checkpoint.</p>
+              <ul className="flex flex-col gap-2 pl-5 list-disc text-body-small text-fg">
+                {card.suggested_artifacts.map((name) => {
+                  const href = projectId !== undefined ? suggestedArtifactHref(String(projectId), name) : undefined;
+                  return (
+                    <li key={name}>
+                      {href ? (
+                        <Link href={href} className="font-medium text-fg underline underline-offset-2 hover:no-underline">
+                          {name}
+                        </Link>
+                      ) : (
+                        name
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ) : null}
 
           {projectId !== undefined ? (
             <CheckpointEvidenceSection
