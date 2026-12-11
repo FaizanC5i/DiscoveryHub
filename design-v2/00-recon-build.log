@@ -1,0 +1,15 @@
+Baseline: npm run build (Next.js 16.4.5, Turbopack)
+Branch: feature/ui-updates-option-1 · commit 58e5dab · untouched working tree
+
+Result: PASS (exit code 0)
+
+- Compiled successfully in 45s
+- TypeScript finished in 20.5s
+- 18 static pages generated in 4.0s
+- Routes: /_not-found, /dashboard, /forgot-password, /login, /mom-assistant,
+  /projects/[projectId], /data-model, /discovery, /discovery/[pillar], /overview,
+  /solution-architecture, /studio, /studio/[artifact], /reset-password, /signup, /welcome
+
+Notes:
+- Turbopack warns about multiple lockfiles (repo root + frontend) and infers the workspace root
+  from the repo-root package-lock.json. Pre-existing; unrelated to design work.

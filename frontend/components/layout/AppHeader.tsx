@@ -1,4 +1,5 @@
 import { Logo } from "@/components/brand/Logo";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Avatar } from "@/components/ui/Avatar";
 import { LogoutButton } from "@/features/auth/components/LogoutButton";
 import { cn } from "@/lib/cn";
@@ -14,7 +15,7 @@ interface AppHeaderProps {
 
 export function AppHeader({ user, title, width = "contained" }: AppHeaderProps) {
   return (
-    <header className="border-b border-border-subtle bg-surface">
+    <header className="sticky top-0 z-30 border-b border-border-subtle glass-1">
       <div
         className={cn(
           "mx-auto grid h-16 w-full grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 sm:px-6 lg:px-8",
@@ -28,6 +29,7 @@ export function AppHeader({ user, title, width = "contained" }: AppHeaderProps) 
         </p>
 
         <div className="col-start-3 flex items-center justify-end gap-3">
+          <ThemeToggle variant="icon" />
           <div className="flex items-center gap-2.5">
             <Avatar name={user.name} />
             <span className="hidden text-body-medium font-semibold text-fg sm:inline">{user.name}</span>

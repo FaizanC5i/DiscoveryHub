@@ -2,8 +2,8 @@ import type { ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
 import { Spinner } from "./Spinner";
 
-type ButtonVariant = "primary" | "secondary" | "outline" | "subtle" | "brand" | "link";
-type ButtonSize = "sm" | "md";
+type ButtonVariant = "primary" | "secondary" | "outline" | "subtle" | "brand" | "link" | "glass";
+type ButtonSize = "xs" | "sm" | "md" | "lg" | "icon";
 
 /*
  * Variants map to the design system component tokens:
@@ -15,7 +15,7 @@ type ButtonSize = "sm" | "md";
  */
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "bg-surface-brand text-fg-inverse hover:bg-surface-brand-hover active:bg-surface-brand-pressed disabled:bg-surface-disabled disabled:text-fg-disabled",
+    "edge-glow bg-surface-brand text-[var(--color-text-on-brand)] hover:bg-surface-brand-hover active:bg-surface-brand-pressed disabled:bg-surface-disabled disabled:text-fg-disabled",
   secondary:
     "border border-border-brand bg-surface text-fg-brand hover:border-border-brand-strong hover:text-fg-brand-strong active:bg-surface-brand-subtle active:text-fg-brand-strong disabled:border-border-brand-subtle disabled:text-fg-brand-subtle",
   outline:
@@ -25,11 +25,15 @@ const variantClasses: Record<ButtonVariant, string> = {
   brand:
     "bg-transparent text-fg-brand hover:bg-surface-brand-subtle hover:text-fg-brand-strong active:bg-surface-brand-subtle active:text-fg-brand-strong disabled:text-fg-brand-subtle",
   link: "gap-1 text-body-medium text-fg hover:text-fg-muted disabled:text-fg-disabled",
+  glass: "glass-1 text-fg hover:bg-surface-muted active:bg-surface-muted disabled:text-fg-disabled",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
+  xs: "h-8 gap-1.5 px-2.5 text-body-small",
   sm: "h-9 gap-2 px-3 text-body-medium",
   md: "h-11 gap-2 px-5 text-body-large",
+  lg: "h-12 gap-2.5 px-6 text-body-large",
+  icon: "size-9 shrink-0 p-0 pointer-coarse:size-11",
 };
 
 interface ButtonStyleOptions {
@@ -47,7 +51,7 @@ export function buttonStyles({
   className,
 }: ButtonStyleOptions = {}) {
   return cn(
-    "inline-flex items-center justify-center rounded-control font-semibold whitespace-nowrap transition-colors",
+    "pressable inline-flex items-center justify-center rounded-control font-semibold whitespace-nowrap",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-brand-strong",
     "disabled:cursor-not-allowed",
     variantClasses[variant],
