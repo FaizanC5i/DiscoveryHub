@@ -9,8 +9,12 @@ interface ModalProps {
   /** Called on Escape, the close button, or a backdrop click, unless dismissible is false. */
   onClose: () => void;
   title: string;
+  /** Keeps the title as the dialog's accessible name but hides it visually. */
+  hideTitle?: boolean;
   children: ReactNode;
   className?: string;
+  /** Dialog background: the card surface (default) or the page background. */
+  surface?: "default" | "page";
   /**
    * When false, Escape, the backdrop, and the close button are ignored.
    * Use this while work is running, such as an upload.
@@ -29,8 +33,10 @@ export function Modal({
   open,
   onClose,
   title,
+  hideTitle = false,
   children,
   className,
+  surface = "default",
   dismissible = true,
 }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -64,14 +70,15 @@ export function Modal({
       onClose={onClose}
       onClick={handleBackdropClick}
       className={cn(
-        "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto rounded-card border border-border-subtle bg-surface p-0 text-fg backdrop:bg-surface-overlay/60",
+        "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto rounded-card border border-border-subtle p-0 text-fg backdrop:bg-surface-overlay/60",
+        surface === "page" ? "bg-page" : "bg-surface",
         className,
       )}
     >
       {open ? (
         <div className="flex flex-col gap-8 p-6 sm:p-8">
           <div className="flex items-start justify-between gap-4">
-            <h2 id={titleId} className="text-title-medium font-semibold text-fg">
+            <h2 id={titleId} className={cn("text-title-medium font-semibold text-fg", hideTitle && "sr-only")}>
               {title}
             </h2>
             <button
@@ -79,7 +86,7 @@ export function Modal({
               onClick={requestClose}
               disabled={!dismissible}
               aria-label="Close"
-              className="inline-flex size-9 shrink-0 items-center justify-center rounded-control text-icon hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-border-brand-strong disabled:pointer-events-none disabled:opacity-50"
+              className="ml-auto inline-flex size-9 shrink-0 items-center justify-center rounded-control text-icon hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-border-brand-strong disabled:pointer-events-none disabled:opacity-50"
             >
               <CloseIcon className="size-5" />
             </button>

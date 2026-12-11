@@ -12,6 +12,7 @@ const buttonBase =
 export const buttonClass = {
   primary: `${buttonBase} border-transparent bg-(--color-bg-brand-primary) text-(--color-text-default-inverse) hover:bg-(--color-bg-brand-secondary) active:bg-(--color-bg-brand-strong)`,
   secondary: `${buttonBase} border-(--color-border-brand-primary) bg-(--color-bg-default-primary) text-(--color-text-brand-primary) hover:border-(--color-border-brand-strong) hover:text-(--color-text-brand-strong)`,
+  brandSubtle: `${buttonBase} border-transparent bg-(--color-bg-brand-subtle) text-(--color-text-brand-primary) hover:bg-(--color-brand-100) active:bg-(--color-brand-200)`,
   subtle: `${buttonBase} border-(--color-border-default-disabled) bg-(--color-bg-default-primary) text-(--color-text-default-primary) hover:bg-(--color-bg-default-secondary)`,
   icon: "inline-flex items-center justify-center rounded-(--radius-md) p-(--space-1) text-(--color-icon-secondary) hover:bg-(--color-bg-default-subtle) cursor-pointer",
 };

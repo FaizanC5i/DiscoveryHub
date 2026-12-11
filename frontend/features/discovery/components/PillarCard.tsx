@@ -63,63 +63,69 @@ interface PillarCardProps {
   onOpenGap: (code: string) => void;
 }
 
-/** One of the three columns: User, Data, Tech Discovery. */
+/** One of the three pillar rows: summary on the left, gap gallery on the right. */
 export function PillarCard({ projectId, pillar, onOpenGap }: PillarCardProps) {
   const percent = toPercent(pillar.verified, pillar.total);
   const criticalCount = pillar.gaps.filter((g) => g.priority === "critical").length;
   const titleId = `pillar-${pillar.id}-title`;
 
   return (
-    <article aria-labelledby={titleId} className={`${cardClass} flex min-w-0 flex-col gap-(--space-4) p-(--space-5)`}>
-      <div className="flex items-start justify-between gap-(--space-3)">
-        <div>
-          <h3 id={titleId} className="m-0 text-(length:--font-size-title-medium) leading-(--line-height-title-medium) font-semibold">
-            {pillar.name}
-          </h3>
-          <p className="m-0 mt-(--space-1) font-(family-name:--font-family-secondary) text-(length:--font-size-body-medium) leading-(--line-height-body-medium) text-(--color-text-default-subtle)">
-            {pillar.description}
-          </p>
+    <article
+      aria-labelledby={titleId}
+      className={`${cardClass} grid min-w-0 gap-(--space-5) p-(--space-5) lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]`}
+    >
+      <div className="flex min-w-0 flex-col gap-(--space-4)">
+        <div className="flex items-start justify-between gap-(--space-3)">
+          <div>
+            <h3 id={titleId} className="m-0 text-(length:--font-size-title-medium) leading-(--line-height-title-medium) font-semibold">
+              {pillar.name}
+            </h3>
+            <p className="m-0 mt-(--space-1) font-(family-name:--font-family-secondary) text-(length:--font-size-body-medium) leading-(--line-height-body-medium) text-(--color-text-default-subtle)">
+              {pillar.description}
+            </p>
+          </div>
+          <ProgressRing percent={percent} label={`${pillar.name}: ${percent}% verified`} />
         </div>
-        <ProgressRing percent={percent} label={`${pillar.name}: ${percent}% verified`} />
-      </div>
 
-      {pillar.gaps.length > 0 ? (
-        <>
+        {pillar.gaps.length > 0 && (
           <div className="flex items-center justify-between">
             <h4 className="m-0 uppercase text-(length:--font-size-caption) leading-(--line-height-caption) font-semibold text-(--color-text-default-subtle)">
               What&apos;s missing ({pillar.gaps.length})
             </h4>
             {criticalCount > 0 && <span className={badgeClass.error}>{criticalCount} critical</span>}
           </div>
-          {/* Scrollable list, 352px tall (--space-64 + --space-24). tabIndex lets keyboard users scroll. */}
-          <ul
-            tabIndex={0}
-            aria-label={`${pillar.name} gaps`}
-            className="m-0 flex max-h-[calc(var(--space-64)+var(--space-24))] list-none flex-col gap-(--space-3) overflow-y-auto p-0 pr-(--space-1)"
+        )}
+
+        <div className="mt-auto">
+          {/* PLACEHOLDER route: the per-pillar page is not designed yet. */}
+          <Link
+            href={`/projects/${projectId}/discovery/${pillar.id.toLowerCase()}`}
+            className={`${buttonClass.primary} w-full px-(--space-5) py-(--space-3) uppercase`}
           >
-            {pillar.gaps.map((gap) => (
-              <li key={gap.id}>
-                <GapCard gap={gap} onOpen={() => onOpenGap(gap.id)} />
-              </li>
-            ))}
-          </ul>
-        </>
+            Open {pillar.name}
+            <ArrowRightIcon />
+          </Link>
+        </div>
+      </div>
+
+      {pillar.gaps.length > 0 ? (
+        // Horizontal gallery. tabIndex lets keyboard users scroll it.
+        <ul
+          tabIndex={0}
+          aria-label={`${pillar.name} gaps`}
+          className="m-0 flex min-w-0 list-none gap-(--space-3) overflow-x-auto p-0 pb-(--space-1)"
+        >
+          {pillar.gaps.map((gap) => (
+            <li key={gap.id} className="w-[min(20rem,85%)] shrink-0">
+              <GapCard gap={gap} onOpen={() => onOpenGap(gap.id)} />
+            </li>
+          ))}
+        </ul>
       ) : (
-        <p className="m-0 rounded-(--radius-lg) bg-(--color-status-success-light) p-(--space-4) text-(--color-green-700)">
+        <p className="m-0 self-start rounded-(--radius-lg) bg-(--color-status-success-light) p-(--space-4) text-(--color-green-700)">
           Every checkpoint in this pillar is verified.
         </p>
       )}
-
-      <div className="mt-auto">
-        {/* PLACEHOLDER route: the per-pillar page is not designed yet. */}
-        <Link
-          href={`/projects/${projectId}/discovery/${pillar.id.toLowerCase()}`}
-          className={`${buttonClass.primary} w-full px-(--space-5) py-(--space-3) uppercase`}
-        >
-          Open {pillar.name}
-          <ArrowRightIcon />
-        </Link>
-      </div>
     </article>
   );
 }

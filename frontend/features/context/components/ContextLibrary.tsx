@@ -146,11 +146,13 @@ export function ContextLibrary({ projectId, sources: serverSources, onHide }: Co
           void refreshProgress();
         }}
         title="Discovery checklists"
+        hideTitle
+        surface="page"
       >
         <div className="flex flex-col gap-8">
-          <UserDiscoveryChecklist projectId={projectId} layout="stack" pillar="user" />
-          <UserDiscoveryChecklist projectId={projectId} layout="stack" pillar="tech" />
-          <UserDiscoveryChecklist projectId={projectId} layout="stack" pillar="data" />
+          <UserDiscoveryChecklist projectId={projectId} layout="carousel" pillar="user" />
+          <UserDiscoveryChecklist projectId={projectId} layout="carousel" pillar="tech" />
+          <UserDiscoveryChecklist projectId={projectId} layout="carousel" pillar="data" />
         </div>
       </Modal>
 

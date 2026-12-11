@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
 import { Spinner } from "./Spinner";
 
-type ButtonVariant = "primary" | "secondary" | "outline" | "subtle" | "link";
+type ButtonVariant = "primary" | "secondary" | "outline" | "subtle" | "brand" | "link";
 type ButtonSize = "sm" | "md";
 
 /*
@@ -22,6 +22,8 @@ const variantClasses: Record<ButtonVariant, string> = {
     "border border-border bg-surface text-fg hover:bg-surface-muted disabled:text-fg-disabled disabled:border-border-disabled",
   subtle:
     "bg-surface text-fg hover:bg-surface-muted active:bg-surface-muted disabled:bg-surface-disabled disabled:text-fg-disabled",
+  brand:
+    "bg-transparent text-fg-brand hover:bg-surface-brand-subtle hover:text-fg-brand-strong active:bg-surface-brand-subtle active:text-fg-brand-strong disabled:text-fg-brand-subtle",
   link: "gap-1 text-body-medium text-fg hover:text-fg-muted disabled:text-fg-disabled",
 };
 
