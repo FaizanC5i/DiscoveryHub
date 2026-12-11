@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ContextLibraryWorkspace } from "@/features/context/components/ContextLibraryWorkspace";
+import { ContextLibraryVisibilityProvider } from "@/features/context/hooks/useContextLibraryVisibility";
 import type { Source } from "@/features/context/types/source";
 import { PageError, PageLoading } from "@/features/discovery/components/PageStatus";
 import type { PillarId } from "@/features/discovery/types/discovery.types";
@@ -45,41 +46,43 @@ export function PillarDiscoveryView({ projectId, pillarId, sources }: PillarDisc
 
   return (
     <div className="flex flex-1 flex-col">
-      <PillarSubNav projectId={projectId} title={pillar.name} />
+      <ContextLibraryVisibilityProvider>
+        <PillarSubNav projectId={projectId} title={pillar.name} />
 
-      <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-        <ContextLibraryWorkspace projectId={Number(projectId)} sources={sources}>
-          {pillarId === "USER" || pillarId === "TECH" || pillarId === "DATA" ? (
-            <UserDiscoveryChecklist
-              projectId={Number(projectId)}
-              pillar={pillarId === "TECH" ? "tech" : pillarId === "DATA" ? "data" : "user"}
-            />
-          ) : (
-            <ChecklistCard
-              title={`${pillar.name} checklist`}
-              description={pillar.description}
-              progress={progress}
-              targetPercent={pillar.targetPercent}
-              questions={pillar.questions}
+        <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          <ContextLibraryWorkspace projectId={Number(projectId)} sources={sources}>
+            {pillarId === "USER" || pillarId === "TECH" || pillarId === "DATA" ? (
+              <UserDiscoveryChecklist
+                projectId={Number(projectId)}
+                pillar={pillarId === "TECH" ? "tech" : pillarId === "DATA" ? "data" : "user"}
+              />
+            ) : (
+              <ChecklistCard
+                title={`${pillar.name} checklist`}
+                description={pillar.description}
+                progress={progress}
+                targetPercent={pillar.targetPercent}
+                questions={pillar.questions}
+                phases={pillar.phases}
+                onGetHelp={showPhase}
+              />
+            )}
+
+            <GuidedDesignThinking
+              guide={pillar.guide}
               phases={pillar.phases}
-              onGetHelp={showPhase}
+              questions={pillar.questions}
+              activePhaseId={activePhaseId}
+              onSelectPhase={showPhase}
+              onTogglePhase={(phaseId) => setActivePhaseId(activePhaseId === phaseId ? null : phaseId)}
+              onUploadArtifact={uploadArtifact}
+              workspaceHref={(artifactId) => artifactWorkspaceHref(projectId, artifactId)}
             />
-          )}
 
-          <GuidedDesignThinking
-            guide={pillar.guide}
-            phases={pillar.phases}
-            questions={pillar.questions}
-            activePhaseId={activePhaseId}
-            onSelectPhase={showPhase}
-            onTogglePhase={(phaseId) => setActivePhaseId(activePhaseId === phaseId ? null : phaseId)}
-            onUploadArtifact={uploadArtifact}
-            workspaceHref={(artifactId) => artifactWorkspaceHref(projectId, artifactId)}
-          />
-
-          <WorkflowNote />
-        </ContextLibraryWorkspace>
-      </main>
+            <WorkflowNote />
+          </ContextLibraryWorkspace>
+        </main>
+      </ContextLibraryVisibilityProvider>
     </div>
   );
 }
