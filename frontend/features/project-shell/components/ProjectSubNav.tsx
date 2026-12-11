@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Button, buttonStyles } from "@/components/ui/Button";
 import { ChevronLeftIcon } from "@/components/icons";
-import { buttonStyles } from "@/components/ui/Button";
+import { useContextLibraryVisibility } from "@/features/context/hooks/useContextLibraryVisibility";
 import { cn } from "@/lib/cn";
 import { PROJECT_TABS } from "../constants";
 import { ROUTES } from "@/lib/constants";
@@ -11,6 +12,7 @@ import { ROUTES } from "@/lib/constants";
 
 export function ProjectSubNav({ projectId }: { projectId: string }) {
   const pathname = usePathname();
+  const libraryVisibility = useContextLibraryVisibility();
 
   return (
     <div className="border-b border-border-subtle bg-surface">
@@ -46,7 +48,13 @@ export function ProjectSubNav({ projectId }: { projectId: string }) {
           })}
         </nav>
 
-        <div aria-hidden className="hidden lg:block" />
+        <div className="flex justify-end">
+          {libraryVisibility ? (
+            <Button variant="outline" size="sm" onClick={libraryVisibility.toggleLibrary}>
+              {libraryVisibility.isLibraryOpen ? "Hide context library" : "Show context library"}
+            </Button>
+          ) : null}
+        </div>
       </div>
     </div>
   );
