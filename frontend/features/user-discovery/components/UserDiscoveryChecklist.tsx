@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckAllIcon, InfoIcon } from "@/components/icons";
+import { ArrowRightIcon, CheckAllIcon, InfoIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -11,7 +11,7 @@ import { useUserDiscovery } from "../hooks/useUserDiscovery";
 import type { DiscoveryPillarKey } from "../services/userDiscoveryService";
 import type { CheckpointCard } from "../types/userDiscovery";
 import { CheckpointReviewPanel } from "./CheckpointReviewPanel";
-import { ACCENT_BY_STATE, reviewStateOf, statusOf } from "../utils/cardStatus";
+import { reviewStateOf } from "../utils/cardStatus";
 
 const PILLAR_LABEL: Record<DiscoveryPillarKey, string> = {
   user: "User Discovery",
@@ -37,7 +37,7 @@ function sourcesOf(card: CheckpointCard): string[] {
 
 interface UserDiscoveryChecklistProps {
   projectId: number;
-  /** "carousel": cards scroll sideways on the page. "stack": cards stack and scroll down (used in the modal). */
+  /** "carousel": cards scroll sideways. "stack": cards stack and scroll down. */
   layout?: "carousel" | "stack";
   /** Which agent's checkpoints to list. "user" (default), "tech" or "data". */
   pillar?: DiscoveryPillarKey;
@@ -86,7 +86,7 @@ export function UserDiscoveryChecklist({ projectId, layout = "carousel", pillar 
   return (
     <Card className="flex flex-col gap-6 p-6 lg:p-8">
       <div className="flex flex-col gap-4">
-        <h2 className="text-title-large font-semibold text-fg">{label} checklist</h2>
+        <h2 className="text-title-large font-semibold text-fg">{label}</h2>
 
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone="brand" className="gap-2 rounded-full px-3 py-1 text-body-small">
@@ -173,9 +173,11 @@ export function UserDiscoveryChecklist({ projectId, layout = "carousel", pillar 
           )}
         >
           {visible.map((card) => {
-            const status = statusOf(card);
             const state = reviewStateOf(card);
             const approved = isApproved(card);
+            const answered = !approved && state !== "not-answered";
+            // Same rule as the critical count above: no approved answer and no evidence yet.
+            const critical = !approved && card.chunk_count === 0;
             const sources = sourcesOf(card);
             return (
               <li key={card.checkpoint.id} className={stacked ? "flex" : "flex shrink-0"}>
@@ -184,16 +186,29 @@ export function UserDiscoveryChecklist({ projectId, layout = "carousel", pillar 
                   data-review-state={state}
                   onClick={() => setOpenId(card.checkpoint.id)}
                   className={cn(
-                    "flex cursor-pointer flex-col gap-3 rounded-card hover:border-border-brand-strong border border-l-4 border-border-disabled bg-surface p-5",
+                    "flex cursor-pointer flex-col gap-3 rounded-card hover:ring-1 hover:ring-border-disabled border border-l-4 border-border-disabled bg-(--color-bg-default-secondary) p-5",
                     stacked ? "w-full" : "w-90 shrink-0 snap-start",
-                    ACCENT_BY_STATE[state],
+                    critical && "border-l-(--color-status-error)",
                   )}
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <p className="text-caption font-semibold text-fg-muted">{card.checkpoint.code}</p>
-                    <Badge tone={status.tone} className="rounded-full px-3">
-                      {status.label}
-                    </Badge>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-caption font-semibold text-fg-muted">{card.checkpoint.code}</p>
+                      {critical ? (
+                        <Badge tone="error" className="rounded-full px-3">
+                          Critical
+                        </Badge>
+                      ) : null}
+                    </div>
+                    {approved ? (
+                      <Badge tone="success" className="rounded-full px-3">
+                        Approved
+                      </Badge>
+                    ) : answered ? (
+                      <Badge tone="brand" className="rounded-full px-3">
+                        Answered
+                      </Badge>
+                    ) : null}
                   </div>
 
                   <h3 id={`question-${card.checkpoint.id}`} className="text-title-small font-semibold text-fg">
@@ -201,7 +216,7 @@ export function UserDiscoveryChecklist({ projectId, layout = "carousel", pillar 
                   </h3>
 
                   <p className="line-clamp-2 text-body-medium text-fg-muted">
-                    <span className="font-semibold text-fg">{approved ? "Answer:" : "Missing:"}</span>{" "}
+                    <span className="font-semibold text-fg">{approved || state === "not-answered" ? "Answer:" : "Missing:"}</span>{" "}
                     {approved ? card.current_answer?.text : missingTextOf(card)}
                   </p>
 
@@ -215,9 +230,10 @@ export function UserDiscoveryChecklist({ projectId, layout = "carousel", pillar 
                     ))}
                   </div>
 
-                  <div className="mt-auto flex flex-wrap items-center gap-4 border-t border-border-disabled pt-4">
-                    <Button variant="secondary" size="sm" onClick={() => setOpenId(card.checkpoint.id)}>
+                  <div className="mt-auto flex flex-wrap items-center justify-end gap-4 border-t border-border-disabled pt-4">
+                    <Button variant="brand" size="sm" onClick={() => setOpenId(card.checkpoint.id)}>
                       {card.pending_proposal ? "Review" : approved ? "View answer" : "Answer"}
+                      <ArrowRightIcon className="size-4" />
                     </Button>
                   </div>
                 </article>

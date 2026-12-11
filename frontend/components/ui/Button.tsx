@@ -23,7 +23,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   subtle:
     "bg-surface text-fg hover:bg-surface-muted active:bg-surface-muted disabled:bg-surface-disabled disabled:text-fg-disabled",
   brand:
-    "bg-surface text-fg-brand hover:bg-surface-brand-subtle hover:text-fg-brand-strong active:bg-surface-brand-subtle active:text-fg-brand-strong disabled:text-fg-brand-subtle",
+    "bg-transparent text-fg-brand hover:bg-surface-brand-subtle hover:text-fg-brand-strong active:bg-surface-brand-subtle active:text-fg-brand-strong disabled:text-fg-brand-subtle",
   link: "gap-1 text-body-medium text-fg hover:text-fg-muted disabled:text-fg-disabled",
 };
 
