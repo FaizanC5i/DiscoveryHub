@@ -15,7 +15,7 @@ export function ProjectSubNav({ projectId }: { projectId: string }) {
   const libraryVisibility = useContextLibraryVisibility();
 
   return (
-    <div className="border-b border-border-subtle bg-surface">
+    <div className="sticky top-0 z-10 border-b border-border-subtle bg-surface">
       <div className="grid h-14 grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 sm:px-6 lg:px-8">
         <div className="flex">
           <Link href={ROUTES.dashboard} className={buttonStyles({ variant: "brand", size: "sm" })}>
