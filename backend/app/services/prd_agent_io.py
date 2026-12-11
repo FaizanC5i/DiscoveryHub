@@ -40,7 +40,9 @@ INSTRUCTIONS = (
     "and exactly 3 questions. For clarify or regenerate after user clarification was submitted, "
     "use the saved clarification answers to update the draft and return no NEW clarification questions. "
     "Incorporate user clarifications during clarification or regeneration. "
-    "Return JSON with sections array. Do not invent project facts."
+    "Return JSON with sections array. Do not invent project facts. "
+    "Write ONLY the sections listed in prd_sections, one entry each, with their section_id; never write "
+    "a section that is not listed. Keep each proposed_answer to about 800 words so the whole reply fits."
 )
 REVISION_INSTRUCTIONS = {
     ACTION_GENERATE: "GENERATE every requested section, even when no evidence matches.",
@@ -201,7 +203,10 @@ def find_sections(raw: Any) -> list[dict]:
         items = [x for x in obj["sections"] if isinstance(x, dict) and _is_section_item(x)]
         if items:
             return items
-    return find_json_objects(raw, _is_section_item)
+    # Fallback for a reply without a sections array. Only items the agent wrote count: the request
+    # echoed inside the trace lists the existing answers as section items too, with current_answer
+    # and no proposed_answer, and those must never be taken as the new text.
+    return find_json_objects(raw, lambda d: "proposed_answer" in d and _is_section_item(d))
 
 
 def normalize_reply(raw: Any, numbers: dict[int, str]) -> dict[str, dict]:

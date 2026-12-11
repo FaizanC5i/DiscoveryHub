@@ -51,7 +51,7 @@ is refused with "The agent's reply does not contain a Mermaid ER diagram. Please
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/api/projects/{id}/documents/{slug}` | The document's state. |
-| POST | `/api/projects/{id}/documents/{slug}/generate` | Start generation (202). |
+| POST | `/api/projects/{id}/documents/{slug}/generate` | Generate (202). With text already stored, this is the Refresh: it rebuilds the text from the latest approved answers, replacing the current text (approval is cleared; the Context Library copy stays until added again). A failed refresh keeps the old text. |
 | PUT | `/api/projects/{id}/documents/{slug}` | Save the edited Markdown. |
 | POST | `/api/projects/{id}/documents/{slug}/approve` | Approve a version (`version` must match). |
 | POST | `/api/projects/{id}/documents/{slug}/add-to-context-library` | Add an approved version (`version` must match). |

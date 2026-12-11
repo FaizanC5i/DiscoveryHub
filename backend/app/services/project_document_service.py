@@ -61,6 +61,9 @@ GENERATION_FAILED = "GENERATION_FAILED"
 NOT_STARTED = "NOT_STARTED"
 ADDED_TO_CONTEXT_LIBRARY = "ADDED_TO_CONTEXT_LIBRARY"
 
+# A run may start (or restart) from these: first generation, a refresh from the latest answers, or a retry.
+REGENERABLE_STATUSES = (GENERATED, DRAFT, APPROVED, GENERATION_FAILED)
+
 ANSWER_APPROVED = "APPROVED"
 STALE_MARGIN = timedelta(minutes=5)
 
@@ -172,8 +175,10 @@ def _view(db: Session, project: Project, dt: DocumentType, row: ProjectDocument 
 
 def start_generation(db: Session, owner_id: int, project_id: int, dt: DocumentType) -> None:
     """
-    Claim the generation and let the background job run it. Raises 422 when there are no approved
-    answers, and 409 when a run is already going or the document already exists.
+    Claim the generation and let the background job run it. The first run creates the document. A
+    document that already has text is regenerated from the latest approved answers: the old text
+    stays visible until the new one is stored, and a failed refresh keeps it. Raises 422 when there
+    are no approved answers, and 409 when a run is already going.
     """
     _owned_project(db, owner_id, project_id)
     if not _approved_answers(db, project_id):
@@ -203,9 +208,8 @@ def start_generation(db: Session, owner_id: int, project_id: int, dt: DocumentTy
         update(ProjectDocument)
         .where(
             ProjectDocument.id == row.id,
-            ProjectDocument.content_md.is_(None),
             or_(
-                ProjectDocument.status == GENERATION_FAILED,
+                ProjectDocument.status.in_(REGENERABLE_STATUSES),
                 and_(ProjectDocument.status == GENERATING, ProjectDocument.started_at < now - _stale_after(dt)),
             ),
         )
@@ -214,9 +218,7 @@ def start_generation(db: Session, owner_id: int, project_id: int, dt: DocumentTy
     db.commit()
 
     if not claimed:
-        if row.status == GENERATING:
-            raise api_error(409, "GENERATION_IN_PROGRESS", ALREADY_RUNNING_MESSAGE)
-        raise api_error(409, "ALREADY_GENERATED", "The document has already been generated. Reload the page.")
+        raise api_error(409, "GENERATION_IN_PROGRESS", ALREADY_RUNNING_MESSAGE)
 
 
 def run_generation_job(project_id: int, dt: DocumentType) -> None:
@@ -271,6 +273,9 @@ def _record_success(project_id: int, dt: DocumentType, text: str, chunk_count: i
         row.source_chunk_count = chunk_count
         row.generated_at = now
         row.error_message = None
+        # A new text is not approved yet. The Context Library copy stays until it is added again.
+        row.approved_by = None
+        row.approved_at = None
         row.updated_at = now
         db.commit()
 

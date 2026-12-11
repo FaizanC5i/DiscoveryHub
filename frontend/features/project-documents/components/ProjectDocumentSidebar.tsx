@@ -14,6 +14,7 @@ interface ProjectDocumentSidebarProps {
   isPreviewing: boolean;
   onTogglePreview: () => void;
   onRetry: () => void;
+  onRefresh: () => void;
   onSave: () => void;
   onApprove: () => void;
   onAddToContextLibrary: () => void;
@@ -48,6 +49,7 @@ export function ProjectDocumentSidebar({
   isPreviewing,
   onTogglePreview,
   onRetry,
+  onRefresh,
   onSave,
   onApprove,
   onAddToContextLibrary,
@@ -87,6 +89,10 @@ export function ProjectDocumentSidebar({
             {pending === "generate" ? "Retrying…" : "Retry Generation"}
           </button>
         )}
+        <button type="button" onClick={onRefresh} disabled={!actions.canRefresh || pending !== null} className={buttonClass.secondary}>
+          {pending === "refresh" ? "Refreshing…" : "Refresh from Latest Answers"}
+        </button>
+        <p className={mutedClass}>Rebuilds the document from all approved answers. This replaces the current text.</p>
         <button type="button" onClick={onTogglePreview} disabled={!actions.canEdit} className={buttonClass.subtle}>
           {isPreviewing ? "Edit Markdown" : "Preview Document"}
         </button>

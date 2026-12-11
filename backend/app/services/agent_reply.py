@@ -6,12 +6,14 @@ holding JSON, or a markdown code fence. We open layers until we find the item we
 and stop after a fixed number of layers so a malformed reply cannot loop forever.
 """
 
+import ast
 import json
 import re
 from collections.abc import Callable
 from typing import Any
 
 MAX_UNWRAP_DEPTH = 10
+_APOSTROPHE_ESCAPE = re.compile(r"(?<!\\)\\'")
 UNWRAP_KEYS = (
     "output",
     "result",
@@ -23,6 +25,33 @@ UNWRAP_KEYS = (
     "content",
     "data",
 )
+
+
+_MESSAGE_CONTENT = re.compile(r"^content=('(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\")", re.DOTALL)
+
+
+def _unwrap_message_text(text: str) -> str:
+    """
+    A LangChain message reaches us as its Python repr: content='...' additional_kwargs={} ... The
+    content is a Python string literal, so its escapes (\\n, \\', \\\\) must be decoded as Python
+    does. Read as raw text, a \\n stays two characters and the Markdown shows a line of backslashes.
+    Text that is not such a message is returned unchanged.
+    """
+    match = _MESSAGE_CONTENT.match(text)
+    if match is None:
+        return text
+    try:
+        return ast.literal_eval(match.group(1))
+    except (ValueError, SyntaxError):
+        return text
+
+
+def _repair_json_text(text: str) -> str:
+    """
+    JSON has no \\' escape, but agents write it (Python-style, as in participant\\'s). Read it as a
+    plain apostrophe, so the object still parses. A backslash that is itself escaped is left alone.
+    """
+    return _APOSTROPHE_ESCAPE.sub("'", text)
 
 
 def find_json_objects(raw: Any, accepts: Callable[[dict], bool], depth: int = 0) -> list[dict]:
@@ -44,9 +73,10 @@ def find_json_objects(raw: Any, accepts: Callable[[dict], bool], depth: int = 0)
         return found
 
     if isinstance(raw, str):
-        text = raw.strip()
+        text = _unwrap_message_text(raw.strip())
         text = re.sub(r"^```(?:json)?\s*", "", text, flags=re.IGNORECASE)
         text = re.sub(r"\s*```$", "", text)
+        text = _repair_json_text(text)
         try:
             return find_json_objects(json.loads(text), accepts, depth + 1)
         except ValueError:
@@ -90,9 +120,10 @@ def find_json_object(raw: Any, accepts: Callable[[dict], bool], depth: int = 0) 
         return None
 
     if isinstance(raw, str):
-        text = raw.strip()
+        text = _unwrap_message_text(raw.strip())
         text = re.sub(r"^```(?:json)?\s*", "", text, flags=re.IGNORECASE)
         text = re.sub(r"\s*```$", "", text)
+        text = _repair_json_text(text)
         try:
             return find_json_object(json.loads(text), accepts, depth + 1)
         except ValueError:

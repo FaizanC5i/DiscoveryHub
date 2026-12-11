@@ -44,6 +44,8 @@ export function documentActions(doc: ProjectDocument, isDirty: boolean) {
   const isGenerating = doc.status === "GENERATING";
   return {
     canRetry: doc.status === "GENERATION_FAILED" && doc.approvedAnswerCount > 0,
+    // Rebuild from the latest approved answers. Replaces the text, so the user confirms first.
+    canRefresh: hasText && !isGenerating && doc.approvedAnswerCount > 0,
     canSave: hasText && isDirty && !isGenerating,
     canApprove: hasText && !isDirty && (doc.status === "GENERATED" || doc.status === "DRAFT"),
     // Only the approved, saved version can go to the library. "Added" means it already did.

@@ -14,7 +14,7 @@ import { documentActions } from "../utils/status";
 /** While the agent works, the workspace asks the server again this often. */
 const POLL_INTERVAL_MS = 5_000;
 
-export type PendingAction = "generate" | "save" | "approve" | "add";
+export type PendingAction = "generate" | "refresh" | "save" | "approve" | "add";
 
 interface WorkspaceState {
   document: ProjectDocument | null;
@@ -116,6 +116,11 @@ export function useProjectDocument(projectId: string, slug: string) {
       setReloadKey((key) => key + 1);
     },
     generate: () => runAction("generate", () => generateProjectDocument(projectId, slug)),
+    /** Rebuilds the text from the latest approved answers. Unsaved edits are discarded with the old text. */
+    refresh: () => {
+      setState((previous) => ({ ...previous, draft: previous.document?.content ?? previous.draft }));
+      return runAction("refresh", () => generateProjectDocument(projectId, slug));
+    },
     save: () => {
       const text = draft;
       return runAction("save", () => saveProjectDocument(projectId, slug, text));

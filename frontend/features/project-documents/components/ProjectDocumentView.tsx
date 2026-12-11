@@ -53,6 +53,13 @@ export function ProjectDocumentView({ projectId, documentSlug }: ProjectDocument
   const { document, actions, draft, isDirty, pending, actionError } = doc;
   const isSaving = pending === "save";
 
+  function refresh() {
+    const warning = isDirty ? " Your unsaved edits will be discarded." : "";
+    if (window.confirm(`Rebuild the document from the latest approved answers? The current text will be replaced.${warning}`)) {
+      void doc.refresh();
+    }
+  }
+
   async function download(format: DocumentFormat) {
     setDownloading(format);
     setDownloadError(null);
@@ -139,6 +146,7 @@ export function ProjectDocumentView({ projectId, documentSlug }: ProjectDocument
           isPreviewing={isPreviewing}
           onTogglePreview={() => setIsPreviewing((value) => !value)}
           onRetry={() => void doc.generate()}
+          onRefresh={refresh}
           onSave={() => void doc.save()}
           onApprove={() => void doc.approve()}
           onAddToContextLibrary={() => void doc.addToContextLibrary()}
