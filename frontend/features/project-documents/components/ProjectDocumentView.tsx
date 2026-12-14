@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
+import { PageSubNav } from "@/components/navigation/PageSubNav";
 import { PageError, PageLoading } from "@/features/discovery/components/PageStatus";
 import { cardClass } from "@/features/discovery/utils/class-names";
-import { projectDocumentDefinition } from "../config/document-types";
+import { documentParentHref, projectDocumentDefinition } from "../config/document-types";
 import { useProjectDocument } from "../hooks/useProjectDocument";
 import { exportProjectDocument } from "../services/project-document.service";
 import type { DocumentFormat } from "../types/project-document.types";
@@ -77,29 +77,18 @@ export function ProjectDocumentView({ projectId, documentSlug }: ProjectDocument
   const label = STATUS_META[document.status].label;
 
   return (
-    <div className="flex flex-col gap-(--space-6)">
-      <nav aria-label="Breadcrumb" className="text-(length:--font-size-body-small) leading-(--line-height-body-small)">
-        <ol className="m-0 flex list-none items-center gap-(--space-1) p-0">
-          <li>
-            <Link
-              href={definition.parentPath(projectId)}
-              className="text-(--color-text-default-subtle) no-underline hover:underline"
-            >
-              {definition.parentLabel}
-            </Link>
-          </li>
-          <li aria-hidden="true" className="text-(--color-text-default-subtle)">›</li>
-          <li aria-current="page" className="font-semibold">{definition.title}</li>
-        </ol>
-      </nav>
+    <>
+      <PageSubNav
+        backHref={documentParentHref(projectId, definition)}
+        backLabel={`Back to ${definition.parentLabel}`}
+        title={definition.title}
+      />
 
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-(--space-6) px-4 py-6 sm:px-6 lg:px-8">
       <div className="grid grid-cols-1 items-start gap-(--space-5) lg:grid-cols-[minmax(0,1fr)_var(--space-56)]">
-        <article className={`${cardClass} flex flex-col gap-(--space-5) p-(--space-5) lg:p-(--space-7)`}>
-          <header className="flex flex-col gap-(--space-3) border-b-2 border-(--color-neutral-400) pb-(--space-5)">
+        <article className={`${cardClass} flex flex-col gap-(--space-6) p-(--space-6) lg:p-(--space-10)`}>
+          <header className="flex flex-col gap-(--space-3) border-b-2 border-(--color-neutral-400) pb-(--space-6)">
             <img src="/brand/c5i-logo.png" alt="C5i Human • AI • Impact" className="h-12 w-auto self-start" />
-            <h1 className="m-0 text-(length:--font-size-heading-5) leading-(--line-height-heading-5) font-medium">
-              {definition.title}
-            </h1>
             <p className="m-0 font-(family-name:--font-family-secondary) text-(length:--font-size-body-medium) leading-(--line-height-body-medium) text-(--color-text-default-subtle)">
               {definition.description}
             </p>
@@ -154,5 +143,6 @@ export function ProjectDocumentView({ projectId, documentSlug }: ProjectDocument
         />
       </div>
     </div>
+    </>
   );
 }

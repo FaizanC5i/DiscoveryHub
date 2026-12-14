@@ -11,6 +11,7 @@ import type { LoginValues } from "../../types/auth";
 import { validateLogin } from "../../utils/validation";
 import { LandingArrow } from "./LandingArrow";
 import { LandingBrand } from "./LandingBrand";
+import { StartChoiceModal } from "@/features/onboarding/components/StartChoiceModal";
 
 interface LandingSignInPanelProps {
   onBack: () => void;
@@ -29,6 +30,8 @@ export function LandingSignInPanel({ onBack, onSwitchToSignUp, emailInputRef }: 
   const [ssoMessage, setSsoMessage] = useState<string | null>(null);
   /** Set when the email has no account: show a "Create an account" prompt instead of an error. */
   const [unknownEmail, setUnknownEmail] = useState<string | null>(null);
+  /** Shown once after a successful sign-in, before the user goes to the dashboard. */
+  const [startOpen, setStartOpen] = useState(false);
 
   const { values, errors, handleChange, handleBlur, handleSubmit, isSubmitting, submitError } =
     useForm<LoginValues>({
@@ -45,7 +48,7 @@ export function LandingSignInPanel({ onBack, onSwitchToSignUp, emailInputRef }: 
           }
           throw error;
         }
-        router.push(ROUTES.dashboard);
+        setStartOpen(true);
       },
     });
 
@@ -173,6 +176,11 @@ export function LandingSignInPanel({ onBack, onSwitchToSignUp, emailInputRef }: 
           </p>
         </form>
       </div>
+      <StartChoiceModal
+        open={startOpen}
+        onDiscover={() => router.push(ROUTES.dashboard)}
+        onClose={() => setStartOpen(false)}
+      />
     </section>
   );
 }

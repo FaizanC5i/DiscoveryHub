@@ -5,14 +5,16 @@ import { ChevronLeftIcon } from "@/components/icons";
 import { Button, buttonStyles } from "@/components/ui/Button";
 import { useContextLibraryVisibility } from "@/features/context/hooks/useContextLibraryVisibility";
 import { ROUTES } from "@/lib/constants";
+import type { PillarId } from "@/features/discovery/types/discovery.types";
+import { DiscoverySectionSwitch } from "./DiscoverySectionSwitch";
 
 interface PillarSubNavProps {
   projectId: string;
-  title: string;
+  pillarId: PillarId;
 }
 
-/** Bar under the header: back to the Discovery Hub, the page title, and the context library toggle. */
-export function PillarSubNav({ projectId, title }: PillarSubNavProps) {
+/** Bar under the header: back to the Discovery Hub, the section switcher, and the context library toggle. */
+export function PillarSubNav({ projectId, pillarId }: PillarSubNavProps) {
   const libraryVisibility = useContextLibraryVisibility();
 
   return (
@@ -28,7 +30,9 @@ export function PillarSubNav({ projectId, title }: PillarSubNavProps) {
           </Link>
         </div>
 
-        <h1 className="text-title-small font-semibold text-fg-brand">{title}</h1>
+        <div className="flex justify-center">
+          <DiscoverySectionSwitch projectId={projectId} active={pillarId} />
+        </div>
 
         <div className="flex justify-end">
           {libraryVisibility ? (

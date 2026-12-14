@@ -41,10 +41,17 @@ interface UserDiscoveryChecklistProps {
   layout?: "carousel" | "stack";
   /** Which agent's checkpoints to list. "user" (default), "tech" or "data". */
   pillar?: DiscoveryPillarKey;
+  /** When set, a question click calls this instead of opening the panel here (the caller shows it). */
+  onOpenQuestion?: (card: CheckpointCard) => void;
 }
 
 /** Same layout as the pillar checklist: summary tags, open/all toggle, horizontal question cards. */
-export function UserDiscoveryChecklist({ projectId, layout = "carousel", pillar = "user" }: UserDiscoveryChecklistProps) {
+export function UserDiscoveryChecklist({
+  projectId,
+  layout = "carousel",
+  pillar = "user",
+  onOpenQuestion,
+}: UserDiscoveryChecklistProps) {
   const stacked = layout === "stack";
   const label = PILLAR_LABEL[pillar];
   const ud = useUserDiscovery(projectId, pillar);
@@ -54,6 +61,11 @@ export function UserDiscoveryChecklist({ projectId, layout = "carousel", pillar 
   // Every active checkpoint of the pillar, so these counts match the database and the scores.
   const cards = ud.overview?.checkpoints ?? [];
   const selected = cards.find((c) => c.checkpoint.id === openId) ?? null;
+
+  function openQuestion(card: CheckpointCard) {
+    if (onOpenQuestion) onOpenQuestion(card);
+    else setOpenId(card.checkpoint.id);
+  }
   const answeredCount = cards.filter(isApproved).length;
   const needsAttention = (c: CheckpointCard) => !isApproved(c) || c.pending_proposal !== null;
   const openCount = cards.filter(needsAttention).length;
@@ -184,7 +196,7 @@ export function UserDiscoveryChecklist({ projectId, layout = "carousel", pillar 
                 <article
                   aria-labelledby={`question-${card.checkpoint.id}`}
                   data-review-state={state}
-                  onClick={() => setOpenId(card.checkpoint.id)}
+                  onClick={() => openQuestion(card)}
                   className={cn(
                     "flex cursor-pointer flex-col gap-3 rounded-card hover:ring-1 hover:ring-border-disabled border border-l-4 border-border-disabled bg-(--color-bg-default-secondary) p-5",
                     stacked ? "w-full" : "w-90 shrink-0 snap-start",
@@ -231,7 +243,7 @@ export function UserDiscoveryChecklist({ projectId, layout = "carousel", pillar 
                   </div>
 
                   <div className="mt-auto flex flex-wrap items-center justify-end gap-4 border-t border-border-disabled pt-4">
-                    <Button variant="brand" size="sm" onClick={() => setOpenId(card.checkpoint.id)}>
+                    <Button variant="brand" size="sm" onClick={() => openQuestion(card)}>
                       {card.pending_proposal ? "Review" : approved ? "View answer" : "Answer"}
                       <ArrowRightIcon className="size-4" />
                     </Button>

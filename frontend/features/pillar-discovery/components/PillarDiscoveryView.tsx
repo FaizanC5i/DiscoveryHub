@@ -50,7 +50,7 @@ export function PillarDiscoveryView({ projectId, pillarId, sources }: PillarDisc
   return (
     <div className="flex flex-1 flex-col">
       <ContextLibraryVisibilityProvider>
-        <PillarSubNav projectId={projectId} title={pillar.name} />
+        <PillarSubNav projectId={projectId} pillarId={pillarId} />
 
         <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           <ContextLibraryWorkspace projectId={Number(projectId)} sources={sources}>

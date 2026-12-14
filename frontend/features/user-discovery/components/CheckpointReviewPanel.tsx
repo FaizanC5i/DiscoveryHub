@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { CloseIcon } from "@/components/icons";
 import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { Drawer } from "@/components/ui/Drawer";
 import { Textarea } from "@/components/ui/Textarea";
 import { suggestedArtifactHref } from "@/features/pillar-discovery/utils/artifact-workspaces";
 import type { CheckpointCard } from "../types/userDiscovery";
@@ -25,6 +26,8 @@ interface CheckpointReviewPanelProps {
   /** With the project and pillar, the panel loads and shows every chunk of evidence for the question. */
   projectId?: number;
   pillar?: DiscoveryPillarKey;
+  /** Dims the page behind the panel (default on). */
+  dimBackdrop?: boolean;
 }
 
 export function CheckpointReviewPanel({
@@ -37,31 +40,16 @@ export function CheckpointReviewPanel({
   agentName = "User Discovery",
   projectId,
   pillar = "user",
+  dimBackdrop = true,
 }: CheckpointReviewPanelProps) {
   const proposal = card.pending_proposal;
   const approved = card.current_answer?.status === "APPROVED" ? card.current_answer : null;
   const [editedText, setEditedText] = useState(proposal?.proposed_answer ?? "");
   const [ownerText, setOwnerText] = useState(card.owner_input ?? "");
-  const panelRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     setEditedText(proposal?.proposed_answer ?? "");
   }, [proposal?.id]);
-
-  useEffect(() => {
-    panelRef.current?.focus();
-  }, []);
-
-  useEffect(() => {
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape" && !busy) {
-        e.preventDefault();
-        onClose();
-      }
-    }
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [busy, onClose]);
 
   const hasText = editedText.trim().length > 0;
   const textChanged = proposal ? editedText !== proposal.proposed_answer : false;
@@ -73,20 +61,8 @@ export function CheckpointReviewPanel({
   }
 
   return (
-    <div className="fixed inset-0 z-50">
-      <div
-        className="fixed inset-0 bg-surface-overlay/60"
-        aria-hidden="true"
-        onClick={() => { if (!busy) onClose(); }}
-      />
-      <aside
-        ref={panelRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label={`Review ${card.checkpoint.name}`}
-        tabIndex={-1}
-        className="fixed inset-y-0 right-0 z-10 flex h-full w-full max-w-[520px] flex-col border-l border-border-subtle bg-surface shadow-xl outline-none"
-      >
+    <Drawer label={`Review ${card.checkpoint.name}`} onClose={onClose} dismissible={!busy} dim={dimBackdrop}>
+      <div className="flex h-full flex-col">
         <div className="flex shrink-0 items-start justify-between gap-4 border-b border-border-subtle p-6">
           <div className="flex min-w-0 flex-col gap-1.5">
             <span className="text-caption font-medium uppercase tracking-wide text-fg-muted">
@@ -241,7 +217,7 @@ export function CheckpointReviewPanel({
             </Button>
           </div>
         ) : null}
-      </aside>
-    </div>
+      </div>
+    </Drawer>
   );
 }

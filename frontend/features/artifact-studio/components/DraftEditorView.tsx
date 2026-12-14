@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
+import { PageSubNav } from "@/components/navigation/PageSubNav";
 import { PageError, PageLoading } from "@/features/discovery/components/PageStatus";
 import { badgeClass, cardClass } from "@/features/discovery/utils/class-names";
 import {
@@ -134,22 +134,10 @@ export function DraftEditorView({ projectId, artifactSlug }: DraftEditorViewProp
   const activeSection = draft.sections.find((s) => s.id === activeSectionId) ?? draft.sections[0]!;
 
   return (
-    <div className="flex flex-col gap-(--space-6)">
-      {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="text-(length:--font-size-body-small) leading-(--line-height-body-small)">
-          <ol className="m-0 flex list-none items-center gap-(--space-1) p-0">
-            <li>
-              <Link
-                href={`/projects/${projectId}/studio?artifact=${draft.artifactCode}`}
-                className="text-(--color-text-default-subtle) no-underline hover:underline"
-              >
-                Artifact Studio
-              </Link>
-            </li>
-            <li aria-hidden="true" className="text-(--color-text-default-subtle)">›</li>
-            <li aria-current="page" className="font-semibold">{draft.artifactName}</li>
-          </ol>
-        </nav>
+    <>
+      <PageSubNav backHref={`/projects/${projectId}/studio`} backLabel="Back to Artifact Studio" title={draft.artifactName} />
+
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-(--space-6) px-4 py-6 sm:px-6 lg:px-8">
 
         {/* Status + versions */}
         <div className="grid grid-cols-1 gap-(--space-5) lg:grid-cols-[minmax(0,1fr)_var(--space-56)]">
@@ -221,5 +209,6 @@ export function DraftEditorView({ projectId, artifactSlug }: DraftEditorViewProp
 
       <DraftExportBar isClientReady={draft.isClientReady} onExport={handleExport} />
     </div>
+    </>
   );
 }

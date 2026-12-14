@@ -19,6 +19,7 @@ import { AuthDivider } from "./AuthDivider";
 import { AuthFooterPrompt } from "./AuthFooterPrompt";
 import { AuthHeading } from "./AuthHeading";
 import { SocialAuthButton } from "./SocialAuthButton";
+import { StartChoiceModal } from "@/features/onboarding/components/StartChoiceModal";
 
 export function LoginForm() {
   const router = useRouter();
@@ -29,6 +30,8 @@ export function LoginForm() {
    * generic error, because the user most likely just needs to register.
    */
   const [unknownEmail, setUnknownEmail] = useState<string | null>(null);
+  /** Shown once after a successful sign-in, before the user goes to the dashboard. */
+  const [startOpen, setStartOpen] = useState(false);
 
   const { values, errors, handleChange, handleBlur, handleSubmit, isSubmitting, submitError } =
     useForm<LoginValues>({
@@ -46,7 +49,7 @@ export function LoginForm() {
           }
           throw error;
         }
-        router.push(ROUTES.dashboard);
+        setStartOpen(true);
       },
     });
 
@@ -55,7 +58,7 @@ export function LoginForm() {
     setGoogleError(null);
     try {
       await authService.signInWithGoogle();
-      router.push(ROUTES.dashboard);
+      setStartOpen(true);
     } catch (error) {
       setGoogleError(error instanceof Error ? error.message : "Google sign-in failed. Please try again.");
     } finally {
@@ -139,6 +142,11 @@ export function LoginForm() {
       <div className="mt-10">
         <AuthFooterPrompt prompt="New to Discovery Hub?" linkLabel="Create an account" href={ROUTES.signup} />
       </div>
+      <StartChoiceModal
+        open={startOpen}
+        onDiscover={() => router.push(ROUTES.dashboard)}
+        onClose={() => setStartOpen(false)}
+      />
     </>
   );
 }

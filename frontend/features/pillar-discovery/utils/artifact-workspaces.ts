@@ -1,3 +1,5 @@
+import { projectDocumentHref } from "@/features/project-documents/config/document-types";
+
 /**
  * Artifacts that have their own workspace page, keyed by the artifact id (lower case, as the
  * catalogue stores it). Their "Create" button opens the workspace instead of the placeholder.
@@ -16,7 +18,7 @@ const WORKSPACE_SLUGS_BY_NAME: Record<string, string> = {
 /** The workspace URL for a suggested artifact name, or undefined when it has no workspace. */
 export function suggestedArtifactHref(projectId: string, artifactName: string): string | undefined {
   const slug = WORKSPACE_SLUGS_BY_NAME[artifactName];
-  return slug ? `/projects/${encodeURIComponent(projectId)}/${slug}` : undefined;
+  return slug ? projectDocumentHref(projectId, slug) : undefined;
 }
 
 /** The document slug of an AI-generated artifact (the same slug as its workspace), or undefined. */
@@ -27,5 +29,5 @@ export function artifactDocumentSlug(artifactId: string): string | undefined {
 /** The workspace URL for an artifact, or undefined when it has none yet. */
 export function artifactWorkspaceHref(projectId: string, artifactId: string): string | undefined {
   const slug = artifactDocumentSlug(artifactId);
-  return slug ? `/projects/${encodeURIComponent(projectId)}/${slug}` : undefined;
+  return slug ? projectDocumentHref(projectId, slug) : undefined;
 }
