@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Logo } from "@/components/brand/Logo";
 import { Alert } from "@/components/ui/Alert";
 import { AuroraBackground } from "@/components/ui/AuroraBackground";
 import { Badge } from "@/components/ui/Badge";
@@ -89,6 +90,15 @@ export function StyleGuideView() {
               </div>
             ))}
           </div>
+        </Section>
+
+        <Section eyebrow="Brand" title="Logo">
+          <GlassPanel tier={1} edgeLight className="flex flex-wrap items-center justify-between gap-4 p-5">
+            <Logo href="/styleguide" />
+            <span className="text-caption text-fg-muted">
+              Dark-stroke file on light surfaces, white-stroke file in dark mode (CSS swap)
+            </span>
+          </GlassPanel>
         </Section>
 
         <Section eyebrow="Foundations" title="Type scale">

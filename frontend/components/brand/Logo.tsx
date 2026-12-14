@@ -29,14 +29,36 @@ export function Logo({ tone = "default", href = ROUTES.dashboard }: LogoProps) {
 
   return (
     <Link href={href} className="inline-flex items-center gap-3 rounded-control">
-      <Image
-        src={isPanel ? LOGO_SOURCES.panel : LOGO_SOURCES.default}
-        alt="C5i"
-        width={LOGO_WIDTH}
-        height={LOGO_HEIGHT}
-        className="h-10 w-auto"
-        priority
-      />
+      {isPanel ? (
+        <Image
+          src={LOGO_SOURCES.panel}
+          alt="C5i"
+          width={LOGO_WIDTH}
+          height={LOGO_HEIGHT}
+          className="h-10 w-auto"
+          priority
+        />
+      ) : (
+        <>
+          {/* The two files swap with the theme in CSS, so this stays a server component. */}
+          <Image
+            src={LOGO_SOURCES.default}
+            alt="C5i"
+            width={LOGO_WIDTH}
+            height={LOGO_HEIGHT}
+            className="logo-on-light h-10 w-auto"
+            priority
+          />
+          <Image
+            src={LOGO_SOURCES.panel}
+            alt="C5i"
+            width={LOGO_WIDTH}
+            height={LOGO_HEIGHT}
+            className="logo-on-dark h-10 w-auto"
+            priority
+          />
+        </>
+      )}
       <span aria-hidden className={cn("h-6 w-px", isPanel ? "bg-panel-border" : "bg-border")} />
       <span className={cn("text-title-small font-bold", isPanel ? "text-panel-fg" : "text-fg")}>
         {APP_NAME}

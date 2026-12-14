@@ -171,3 +171,29 @@ h6,
 .eyebrow {
   font-family: var(--font-family-display);
 }
+
+/*
+ * C5i logo: the dark-stroke file on light surfaces, the white-stroke file in dark mode.
+ * Driven by CSS so the Logo stays a server component.
+ */
+.logo-on-dark {
+  display: none;
+}
+
+:root[data-theme="dark"] .logo-on-light {
+  display: none;
+}
+
+:root[data-theme="dark"] .logo-on-dark {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .logo-on-light {
+    display: none;
+  }
+
+  :root:not([data-theme]) .logo-on-dark {
+    display: block;
+  }
+}
