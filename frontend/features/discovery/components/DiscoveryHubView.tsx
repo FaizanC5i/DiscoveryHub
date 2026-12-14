@@ -35,7 +35,7 @@ export function DiscoveryHubView({ projectId, sources }: DiscoveryHubViewProps) 
     <ContextLibraryWorkspace projectId={Number(projectId)} sources={sources}>
       <DiscoverySummary projectId={projectId} stats={stats} targetPercent={overview.targetPercent} />
 
-      <div className="grid grid-cols-1 gap-(--space-5) lg:grid-cols-3">
+      <div className="grid auto-rows-fr grid-cols-1 gap-(--space-5)">
         {overview.pillars.map((pillar) => (
           <PillarCard
             key={pillar.id}

@@ -19,8 +19,13 @@ export function suggestedArtifactHref(projectId: string, artifactName: string): 
   return slug ? `/projects/${encodeURIComponent(projectId)}/${slug}` : undefined;
 }
 
+/** The document slug of an AI-generated artifact (the same slug as its workspace), or undefined. */
+export function artifactDocumentSlug(artifactId: string): string | undefined {
+  return WORKSPACE_SLUGS[artifactId.toLowerCase()];
+}
+
 /** The workspace URL for an artifact, or undefined when it has none yet. */
 export function artifactWorkspaceHref(projectId: string, artifactId: string): string | undefined {
-  const slug = WORKSPACE_SLUGS[artifactId.toLowerCase()];
+  const slug = artifactDocumentSlug(artifactId);
   return slug ? `/projects/${encodeURIComponent(projectId)}/${slug}` : undefined;
 }

@@ -5,6 +5,7 @@ import { useRef } from "react";
 import { FileTextIcon } from "@/components/icons";
 import { Badge, type BadgeTone } from "@/components/ui/Badge";
 import { cn } from "@/lib/cn";
+import { CTA_LABEL, type GenerationState, SECTION_STATUS_LABEL } from "@/features/project-documents/utils/generation-state";
 import type { PhaseArtifact, PhaseArtifactStatus } from "../types/pillar-discovery.types";
 
 const STATUS: Record<PhaseArtifactStatus, { label: string; tone: BadgeTone }> = {
@@ -15,6 +16,14 @@ const STATUS: Record<PhaseArtifactStatus, { label: string; tone: BadgeTone }> = 
 };
 
 const ACCEPT = ".txt,.md,.docx,.pdf,.xlsx,.pptx,image/*";
+
+/** Section status colours for AI-generated artifacts (the same states the side panel shows). */
+const GENERATION_TONE: Record<GenerationState, BadgeTone> = {
+  "not-started": "neutral",
+  generating: "brand",
+  generated: "success",
+  failed: "error",
+};
 
 /*
  * Compact buttons for artifact cards, as in the design (smaller than Button size "sm"
@@ -33,15 +42,18 @@ interface PhaseArtifactCardProps {
   position: number; // 1-based
   count: number;
   onUpload: (file: File) => Promise<void>;
-  /** Set when the artifact has its own workspace page; "Create" then opens it. */
+  /** Set when the artifact has its own workspace page; the CTA then opens it. */
   createHref?: string;
+  /** Set for AI-generated artifacts: the CTA, the Generated pill and the status follow it. */
+  generation?: GenerationState;
 }
 
 /** One artifact inside a phase: "ARTIFACT 1 OF 3 · User personas". */
-export function PhaseArtifactCard({ artifact, position, count, onUpload, createHref }: PhaseArtifactCardProps) {
+export function PhaseArtifactCard({ artifact, position, count, onUpload, createHref, generation }: PhaseArtifactCardProps) {
   const fileInput = useRef<HTMLInputElement>(null);
   const status = STATUS[artifact.status];
   const hasFile = Boolean(artifact.file);
+  const isAi = generation !== undefined;
 
   return (
     <article
@@ -52,14 +64,28 @@ export function PhaseArtifactCard({ artifact, position, count, onUpload, createH
         <p className="text-caption font-semibold text-fg-muted">
           ARTIFACT {position} OF {count}
         </p>
-        <Badge tone={status.tone} className="rounded-full px-3">
-          {status.label}
-        </Badge>
+        {isAi ? (
+          <Badge tone={GENERATION_TONE[generation]} className="rounded-full px-3">
+            {SECTION_STATUS_LABEL[generation]}
+          </Badge>
+        ) : (
+          <Badge tone={status.tone} className="rounded-full px-3">
+            {status.label}
+          </Badge>
+        )}
       </div>
 
-      <h4 id={`artifact-${artifact.id}`} className="text-title-small font-semibold text-fg">
-        {artifact.title}
-      </h4>
+      <div className="flex flex-wrap items-center gap-2">
+        <h4 id={`artifact-${artifact.id}`} className="text-title-small font-semibold text-fg">
+          {artifact.title}
+        </h4>
+        {generation === "generated" ? (
+          // Subtle completed-state pill: the success badge colours, smaller than the status badge.
+          <span className="inline-flex items-center rounded-full bg-badge-success-bg px-2 py-0.5 text-caption font-medium text-badge-success-fg">
+            Generated
+          </span>
+        ) : null}
+      </div>
       <p className="text-body-medium text-fg-muted">{artifact.description}</p>
       <p className="text-body-small text-fg">Informs {artifact.informs.join(", ")}</p>
 
@@ -77,7 +103,7 @@ export function PhaseArtifactCard({ artifact, position, count, onUpload, createH
         <div className="flex flex-nowrap gap-2">
           {createHref ? (
             <Link href={createHref} className={cn(compactButton, compactSecondary, "no-underline")}>
-              {hasFile ? "Open" : "Create"}
+              {isAi ? CTA_LABEL[generation] : hasFile ? "Open" : "Create"}
             </Link>
           ) : (
             /* PLACEHOLDER: Open and Create in platform have no design yet. */

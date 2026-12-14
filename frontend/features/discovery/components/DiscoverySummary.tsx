@@ -59,7 +59,7 @@ export function DiscoverySummary({ projectId, stats, targetPercent }: DiscoveryS
         </p>
         <Link
           href={`/projects/${projectId}/studio?artifact=BRD`}
-          className={`${buttonClass.secondary} px-(--space-5) py-(--space-3)`}
+          className={`${buttonClass.brandSubtle} px-(--space-5) py-(--space-3)`}
         >
           Generate BRD
           <ArrowRightIcon />

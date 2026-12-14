@@ -16,7 +16,7 @@ import io as _io
 import re
 from pathlib import Path
 
-from app.services import mom_documents
+from app.services import export_names, mom_documents
 from datetime import datetime
 
 from sqlalchemy import select
@@ -25,7 +25,6 @@ from sqlalchemy.orm import Session
 from app.core.errors import api_error
 from app.db.models import (
     ArtifactType,
-    ArtifactTypePillar,
     ContextSource,
     Project,
     ProjectArtifact,
@@ -96,10 +95,6 @@ def bullets_to_markdown(bullets: list[str]) -> str:
 def studio_data(db: Session, owner_id: int, project_id: int) -> dict:
     """GET /api/projects/{id}/artifact-studio"""
     _owned_project(db, owner_id, project_id)
-    type_ids = {t.code: t.id for t in db.scalars(select(ArtifactType))}
-    pillars_by_type: dict[int, set[int]] = {}
-    for type_id, pillar_id in db.execute(select(ArtifactTypePillar.artifact_type_id, ArtifactTypePillar.pillar_id)):
-        pillars_by_type.setdefault(type_id, set()).add(pillar_id)
 
     available = []
     for code, status in db.execute(
@@ -112,8 +107,9 @@ def studio_data(db: Session, owner_id: int, project_id: int) -> dict:
     states = artifact_readiness.checkpoint_states(db, project_id, None)  # read once, shared by every type
     readiness = {}
     for item in ARTIFACT_CATALOG:
-        pillar_ids = pillars_by_type.get(type_ids.get(item["code"], -1))  # None = every pillar
-        readiness[item["code"]] = artifact_readiness.summarize(states, pillar_ids)
+        # Each type's score counts only the checkpoints it is written from (the set its generation reads).
+        used = brd_service.brd_checkpoint_ids(db, item["code"])
+        readiness[item["code"]] = artifact_readiness.summarize([r for r in states if r["checkpoint_id"] in used])
 
     return {
         "artifactTypes": ARTIFACT_CATALOG,
@@ -142,7 +138,6 @@ def draft(db: Session, owner_id: int, project_id: int, code: str) -> dict:
     project = _owned_project(db, owner_id, project_id)
     brd = brd_service.get_brd(db, owner_id, project_id, code)
     artifact = _artifact(db, project_id, code)
-    pillar_ids = brd_service._brd_pillar_ids(db, code)  # noqa: SLF001 - same package, one source of truth
 
     run = brd["latest_run"]
     sections = []
@@ -154,7 +149,7 @@ def draft(db: Session, owner_id: int, project_id: int, code: str) -> dict:
             run["error_message"] if run and run["status"] == "failed" and run["section_key"] == s["section_key"] else None
         )
         sections.append(section)
-    ready = artifact_readiness.readiness(db, project_id, pillar_ids)
+    ready = artifact_readiness.readiness(db, project_id, None, brd_service.brd_checkpoint_ids(db, code))
     current_snapshot = {
         "verified": ready["verified"], "total": ready["total"],
         "sources": artifact_readiness.source_count(db, project_id),
@@ -252,12 +247,17 @@ def export(
     code = current["artifactCode"]
     sources = _source_titles(db, project_id) if include_sources else []
     doc = _export_model(current, sources, include_questions)
-    base = f"{code.lower()}-draft"
+    artifact = _artifact(db, project_id, code)
+    version = max(artifact.current_version if artifact else 0, 1)
+    project_name = _owned_project(db, owner_id, project_id).name
     if fmt == "md":
-        return f"{base}.md", "text/markdown; charset=utf-8", _export_md(doc).encode("utf-8")
+        name = export_names.file_name(project_name, NAMES[code], "md", version)
+        return name, "text/markdown; charset=utf-8", _export_md(doc).encode("utf-8")
     if fmt == "docx":
-        return (f"{base}.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", _export_docx(doc))
-    return f"{base}.pdf", "application/pdf", _export_pdf(doc)
+        name = export_names.file_name(project_name, NAMES[code], "docx", version)
+        return (name, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", _export_docx(doc))
+    name = export_names.file_name(project_name, NAMES[code], "pdf", version)
+    return name, "application/pdf", _export_pdf(doc)
 
 
 def _export_model(current: dict, sources: list[str], include_questions: bool) -> dict:

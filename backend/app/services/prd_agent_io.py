@@ -41,6 +41,9 @@ INSTRUCTIONS = (
     "use the saved clarification answers to update the draft and return no NEW clarification questions. "
     "Incorporate user clarifications during clarification or regeneration. "
     "Return JSON with sections array. Do not invent project facts. "
+    "brd_sections holds every section of the Business Requirements Document that has text, with its "
+    "status. Use it as source material for the PRD, alongside the approved answers; approved content "
+    "takes priority over a draft. Do not copy it wholesale. "
     "Write ONLY the sections listed in prd_sections, one entry each, with their section_id; never write "
     "a section that is not listed. Keep each proposed_answer to about 800 words so the whole reply fits."
 )
@@ -144,6 +147,7 @@ def build_payload(
     settings: dict | None = None,
     new_answer_codes: list[str] | None = None,
     ask_questions: bool = False,
+    brd_sections: list[dict] | None = None,
 ) -> dict:
     revision = REVISION_INSTRUCTIONS[action]
     if new_answer_codes:
@@ -158,6 +162,7 @@ def build_payload(
         "instructions": INSTRUCTIONS,
         "approved_user_discovery": user,
         "prd_checkpoints": tech,
+        "brd_sections": brd_sections or [],
         "prd_sections": [{k: v for k, v in s.items() if k != "key"} for s in sections],
         "existing_sections": existing,
         "clarifications": clarifications or [],

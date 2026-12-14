@@ -56,6 +56,23 @@ def test_langchain_message_repr_is_decoded_so_markdown_has_real_line_breaks():
     assert "\\n" not in out["sec1"]["content"]
 
 
+def test_request_carries_every_brd_section_as_input():
+    brd_sections = [
+        {"section_key": "scope", "title": "Scope", "status": "APPROVED", "content": "In scope: booking."},
+        {"section_key": "goals", "title": "Goals", "status": "PENDING_REVIEW", "content": "Reduce no-shows."},
+    ]
+    payload = io.build_payload(
+        io.ACTION_GENERATE, [], [], [], [], project_id=1, run_id=2, brd_sections=brd_sections,
+    )
+    assert payload["brd_sections"] == brd_sections
+    assert "brd_sections" in payload["instructions"]
+
+
+def test_request_has_an_empty_brd_list_when_none_is_given():
+    payload = io.build_payload(io.ACTION_GENERATE, [], [], [], [], project_id=1, run_id=2)
+    assert payload["brd_sections"] == []
+
+
 def test_escaped_backslash_before_an_apostrophe_is_left_alone():
     # \\' is a literal backslash followed by a quote in valid JSON; it must not be rewritten.
     assert _repair_json_text('"a\\\\\'b"') == '"a\\\\\'b"'

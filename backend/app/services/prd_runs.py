@@ -5,8 +5,8 @@ Everything else about the PRD is the BRD code with code="PRD" (brd_service): the
 proposals, clarifications, versions and screens. Only the agent differs: the PRD Generation Agent
 takes one JSON request (prd_agent_io.build_payload) and answers with a sections array.
 
-Input: the project's APPROVED answers of the PRD's pillars (artifact_type_pillars: User, Tech
-and Data). User answers go in approved_user_discovery; every other pillar's answers (Tech, Data)
+Input: the project's APPROVED Tech and Data answers (User Discovery is not PRD input; it stays
+in approved_user_discovery as an empty list). Every non-User pillar's answers (Tech, Data)
 go in prd_checkpoints.
 
 Flow (same as the PRD agent builder's stand-alone app):
@@ -54,15 +54,18 @@ def _definition(section: ProjectArtifactSection) -> dict:
 
 
 def _sources(db: Session, project_id: int, checkpoint_ids: set[int] | None = None, first: set[str] | None = None):
-    """(all approved answers, User answers, every other pillar's answers). Codes in `first` are
-    listed first. "tech" here means everything that isn't User Discovery (Tech and Data today),
-    so a new non-User pillar added to artifact_type_pillars needs no change here."""
-    answers = brd.approved_answers(db, project_id, checkpoint_ids, code=CODE)
+    """(approved answers the PRD reads, [], the same answers as the request's Tech/Data list). User
+    Discovery answers are not PRD input, so the user list is always empty; it stays in the signature
+    so the request shape is unchanged. Codes in `first` are listed first. Everything that isn't User
+    Discovery counts as Tech/Data, so a new non-User pillar needs no change here."""
+    answers = [a for a in brd.approved_answers(db, project_id, checkpoint_ids, code=CODE) if not _is_user(a)]
     if first:
         answers = sorted(answers, key=lambda a: a["code"] not in first)  # stable: keeps the order otherwise
-    user = [a for a in answers if a["pillar_code"] == "USER"]
-    tech = [a for a in answers if a["pillar_code"] != "USER"]
-    return answers, prd_io.user_answers(user), prd_io.tech_answers(tech)
+    return answers, prd_io.user_answers([]), prd_io.tech_answers(answers)
+
+
+def _is_user(answer: dict) -> bool:
+    return answer["pillar_code"] == "USER"
 
 
 def _existing(db: Session, sections: list[ProjectArtifactSection], text: dict[int, str]) -> list[dict]:
@@ -119,11 +122,12 @@ def run_generate(db: Session, run: AgentRun) -> None:
         if previous is not None:
             new_codes = [
                 a["code"] for a in brd.approved_answers(db, run.project_id, code=CODE)
-                if a["approved_at"] and a["approved_at"] > previous
+                if a["approved_at"] and a["approved_at"] > previous and not _is_user(a)
             ]
     answers, user, tech = _sources(db, run.project_id, first=set(new_codes))
     if not answers:
-        raise brd.BrdRunError("No approved User or Tech Discovery answers yet.")
+        raise brd.BrdRunError("No approved Tech or Data Discovery answers yet.")
+    brd_docs = brd.brd_section_texts(db, run.project_id)
 
     text = brd._current_brd_text(db, sections)  # noqa: SLF001 - drafts on screen, else current content
     existing = {e["section_id"]: e for e in _existing(db, sections, text)}
@@ -134,7 +138,7 @@ def run_generate(db: Session, run: AgentRun) -> None:
         answers_as_of=as_of.isoformat() if as_of else None,
         checkpoint_codes=[a["code"] for a in answers],
         new_checkpoint_codes=new_codes,
-        snapshot=artifact_readiness.snapshot(db, run.project_id, brd._brd_pillar_ids(db, CODE)),  # noqa: SLF001
+        snapshot=artifact_readiness.snapshot(db, run.project_id, None, brd.brd_checkpoint_ids(db, CODE)),
     )
     run.input_payload = json.dumps(payload_in)
     project_id, run_id = run.project_id, run.id
@@ -149,6 +153,7 @@ def run_generate(db: Session, run: AgentRun) -> None:
             payload = prd_io.build_payload(
                 prd_io.ACTION_GENERATE, defs, user, tech, [existing[d["id"]] for d in defs],
                 project_id=project_id, run_id=run_id, settings=settings, new_answer_codes=new_codes,
+                brd_sections=brd_docs,
             )
             return _call(payload, {d["id"]: d["key"] for d in defs})
 
@@ -227,6 +232,7 @@ def run_regenerate(db: Session, run: AgentRun) -> None:
         action, [definition], user, tech, _existing(db, [section], {section.id: current}),
         project_id=run.project_id, run_id=run.id, clarifications=_entries(section, pairs),
         target_section_id=definition["id"], settings=_settings(db, run),
+        brd_sections=brd.brd_section_texts(db, run.project_id),
     )
     run_id = run.id
     db.commit()
@@ -254,6 +260,7 @@ def run_clarify(db: Session, run: AgentRun) -> None:
         prd_io.ACTION_GENERATE, [definition], user, tech, _existing(db, [section], {section.id: current}),
         project_id=run.project_id, run_id=run.id, target_section_id=definition["id"],
         settings=_settings(db, run), ask_questions=True,
+        brd_sections=brd.brd_section_texts(db, run.project_id),
     )
     fallback = brd._fallback_questions(section.section)  # noqa: SLF001
     run_id = run.id

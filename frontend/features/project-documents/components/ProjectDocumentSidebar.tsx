@@ -1,6 +1,7 @@
 import { buttonClass, cardClass } from "@/features/discovery/utils/class-names";
 import type { DocumentFormat, ProjectDocument } from "../types/project-document.types";
 import type { PendingAction } from "../hooks/useProjectDocument";
+import { SECTION_STATUS_LABEL, generationStateOf } from "../utils/generation-state";
 import { STATUS_META, documentActions, statusMessage } from "../utils/status";
 import type { ProjectDocumentDefinition } from "../config/document-types";
 
@@ -71,6 +72,9 @@ export function ProjectDocumentSidebar({
         </div>
         <p role="status" className={saveLabel ? mutedClass : "sr-only"}>
           {saveLabel}
+        </p>
+        <p className={mutedClass}>
+          Section status: <span className="font-semibold text-fg">{SECTION_STATUS_LABEL[generationStateOf(document.status)]}</span>
         </p>
         <p className={mutedClass}>{statusMessage(document, isDirty, definition)}</p>
         <p className={mutedClass}>

@@ -1,6 +1,7 @@
 import { ChevronDownIcon, ChevronUpIcon, PlusIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/Badge";
 import { cn } from "@/lib/cn";
+import type { GenerationState } from "@/features/project-documents/utils/generation-state";
 import type { DesignPhase } from "../types/pillar-discovery.types";
 import { helpsAnswerLabel, phaseNumber } from "../utils/pillar-progress";
 import { PhaseArtifactCard } from "./PhaseArtifactCard";
@@ -13,6 +14,8 @@ interface PhasePanelProps {
   onUploadArtifact: (artifactId: string, file: File) => Promise<void>;
   /** The workspace page of an artifact, when it has one. */
   workspaceHref?: (artifactId: string) => string | undefined;
+  /** The AI generation state of an artifact, when it is AI-generated. */
+  generationOf?: (artifactId: string) => GenerationState | undefined;
 }
 
 /** One phase in the accordion. Expanded, it shows the phase's artifacts. */
@@ -23,6 +26,7 @@ export function PhasePanel({
   onToggle,
   onUploadArtifact,
   workspaceHref,
+  generationOf,
 }: PhasePanelProps) {
   const bodyId = `phase-${phase.id}-body`;
 
@@ -91,6 +95,7 @@ export function PhasePanel({
                 count={phase.artifacts.length}
                 onUpload={(file) => onUploadArtifact(artifact.id, file)}
                 createHref={workspaceHref?.(artifact.id)}
+                generation={generationOf?.(artifact.id)}
               />
             ))}
           </div>

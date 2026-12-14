@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { badgeClass } from "@/features/discovery/utils/class-names";
-import { ExpandableContent } from "@/components/ui/ExpandableContent";
 import { MarkdownPreview } from "@/features/mom-assistant/components/MarkdownPreview";
 import type { ClarificationAnswer, DraftSection } from "../types/artifact-studio.types";
 import { SECTION_STATUS, sectionNumber } from "../utils/section-status";
@@ -194,9 +193,8 @@ export function DraftSectionContent({
           </div>
         ) : content.trim() ? (
           <>
-            <ExpandableContent>
-              <MarkdownPreview markdown={content} />
-            </ExpandableContent>
+            {/* Shown in full: a clipped table or list hides rows the reviewer has to check. */}
+            <MarkdownPreview markdown={content} />
             <div>
               <span className={section.status === "APPROVED" ? badgeClass.success : badgeClass.warning}>
                 {section.status === "APPROVED" ? "Approved content" : "Draft content · Review required"}

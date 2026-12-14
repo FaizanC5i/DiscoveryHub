@@ -13,6 +13,11 @@ export function getProjectDocument(projectId: string, slug: string): Promise<Pro
   return apiRequest<ProjectDocument>(documentPath(projectId, slug));
 }
 
+/** Every document of the project, one entry per document type (each has its slug as documentType). */
+export function listProjectDocuments(projectId: string): Promise<ProjectDocument[]> {
+  return apiRequest<ProjectDocument[]>(`/api/projects/${encodeURIComponent(projectId)}/documents`);
+}
+
 /** Start generation in the background (202). Refused while a run is going or when the document exists. */
 export function generateProjectDocument(projectId: string, slug: string): Promise<ProjectDocument> {
   return apiRequest<ProjectDocument>(`${documentPath(projectId, slug)}/generate`, { method: "POST" });
