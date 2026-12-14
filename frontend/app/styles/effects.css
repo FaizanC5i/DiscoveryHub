@@ -1,0 +1,315 @@
+/*
+ * Signal Glass · surface and atmosphere utilities.
+ * Glass tiers come from tokens-v2.css. Rules: at most two blur layers, never body text on a
+ * raw shader, and every effect has a reduced-transparency / no-backdrop-filter fallback.
+ */
+
+/* ── Glass tiers ─────────────────────────────────────────────────────────── */
+.glass-0,
+.glass-1,
+.glass-2,
+.glass-3,
+.glass-inset {
+  position: relative;
+  isolation: isolate;
+  -webkit-backdrop-filter: blur(var(--glass-blur, 0px)) saturate(var(--glass-saturate, 1));
+  backdrop-filter: blur(var(--glass-blur, 0px)) saturate(var(--glass-saturate, 1));
+}
+
+.glass-0 {
+  --glass-blur: var(--glass-0-blur);
+  --glass-saturate: var(--glass-0-saturate);
+  background: var(--glass-0-bg);
+  border: 1px solid var(--glass-0-border);
+  box-shadow: var(--glass-0-shadow);
+}
+
+.glass-1 {
+  --glass-blur: var(--glass-1-blur);
+  --glass-saturate: var(--glass-1-saturate);
+  background: var(--glass-1-bg);
+  border: 1px solid var(--glass-1-border);
+  box-shadow: var(--glass-1-shadow);
+}
+
+.glass-2 {
+  --glass-blur: var(--glass-2-blur);
+  --glass-saturate: var(--glass-2-saturate);
+  background: var(--glass-2-bg);
+  border: 1px solid var(--glass-2-border);
+  box-shadow: var(--glass-2-shadow);
+}
+
+.glass-3 {
+  --glass-blur: var(--glass-3-blur);
+  --glass-saturate: var(--glass-3-saturate);
+  background: var(--glass-3-bg);
+  border: 1px solid var(--glass-3-border);
+  box-shadow: var(--glass-3-shadow);
+}
+
+.glass-inset {
+  --glass-blur: var(--glass-inset-blur);
+  --glass-saturate: var(--glass-inset-saturate);
+  background: var(--glass-inset-bg);
+  border: 1px solid var(--glass-inset-border);
+  box-shadow: var(--glass-inset-shadow);
+}
+
+/* Edge-light: the 1px top highlight that makes a glass surface feel lit from above. */
+.edge-light::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    var(--glass-highlight, rgba(255, 255, 255, 0.9)) 0%,
+    transparent 22%
+  );
+  opacity: 0.55;
+  mix-blend-mode: soft-light;
+}
+
+.glass-0 { --glass-highlight: var(--glass-0-highlight); }
+.glass-1 { --glass-highlight: var(--glass-1-highlight); }
+.glass-2 { --glass-highlight: var(--glass-2-highlight); }
+.glass-3 { --glass-highlight: var(--glass-3-highlight); }
+
+/* Grain: an inline SVG turbulence, no extra request. Applied at low opacity. */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--glass-grain-opacity, var(--atmosphere-grain-opacity));
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+/* ── Atmosphere (edge aurora) ────────────────────────────────────────────── */
+.aurora-field {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.aurora-field::before,
+.aurora-field::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(48px);
+  will-change: transform;
+}
+
+.aurora-field::before {
+  width: 72vmax;
+  height: 52vmax;
+  left: -18vmax;
+  top: -24vmax;
+  background:
+    radial-gradient(closest-side, var(--atmosphere-1), transparent 70%),
+    radial-gradient(closest-side at 70% 60%, var(--atmosphere-3), transparent 72%);
+  animation: aurora-drift-a var(--motion-duration-ambient) ease-in-out infinite alternate;
+}
+
+.aurora-field::after {
+  width: 60vmax;
+  height: 44vmax;
+  right: -16vmax;
+  bottom: -20vmax;
+  background:
+    radial-gradient(closest-side, var(--atmosphere-2), transparent 70%),
+    radial-gradient(closest-side at 30% 40%, var(--atmosphere-1), transparent 75%);
+  animation: aurora-drift-b calc(var(--motion-duration-ambient) * 1.35) ease-in-out infinite alternate;
+}
+
+/* A quiet vignette keeps text areas calm. */
+.aurora-veil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 0%, var(--atmosphere-4) 78%);
+  opacity: 0.55;
+}
+
+@keyframes aurora-drift-a {
+  from { transform: translate3d(-2%, -1%, 0) rotate(-4deg) scale(1); }
+  to   { transform: translate3d(4%, 3%, 0) rotate(6deg) scale(1.08); }
+}
+
+@keyframes aurora-drift-b {
+  from { transform: translate3d(2%, 2%, 0) rotate(3deg) scale(1.04); }
+  to   { transform: translate3d(-3%, -2%, 0) rotate(-5deg) scale(1); }
+}
+
+/* ── Signal (the four-point discovery light) ────────────────────────────── */
+.signal-glow {
+  filter: drop-shadow(0 0 10px var(--color-signal-glow));
+}
+
+/* ── AI / generating glow ───────────────────────────────────────────────── */
+.ai-glow {
+  position: relative;
+  isolation: isolate;
+}
+
+.ai-glow::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    120deg,
+    var(--color-signal-glow),
+    rgba(134, 71, 255, 0.35),
+    var(--color-signal-glow)
+  );
+  background-size: 220% 220%;
+  filter: blur(10px);
+  animation: ai-glow-shift 6s linear infinite;
+  opacity: 0.6;
+}
+
+@keyframes ai-glow-shift {
+  from { background-position: 0% 50%; }
+  to   { background-position: 220% 50%; }
+}
+
+/* ── Edge light for primary actions and focused cards ───────────────────── */
+.edge-glow {
+  position: relative;
+}
+
+.edge-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.55),
+    transparent 35%,
+    transparent 65%,
+    var(--color-signal-glow)
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* ── Degradation tiers ──────────────────────────────────────────────────── */
+/* Tier 2: no backdrop-filter → raise opacity so content stays readable. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-1 { background: color-mix(in srgb, var(--color-bg-default-primary) 92%, transparent); }
+  .glass-2 { background: color-mix(in srgb, var(--color-bg-default-primary) 94%, transparent); }
+  .glass-3 { background: var(--color-bg-default-primary); }
+  .aurora-field { opacity: 0.6; }
+}
+
+/* Tier 3: reduced transparency → flat, high-contrast opaque surfaces. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-0,
+  .glass-1,
+  .glass-2,
+  .glass-3 {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--color-bg-default-primary);
+    box-shadow: var(--elevation-1);
+  }
+  .glass-inset { background: var(--color-bg-default-subtle); }
+  .aurora-field { display: none; }
+  .grain::after { display: none; }
+  .ai-glow::before { animation: none; opacity: 0.4; }
+}
+
+/* Forced colors / high contrast: remove atmosphere, keep structure. */
+@media (forced-colors: active), (prefers-contrast: more) {
+  .glass-0,
+  .glass-1,
+  .glass-2,
+  .glass-3,
+  .glass-inset {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: Canvas;
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+  .aurora-field,
+  .grain::after { display: none; }
+  .edge-glow::after { display: none; }
+}
+
+/* ── Print: exported documents are light, solid and brand-carrying ──────── */
+@media print {
+  .aurora-field,
+  .grain::after,
+  .edge-glow::after,
+  .ai-glow::before {
+    display: none !important;
+  }
+  .glass-0,
+  .glass-1,
+  .glass-2,
+  .glass-3,
+  .glass-inset {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #ffffff !important;
+    border-color: #d8d3e2 !important;
+    box-shadow: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #17121f !important;
+  }
+}
+
+/* ── Base chrome ────────────────────────────────────────────────────────── */
+::selection {
+  background: color-mix(in srgb, var(--color-primary-default) 24%, transparent);
+  color: var(--color-text-default-primary);
+}
+
+* {
+  scrollbar-color: var(--color-border-default-primary) transparent;
+  scrollbar-width: thin;
+}
+
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.eyebrow {
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-text-default-subtle);
+}
+
+.display {
+  font-family: var(--font-family-display);
+  letter-spacing: var(--tracking-display);
+}

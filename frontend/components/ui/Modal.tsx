@@ -70,13 +70,13 @@ export function Modal({
       onClose={onClose}
       onClick={handleBackdropClick}
       className={cn(
-        "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto rounded-card border border-border-subtle p-0 text-fg backdrop:bg-surface-overlay/60",
-        surface === "page" ? "bg-page" : "bg-surface",
+        "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto rounded-modal border p-0 text-fg backdrop:bg-surface-overlay/60 backdrop:backdrop-blur-[2px]",
+        surface === "page" ? "bg-page" : "glass-3",
         className,
       )}
     >
       {open ? (
-        <div className="flex flex-col gap-8 p-6 sm:p-8">
+        <div className="motion-scale-in flex flex-col gap-8 p-6 sm:p-8">
           <div className="flex items-start justify-between gap-4">
             <h2 id={titleId} className={cn("text-title-medium font-semibold text-fg", hideTitle && "sr-only")}>
               {title}
@@ -86,7 +86,7 @@ export function Modal({
               onClick={requestClose}
               disabled={!dismissible}
               aria-label="Close"
-              className="ml-auto inline-flex size-9 shrink-0 items-center justify-center rounded-control text-icon hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-border-brand-strong disabled:pointer-events-none disabled:opacity-50"
+              className="ml-auto inline-flex size-9 shrink-0 items-center justify-center rounded-control text-icon hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-border-brand-strong disabled:pointer-events-none disabled:opacity-50 pointer-coarse:size-11"
             >
               <CloseIcon className="size-5" />
             </button>

@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 420" width="520" height="420" role="img" aria-label="Floating glass cards, a document, a data chip and the Signal light">
+  <style>
+    svg {
+      --surface: #fdfcff;
+      --surface-soft: #f2eef8;
+      --line: #e1daec;
+      --brand-soft: #bdaaff;
+      --brand: #5b0bc4;
+      --brand-strong: #8647ff;
+      --signal: #0fa9a1;
+      --ink-soft: #ab9fbe;
+      --ink-strong: #17121f;
+      --glow: rgba(15, 169, 161, 0.35);
+    }
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --surface: #1f1a28;
+        --surface-soft: #2a2434;
+        --line: #3f384b;
+        --brand-soft: #6a2be0;
+        --brand: #a07dff;
+        --brand-strong: #bdaaff;
+        --signal: #57dcd3;
+        --ink-soft: #6b6379;
+        --ink-strong: #f4f1fa;
+        --glow: rgba(87, 220, 211, 0.28);
+      }
+    }
+    .pane { fill: var(--surface); stroke: var(--line); }
+    .pane-tint { fill: var(--brand-soft); opacity: 0.5; stroke: var(--brand-soft); }
+    .block { fill: var(--brand); opacity: 0.85; }
+    .line { fill: var(--ink-soft); opacity: 0.6; }
+    .line-soft { fill: var(--ink-soft); opacity: 0.4; }
+    .chip { fill: var(--surface); stroke: var(--line); }
+    .bar-1 { fill: var(--brand-soft); }
+    .bar-2 { fill: var(--brand); }
+    .bar-3 { fill: var(--signal); }
+    .glow { fill: var(--glow); }
+    .shadow { filter: drop-shadow(0 18px 18px rgba(10, 7, 16, 0.18)); }
+  </style>
+
+  <g transform="rotate(-14 210 190)" class="shadow">
+    <rect class="pane" x="70" y="96" width="240" height="150" rx="26" />
+    <rect class="block" x="96" y="126" width="86" height="10" rx="5" opacity="0.6" />
+    <rect class="line" x="96" y="148" width="140" height="8" rx="4" />
+    <rect class="line-soft" x="96" y="166" width="120" height="8" rx="4" />
+  </g>
+
+  <g transform="rotate(8 300 240)" class="shadow">
+    <rect class="pane-tint" x="196" y="170" width="220" height="132" rx="24" />
+    <rect class="block" x="218" y="196" width="70" height="70" rx="16" />
+    <rect class="line" x="302" y="200" width="92" height="9" rx="4.5" opacity="0.85" />
+    <rect class="line" x="302" y="220" width="70" height="8" rx="4" />
+    <rect class="line-soft" x="302" y="238" width="82" height="8" rx="4" />
+  </g>
+
+  <g transform="rotate(-5 120 300)" class="shadow">
+    <rect class="pane" x="60" y="268" width="150" height="104" rx="18" />
+    <rect class="bar-2" x="80" y="290" width="64" height="8" rx="4" opacity="0.8" />
+    <rect class="line" x="80" y="308" width="108" height="6" rx="3" />
+    <rect class="line-soft" x="80" y="322" width="96" height="6" rx="3" />
+    <rect class="line-soft" x="80" y="336" width="72" height="6" rx="3" opacity="0.3" />
+  </g>
+
+  <g transform="rotate(12 400 120)" class="shadow">
+    <rect class="chip" x="356" y="84" width="120" height="64" rx="16" />
+    <rect class="bar-1" x="372" y="112" width="14" height="20" rx="4" />
+    <rect class="bar-2" x="392" y="102" width="14" height="30" rx="4" />
+    <rect class="bar-3" x="412" y="94" width="14" height="38" rx="4" />
+    <rect class="bar-1" x="432" y="108" width="14" height="24" rx="4" />
+  </g>
+
+  <g transform="translate(300 150)">
+    <circle class="glow" r="34" />
+    <path
+      d="M0-26c1.6 13.4 11 22.8 24.4 24.4C11 0 1.6 9.4 0 22.8-1.6 9.4-11 0-24.4-1.6-11-3.2-1.6-12.6 0-26Z"
+      transform="translate(0 1)"
+      fill="var(--brand-strong)"
+    />
+  </g>
+</svg>

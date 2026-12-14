@@ -1575,4 +1575,145 @@
 
 .dhl-link-button { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
 .dhl-link-button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.dhl-hint { margin: 0; font-size: 0.875rem; color: #6b6b80; }
+.dhl-hint { margin: 0; font-size: 0.875rem; color: var(--color-text-default-subtle); }
+
+/* ---------------------------------------------------------------------------------------
+ * v2 "Signal Glass" dark atmosphere. The landing was designed light-only; this block
+ * re-lights it with the v2 tokens so /login, /signup and /welcome are first-class in both
+ * themes. The illustration keeps its own palette; the shell, panel and form are re-lit.
+ * ------------------------------------------------------------------------------------- */
+:root[data-theme="dark"] .dhl-app-shell {
+  color: var(--color-text-default-primary);
+  background:
+    radial-gradient(ellipse 300px 420px at 74% 40%, rgba(124, 64, 240, 0.22), transparent 72%),
+    radial-gradient(ellipse 420px 320px at 18% 78%, rgba(44, 200, 191, 0.1), transparent 72%),
+    linear-gradient(141.34deg, #0a0710 4.8%, #0f0b16 36.4%, #16101f 62.7%, #1d1230 95.2%);
+}
+
+:root[data-theme="dark"] .dhl-background-shape--top {
+  background: linear-gradient(142.58deg, transparent, rgba(124, 64, 240, 0.16));
+}
+
+:root[data-theme="dark"] .dhl-background-shape--bottom {
+  background: linear-gradient(147deg, rgba(66, 0, 147, 0.34), rgba(44, 200, 191, 0.06));
+}
+
+:root[data-theme="dark"] .dhl-background-glow {
+  background: rgba(124, 64, 240, 0.28);
+}
+
+:root[data-theme="dark"] .dhl-background-grid {
+  opacity: 0.35;
+}
+
+:root[data-theme="dark"] .dhl-hero__copy h1 {
+  color: var(--color-text-default-primary);
+}
+
+/* The brand SVGs are dark ink on transparent; brighten them on the dark field. */
+:root[data-theme="dark"] .dhl-brand__logo img {
+  filter: brightness(2.6) saturate(0.85);
+}
+
+:root[data-theme="dark"] .dhl-brand__name {
+  color: var(--color-text-default-primary);
+}
+
+:root[data-theme="dark"] .dhl-brand__rule {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+:root[data-theme="dark"] .dhl-hero__copy > p,
+:root[data-theme="dark"] .dhl-brand__name span {
+  color: var(--color-text-default-secondary);
+}
+
+:root[data-theme="dark"] .dhl-signin-panel {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(24, 20, 34, 0.88);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(18px) saturate(1.3);
+}
+
+:root[data-theme="dark"] .dhl-signin-panel h1 {
+  color: var(--color-text-default-primary);
+}
+
+:root[data-theme="dark"] .dhl-eyebrow,
+:root[data-theme="dark"] .dhl-subtitle,
+:root[data-theme="dark"] .dhl-request-access,
+:root[data-theme="dark"] .dhl-divider span {
+  color: var(--color-text-default-subtle);
+}
+
+:root[data-theme="dark"] .dhl-signin-panel label {
+  color: var(--color-text-default-secondary);
+}
+
+:root[data-theme="dark"] .dhl-signin-panel input {
+  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--color-text-default-primary);
+  background: rgba(0, 0, 0, 0.28);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+:root[data-theme="dark"] .dhl-signin-panel input::placeholder {
+  color: var(--color-text-default-disabled);
+}
+
+:root[data-theme="dark"] .dhl-signin-panel input:focus {
+  border-color: var(--color-primary-default);
+  box-shadow: 0 0 0 3px rgba(160, 125, 255, 0.18);
+}
+
+:root[data-theme="dark"] .dhl-google-button {
+  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--color-text-default-primary);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+:root[data-theme="dark"] .dhl-google-button:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme="dark"] .dhl-divider::before,
+:root[data-theme="dark"] .dhl-divider::after {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+:root[data-theme="dark"] .dhl-password-label button,
+:root[data-theme="dark"] .dhl-password-field button,
+:root[data-theme="dark"] .dhl-request-access button,
+:root[data-theme="dark"] .dhl-password-label a,
+:root[data-theme="dark"] .dhl-request-access a,
+:root[data-theme="dark"] .dhl-alert a {
+  color: var(--color-text-brand-primary);
+}
+
+:root[data-theme="dark"] .dhl-close-button {
+  color: var(--color-text-default-subtle);
+}
+
+:root[data-theme="dark"] .dhl-close-button:hover,
+:root[data-theme="dark"] .dhl-close-button:focus-visible {
+  color: var(--color-text-default-primary);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme="dark"] .dhl-alert {
+  border-color: var(--color-status-error);
+  color: var(--color-status-error);
+  background: var(--color-status-error-light);
+}
+
+:root[data-theme="dark"] .dhl-notice {
+  color: var(--color-text-default-secondary);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+:root[data-theme="dark"] .dhl-signin-panel a:focus-visible,
+:root[data-theme="dark"] .dhl-signin-panel button:focus-visible,
+:root[data-theme="dark"] .dhl-primary-cta:focus-visible {
+  outline-color: var(--focus-ring-color);
+}

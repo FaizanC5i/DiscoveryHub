@@ -1,0 +1,384 @@
+/*
+ * C5i design system tokens · v2 "Signal Glass" layer.
+ *
+ * Extends app/styles/tokens.css (v1). v1 primitives and token names are preserved; this file
+ * re-tunes semantic values, adds the Signal hue, the ink neutral ramp, glass tiers, elevation,
+ * atmosphere, motion and focus tokens.
+ *
+ * Spec: frontend/docs/design-system-v2.md
+ * Machine-readable token mirror: design-v2/tokens/tokens.json (only if the design
+ * documentation folder is included in the repository).
+ */
+
+:root {
+  color-scheme: light;
+
+  /* ── v2 primitives ────────────────────────────────────────────────────── */
+  /* Signal: functional accent for AI, data and progress. */
+  --color-signal-50: #e6fbfa;
+  --color-signal-100: #c3f5f1;
+  --color-signal-200: #8deae4;
+  --color-signal-300: #57dcd3;
+  --color-signal-400: #2cc8bf;
+  --color-signal-500: #0fa9a1;
+  --color-signal-600: #0b8a84;
+  --color-signal-700: #0a6b67;
+  --color-signal-800: #094f4c;
+  --color-signal-900: #063634;
+  --color-signal-950: #021e1d;
+
+  /* Ink: violet-tinted neutral ramp. */
+  --color-ink-0: #fdfcff;
+  --color-ink-25: #f8f6fc;
+  --color-ink-50: #f2eef8;
+  --color-ink-75: #eae5f2;
+  --color-ink-100: #e1daec;
+  --color-ink-200: #cbc2da;
+  --color-ink-300: #ab9fbe;
+  --color-ink-400: #8b8299;
+  --color-ink-500: #6e657d;
+  --color-ink-600: #554d63;
+  --color-ink-700: #3f384b;
+  --color-ink-800: #2a2434;
+  --color-ink-850: #1f1a28;
+  --color-ink-900: #17121f;
+  --color-ink-950: #0f0b16;
+  --color-ink-1000: #0a0710;
+
+  /* ── Typography v2 ────────────────────────────────────────────────────── */
+  --font-family-display: "Manrope Variable", "Manrope", "Segoe UI", system-ui, sans-serif;
+  --font-family-body: "DM Sans Variable", "DM Sans", "Segoe UI", system-ui, sans-serif;
+  --font-family-primary: var(--font-family-display);
+  --font-family-secondary: var(--font-family-body);
+  --tracking-display: -0.03em;
+  --tracking-title: -0.015em;
+  --tracking-eyebrow: 0.14em;
+  --font-numeric: "tnum" 1, "lnum" 1;
+
+  /* ── Radius v2 ────────────────────────────────────────────────────────── */
+  --radius-2xl: 24px;
+  --radius-3xl: 32px;
+  --radius-pill: 9999px;
+
+  /* ── Semantic re-tune (light) ──────────────────────────────────────────── */
+  --color-bg-default-primary: var(--color-ink-0);
+  --color-bg-default-secondary: var(--color-ink-25);
+  --color-bg-default-subtle: var(--color-ink-75);
+  --color-bg-default-disabled: var(--color-ink-100);
+  --color-bg-default-inverse: var(--color-ink-900);
+  --color-bg-brand-primary: #5b0bc4;
+  --color-bg-brand-secondary: #6d16e6;
+  --color-bg-brand-strong: #420093;
+  --color-bg-brand-subtle: var(--color-brand-50);
+
+  --color-text-default-primary: var(--color-ink-900);
+  --color-text-default-secondary: var(--color-ink-700);
+  --color-text-default-subtle: var(--color-ink-600);
+  --color-text-default-disabled: var(--color-ink-300);
+  --color-text-default-inverse: #ffffff;
+  --color-text-on-brand: #ffffff;
+  --color-text-brand-primary: #5200b3;
+  --color-text-brand-secondary: #6800e0;
+  --color-text-brand-strong: #420093;
+  --color-text-brand-subtle: var(--color-brand-300);
+
+  --color-border-default-primary: var(--color-ink-400);
+  --color-border-default-strong: var(--color-ink-800);
+  --color-border-default-subtle: var(--color-ink-100);
+  --color-border-default-disabled: var(--color-ink-100);
+  --color-border-brand-primary: #5b0bc4;
+  --color-border-brand-strong: #420093;
+  --color-border-brand-subtle: var(--color-brand-300);
+
+  --color-icon-primary: var(--color-ink-900);
+  --color-icon-secondary: var(--color-ink-700);
+  --color-icon-disabled: var(--color-ink-200);
+  --color-icon-inverse: #ffffff;
+
+  --color-primary-default: #5b0bc4;
+  --color-primary-hover: #6d16e6;
+  --color-primary-selected: #420093;
+  --color-primary-light: var(--color-brand-300);
+  --color-primary-subtle: var(--color-brand-200);
+
+  /* Signal */
+  --color-signal-default: #0a6b67;
+  --color-signal-strong: #0a6b67;
+  --color-signal-subtle: var(--color-signal-100);
+  --color-signal-glow: rgba(15, 169, 161, 0.35);
+
+  /* Status: darkened for AA on light surfaces (v1 values failed for text use). */
+  --color-status-success: #067647;
+  --color-status-warning: #b45309;
+  --color-status-error: #b42318;
+  --color-status-info: #5200b3;
+  --color-status-success-light: #e7f6ec;
+  --color-status-warning-light: #fdf3e2;
+  --color-status-error-light: #fdecea;
+  --color-status-info-light: var(--color-brand-50);
+
+  /* Data visualisation: categorical, ordered for colour-blind safety. */
+  --color-data-1: #5b0bc4;
+  --color-data-2: #0b8a84;
+  --color-data-3: #b45309;
+  --color-data-4: #2f6fed;
+  --color-data-5: #a1226b;
+  --color-data-6: #067647;
+
+  /* ── Glass tiers (light) ──────────────────────────────────────────────── */
+  --glass-0-bg: rgba(253, 252, 255, 0.35);
+  --glass-0-blur: 0px;
+  --glass-0-saturate: 1;
+  --glass-0-border: rgba(23, 18, 31, 0.04);
+  --glass-0-highlight: rgba(255, 255, 255, 0.5);
+  --glass-0-shadow: none;
+  --glass-0-grain: 0.02;
+
+  --glass-1-bg: rgba(253, 252, 255, 0.66);
+  --glass-1-blur: 16px;
+  --glass-1-saturate: 1.4;
+  --glass-1-border: rgba(23, 18, 31, 0.08);
+  --glass-1-highlight: rgba(255, 255, 255, 0.9);
+  --glass-1-shadow: 0 1px 2px rgba(23, 18, 31, 0.04), 0 12px 32px -12px rgba(23, 18, 31, 0.14);
+  --glass-1-grain: 0.03;
+
+  --glass-2-bg: rgba(253, 252, 255, 0.78);
+  --glass-2-blur: 24px;
+  --glass-2-saturate: 1.5;
+  --glass-2-border: rgba(23, 18, 31, 0.1);
+  --glass-2-highlight: rgba(255, 255, 255, 0.95);
+  --glass-2-shadow: 0 2px 4px rgba(23, 18, 31, 0.05), 0 24px 48px -16px rgba(23, 18, 31, 0.18);
+  --glass-2-grain: 0.03;
+
+  --glass-3-bg: rgba(250, 248, 255, 0.88);
+  --glass-3-blur: 32px;
+  --glass-3-saturate: 1.6;
+  --glass-3-border: rgba(23, 18, 31, 0.12);
+  --glass-3-highlight: rgba(255, 255, 255, 1);
+  --glass-3-shadow: 0 4px 8px rgba(23, 18, 31, 0.06), 0 40px 80px -24px rgba(23, 18, 31, 0.24);
+  --glass-3-grain: 0.03;
+
+  --glass-inset-bg: rgba(23, 18, 31, 0.035);
+  --glass-inset-blur: 0px;
+  --glass-inset-saturate: 1;
+  --glass-inset-border: rgba(23, 18, 31, 0.09);
+  --glass-inset-highlight: rgba(255, 255, 255, 0.6);
+  --glass-inset-shadow: inset 0 1px 2px rgba(23, 18, 31, 0.05);
+  --glass-inset-grain: 0;
+
+  /* ── Elevation (light) ────────────────────────────────────────────────── */
+  --elevation-0: none;
+  --elevation-1: 0 1px 2px rgba(23, 18, 31, 0.04), 0 4px 12px -4px rgba(23, 18, 31, 0.08);
+  --elevation-2: 0 2px 4px rgba(23, 18, 31, 0.05), 0 12px 28px -8px rgba(23, 18, 31, 0.12);
+  --elevation-3: 0 4px 8px rgba(23, 18, 31, 0.06), 0 24px 48px -16px rgba(23, 18, 31, 0.18);
+  --elevation-4: 0 8px 16px rgba(23, 18, 31, 0.08), 0 40px 80px -24px rgba(23, 18, 31, 0.24);
+
+  /* ── Atmosphere ───────────────────────────────────────────────────────── */
+  --atmosphere-1: rgba(134, 71, 255, 0.18);
+  --atmosphere-2: rgba(87, 220, 211, 0.14);
+  --atmosphere-3: rgba(189, 170, 255, 0.22);
+  --atmosphere-4: rgba(255, 255, 255, 0.6);
+  --atmosphere-grain-opacity: 0.035;
+
+  /* ── Motion ───────────────────────────────────────────────────────────── */
+  --motion-duration-instant: 80ms;
+  --motion-duration-fast: 120ms;
+  --motion-duration-base: 180ms;
+  --motion-duration-moderate: 240ms;
+  --motion-duration-slow: 320ms;
+  --motion-duration-deliberate: 480ms;
+  --motion-duration-ambient: 18s;
+
+  --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --motion-ease-spring-soft: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --motion-ease-spring-snappy: cubic-bezier(0.22, 1.6, 0.36, 1);
+
+  --motion-stagger: 40ms;
+  --motion-distance-sm: 4px;
+  --motion-distance-md: 8px;
+  --motion-distance-lg: 12px;
+  --motion-scale-enter: 0.98;
+  --motion-scale-press: 0.985;
+
+  /* ── Focus ────────────────────────────────────────────────────────────── */
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+  --focus-ring-color: #5200b3;
+}
+
+/* Explicit dark theme (set by the ThemeProvider on <html>). */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-bg-default-primary: var(--color-ink-900);
+  --color-bg-default-secondary: var(--color-ink-1000);
+  --color-bg-default-subtle: var(--color-ink-850);
+  --color-bg-default-disabled: var(--color-ink-800);
+  --color-bg-default-inverse: var(--color-ink-0);
+  --color-bg-brand-primary: #6a2be0;
+  --color-bg-brand-secondary: #7c40f0;
+  --color-bg-brand-strong: #8c55ff;
+  --color-bg-brand-subtle: #1e1040;
+
+  --color-text-default-primary: #f4f1fa;
+  --color-text-default-secondary: #d4cde2;
+  --color-text-default-subtle: #a9a1bb;
+  --color-text-default-disabled: #6b6379;
+  --color-text-default-inverse: #17121f;
+  --color-text-on-brand: #ffffff;
+  --color-text-brand-primary: #b49bff;
+  --color-text-brand-secondary: #c9b6ff;
+  --color-text-brand-strong: #ddd5ff;
+  --color-text-brand-subtle: var(--color-brand-300);
+
+  --color-border-default-primary: #6f6781;
+  --color-border-default-strong: #cfc8dd;
+  --color-border-default-subtle: #2a2436;
+  --color-border-default-disabled: #352f43;
+  --color-border-brand-primary: #9d7bff;
+  --color-border-brand-strong: #bdaaff;
+  --color-border-brand-subtle: #4a2f8a;
+
+  --color-icon-primary: #f4f1fa;
+  --color-icon-secondary: #d4cde2;
+  --color-icon-disabled: #5a5269;
+  --color-icon-inverse: #17121f;
+
+  --color-primary-default: #a07dff;
+  --color-primary-hover: #b49bff;
+  --color-primary-selected: #cbb8ff;
+  --color-primary-light: #5500ba;
+  --color-primary-subtle: #2a1660;
+
+  --color-signal-default: #6fe3da;
+  --color-signal-strong: #8deae4;
+  --color-signal-subtle: #0b3331;
+  --color-signal-glow: rgba(87, 220, 211, 0.28);
+
+  --color-status-success: #6ee7a0;
+  --color-status-warning: #ffd27a;
+  --color-status-error: #ff9b95;
+  --color-status-info: #b49bff;
+  --color-status-success-light: #0c2b18;
+  --color-status-warning-light: #2e2210;
+  --color-status-error-light: #321413;
+  --color-status-info-light: #1e1040;
+
+  --color-data-1: #a07dff;
+  --color-data-2: #57dcd3;
+  --color-data-3: #ffd27a;
+  --color-data-4: #7aa7ff;
+  --color-data-5: #ff9bd0;
+  --color-data-6: #6ee7a0;
+
+  /* Dark glass: smoked surfaces with a luminous rim, not drop shadows. */
+  --glass-0-bg: rgba(15, 11, 22, 0.35);
+  --glass-0-blur: 0px;
+  --glass-0-saturate: 1;
+  --glass-0-border: rgba(255, 255, 255, 0.04);
+  --glass-0-highlight: rgba(255, 255, 255, 0.06);
+  --glass-0-shadow: none;
+  --glass-0-grain: 0.03;
+
+  --glass-1-bg: rgba(31, 26, 40, 0.58);
+  --glass-1-blur: 16px;
+  --glass-1-saturate: 1.3;
+  --glass-1-border: rgba(255, 255, 255, 0.1);
+  --glass-1-highlight: rgba(255, 255, 255, 0.09);
+  --glass-1-shadow: 0 0 0 1px rgba(160, 125, 255, 0.04), 0 16px 40px -16px rgba(0, 0, 0, 0.7);
+  --glass-1-grain: 0.05;
+
+  --glass-2-bg: rgba(36, 30, 48, 0.68);
+  --glass-2-blur: 24px;
+  --glass-2-saturate: 1.4;
+  --glass-2-border: rgba(255, 255, 255, 0.12);
+  --glass-2-highlight: rgba(255, 255, 255, 0.12);
+  --glass-2-shadow: 0 0 0 1px rgba(160, 125, 255, 0.06), 0 24px 56px -20px rgba(0, 0, 0, 0.8);
+  --glass-2-grain: 0.05;
+
+  --glass-3-bg: rgba(24, 20, 34, 0.84);
+  --glass-3-blur: 32px;
+  --glass-3-saturate: 1.5;
+  --glass-3-border: rgba(255, 255, 255, 0.14);
+  --glass-3-highlight: rgba(255, 255, 255, 0.14);
+  --glass-3-shadow: 0 0 0 1px rgba(160, 125, 255, 0.08), 0 40px 96px -24px rgba(0, 0, 0, 0.9);
+  --glass-3-grain: 0.05;
+
+  --glass-inset-bg: rgba(0, 0, 0, 0.28);
+  --glass-inset-blur: 0px;
+  --glass-inset-saturate: 1;
+  --glass-inset-border: rgba(255, 255, 255, 0.07);
+  --glass-inset-highlight: rgba(255, 255, 255, 0.05);
+  --glass-inset-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+  --glass-inset-grain: 0;
+
+  --elevation-0: none;
+  --elevation-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --elevation-2: 0 2px 8px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --elevation-3: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --elevation-4: 0 16px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+
+  --atmosphere-1: rgba(124, 64, 240, 0.24);
+  --atmosphere-2: rgba(44, 200, 191, 0.14);
+  --atmosphere-3: rgba(66, 0, 147, 0.4);
+  --atmosphere-4: rgba(8, 5, 14, 0.8);
+  --atmosphere-grain-opacity: 0.06;
+
+  --focus-ring-color: #b49bff;
+}
+
+/* OS fallback for clients without the theme script (JS disabled). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --color-bg-default-primary: var(--color-ink-900);
+    --color-bg-default-secondary: var(--color-ink-1000);
+    --color-bg-default-subtle: var(--color-ink-850);
+    --color-bg-default-disabled: var(--color-ink-800);
+    --color-bg-default-inverse: var(--color-ink-0);
+    --color-text-default-primary: #f4f1fa;
+    --color-text-default-secondary: #d4cde2;
+    --color-text-default-subtle: #a9a1bb;
+    --color-text-default-disabled: #6b6379;
+    --color-text-default-inverse: #17121f;
+  --color-text-on-brand: #ffffff;
+    --color-text-brand-primary: #b49bff;
+    --color-text-brand-secondary: #c9b6ff;
+    --color-text-brand-strong: #ddd5ff;
+    --color-border-default-primary: #6f6781;
+    --color-border-default-strong: #cfc8dd;
+    --color-border-default-subtle: #2a2436;
+    --color-border-default-disabled: #352f43;
+    --color-border-brand-primary: #9d7bff;
+    --color-border-brand-strong: #bdaaff;
+    --color-border-brand-subtle: #4a2f8a;
+    --color-icon-primary: #f4f1fa;
+    --color-icon-secondary: #d4cde2;
+    --color-icon-disabled: #5a5269;
+    --color-icon-inverse: #17121f;
+    --color-primary-default: #a07dff;
+    --color-primary-hover: #b49bff;
+    --color-primary-selected: #cbb8ff;
+    --color-primary-light: #5500ba;
+    --color-primary-subtle: #2a1660;
+    --color-signal-default: #6fe3da;
+    --color-signal-strong: #8deae4;
+    --color-status-success: #6ee7a0;
+    --color-status-warning: #ffd27a;
+    --color-status-error: #ff9b95;
+    --color-status-info: #b49bff;
+    --color-status-success-light: #0c2b18;
+    --color-status-warning-light: #2e2210;
+    --color-status-error-light: #321413;
+    --color-status-info-light: #1e1040;
+    --glass-1-bg: rgba(31, 26, 40, 0.58);
+    --glass-2-bg: rgba(36, 30, 48, 0.68);
+    --glass-3-bg: rgba(24, 20, 34, 0.84);
+    --glass-inset-bg: rgba(0, 0, 0, 0.28);
+    --focus-ring-color: #b49bff;
+    --atmosphere-4: rgba(8, 5, 14, 0.8);
+  }
+}

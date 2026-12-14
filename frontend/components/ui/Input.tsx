@@ -11,11 +11,12 @@ export function Input({ invalid = false, className, ...props }: InputProps) {
     <input
       aria-invalid={invalid || undefined}
       className={cn(
-        "h-11 w-full rounded-control border bg-surface px-3 text-body-large text-fg outline-none transition-colors",
+        "h-11 w-full rounded-control border bg-surface px-3 text-body-large text-fg transition-[border-color,box-shadow] outline-none",
         "placeholder:text-fg-muted",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-brand-strong",
         "disabled:bg-page disabled:text-fg-disabled",
         invalid
-          ? "border-error"
+          ? "border-error focus-visible:outline-error"
           : "border-border hover:border-border-brand focus:border-border-brand-strong",
         className,
       )}

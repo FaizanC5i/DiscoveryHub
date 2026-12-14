@@ -1,5 +1,8 @@
 @import "tailwindcss";
 @import "./styles/tokens.css";
+@import "./styles/tokens-v2.css";
+@import "./styles/effects.css";
+@import "./styles/motion.css";
 
 /*
  * Tailwind theme mapped onto the C5i semantic tokens.
@@ -116,6 +119,25 @@
   --text-heading-1--line-height: var(--line-height-heading-1);
 
   --animate-context-shimmer: context-shimmer 1.6s ease-in-out infinite;
+
+  /* v2 additions: Signal, data-visualisation and extended radii */
+  --color-signal: var(--color-signal-default);
+  --color-signal-emphasis: var(--color-signal-strong);
+  --color-signal-muted: var(--color-signal-subtle);
+  --color-chart-1: var(--color-data-1);
+  --color-chart-2: var(--color-data-2);
+  --color-chart-3: var(--color-data-3);
+  --color-chart-4: var(--color-data-4);
+  --color-chart-5: var(--color-data-5);
+  --color-chart-6: var(--color-data-6);
+  --radius-panel: var(--radius-xl);
+  --radius-modal: var(--radius-2xl);
+
+  /* Motion mapped to Tailwind's transition utilities */
+  --ease-standard: var(--motion-ease-standard);
+  --ease-emphasized: var(--motion-ease-emphasized);
+  --ease-spring-soft: var(--motion-ease-spring-soft);
+  --ease-spring-snappy: var(--motion-ease-spring-snappy);
 }
 
 @keyframes context-shimmer {
@@ -127,8 +149,25 @@
   }
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
 body {
   background: var(--color-page);
   color: var(--color-fg);
-  font-family: var(--font-sans);
+  font-family: var(--font-family-body);
+  font-feature-settings: "ss01" 1;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.display,
+.eyebrow {
+  font-family: var(--font-family-display);
 }

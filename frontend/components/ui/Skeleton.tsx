@@ -6,5 +6,10 @@ interface SkeletonProps {
 
 /** Placeholder block shown while content loads. */
 export function Skeleton({ className }: SkeletonProps) {
-  return <div aria-hidden="true" className={cn("animate-pulse rounded-chip bg-surface-disabled", className)} />;
+  return (
+    <div
+      aria-hidden="true"
+      className={cn("skeleton-shimmer rounded-chip bg-surface-disabled", className)}
+    />
+  );
 }
