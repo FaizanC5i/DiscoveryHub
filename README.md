@@ -34,4 +34,4 @@ The backend allows CORS from `http://localhost:3000`.
 
 ## UI guidelines
 
-All UI work uses the C5i design system tokens in [frontend/docs/design-system.md](frontend/docs/design-system.md). Do not hard-code colors, type sizes, spacing or radius values.
+All UI work uses the C5i design system tokens in [frontend/docs/design-system.md](frontend/docs/design-system.md). Do not hard-code colors, type sizes, spacing or radius values ...

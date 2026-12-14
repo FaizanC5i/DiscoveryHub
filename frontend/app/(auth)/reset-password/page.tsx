@@ -12,7 +12,7 @@ type SearchParams = Promise<{ token?: string | string[] }>;
 /**
  * The emailed link looks like /reset-password?token=... The token is read on the
  * server and passed to the form, which sends it to the backend exactly once.
- *
+ *hiiii
  * searchParams is a request-time read, so it sits behind Suspense. The page passes
  * the promise down without awaiting it, and only the child awaits it.
  */
