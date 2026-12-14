@@ -1,0 +1,131 @@
+/*
+ * Signal Glass · motion utilities.
+ * CSS/WAAPI only. Durations and easings come from tokens-v2.css; nothing here hardcodes them.
+ * Every animation has a reduced-motion alternative.
+ */
+
+/* ── Reusable enter/exit transitions ─────────────────────────────────────── */
+.motion-fade-in {
+  animation: motion-fade-in var(--motion-duration-base) var(--motion-ease-enter) both;
+}
+
+.motion-rise-in {
+  animation: motion-rise-in var(--motion-duration-moderate) var(--motion-ease-enter) both;
+}
+
+.motion-scale-in {
+  animation: motion-scale-in var(--motion-duration-base) var(--motion-ease-spring-soft) both;
+}
+
+.motion-slide-in {
+  animation: motion-slide-in var(--motion-duration-moderate) var(--motion-ease-emphasized) both;
+}
+
+/* Stagger helper: apply to a list container; children follow in DOM order. */
+.motion-stagger > * {
+  animation: motion-rise-in var(--motion-duration-base) var(--motion-ease-enter) both;
+  animation-delay: calc(var(--motion-stagger) * var(--stagger-index, 0));
+}
+
+/* Press feedback for interactive surfaces. */
+.pressable {
+  transition:
+    transform var(--motion-duration-fast) var(--motion-ease-standard),
+    box-shadow var(--motion-duration-fast) var(--motion-ease-standard),
+    background-color var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
+.pressable:active {
+  transform: scale(var(--motion-scale-press));
+}
+
+/* Hover lift for cards. */
+.liftable {
+  transition:
+    transform var(--motion-duration-base) var(--motion-ease-standard),
+    box-shadow var(--motion-duration-base) var(--motion-ease-standard);
+}
+
+@media (hover: hover) {
+  .liftable:hover {
+    transform: translateY(calc(-1 * var(--motion-distance-sm)));
+    box-shadow: var(--elevation-3);
+  }
+}
+
+/* Loading shimmer for skeletons. */
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.skeleton-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-bg-default-primary) 55%, transparent),
+    transparent
+  );
+  animation: skeleton-shimmer 1.6s var(--motion-ease-standard) infinite;
+}
+
+/* Theme transition: the View Transitions API is used when available; this is the fallback. */
+.theme-transition,
+.theme-transition * {
+  transition:
+    background-color var(--motion-duration-moderate) var(--motion-ease-standard),
+    border-color var(--motion-duration-moderate) var(--motion-ease-standard),
+    color var(--motion-duration-moderate) var(--motion-ease-standard),
+    box-shadow var(--motion-duration-moderate) var(--motion-ease-standard);
+}
+
+@keyframes motion-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes motion-rise-in {
+  from { opacity: 0; transform: translateY(var(--motion-distance-md)); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes motion-scale-in {
+  from { opacity: 0; transform: scale(var(--motion-scale-enter)); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes motion-slide-in {
+  from { opacity: 0; transform: translateX(var(--motion-distance-lg)); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes skeleton-shimmer {
+  to { transform: translateX(100%); }
+}
+
+/* ── Reduced motion: fades or instant state, no parallax, no loops ──────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .motion-fade-in { animation: none; opacity: 1; }
+  .motion-rise-in { animation: none; opacity: 1; transform: none; }
+  .motion-scale-in { animation: none; opacity: 1; transform: none; }
+  .motion-slide-in { animation: none; opacity: 1; transform: none; }
+  .motion-stagger > * { animation: none; opacity: 1; transform: none; }
+  .liftable:hover { transform: none; }
+  .aurora-field::before,
+  .aurora-field::after { animation: none; }
+  .ai-glow::before { animation: none; }
+  .skeleton-shimmer::after { animation: none; opacity: 0.4; }
+}

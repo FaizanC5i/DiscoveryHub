@@ -36,7 +36,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
 
   return (
     <>
-      <Card className="flex h-full flex-col gap-5 p-5 sm:p-6">
+      <Card className="liftable flex h-full flex-col gap-5 p-5 sm:p-6">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-chip bg-surface-brand-subtle text-fg-brand">
           <FolderIcon className="size-5" />
         </span>

@@ -1,5 +1,9 @@
 # C5i Design System: Tokens Reference
 
+> **v2 is now the current system for the frontend.** This document is the v1 baseline and is
+> kept for reference. See [design-system-v2.md](./design-system-v2.md) ("Signal Glass") for the
+> v2 spec. v2 preserves every token name documented below.
+
 Source: Figma file "C5i - Design System" (key `OTvxyJS6b7qLpai3hurziJ`), local variable collections: **Primitives**, **Semantic** (modes: Light, Dark), **Component**.
 
 Use this file as the single source of truth for colors, typography, spacing, and radii. Always reference tokens by their semantic name (for example `--color-text-default-primary`) rather than hard-coding hex values in components. Primitives are the raw palette; Semantic tokens are what UI should use; Component tokens are aliases for specific controls.

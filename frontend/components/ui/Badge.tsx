@@ -2,7 +2,7 @@ import type { HTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
 
 /** violet = an approved answer that has a new proposal waiting for approval. */
-export type BadgeTone = "brand" | "neutral" | "success" | "warning" | "error" | "violet";
+export type BadgeTone = "brand" | "neutral" | "success" | "warning" | "error" | "violet" | "signal";
 
 const toneClasses: Record<BadgeTone, string> = {
   brand: "bg-badge-brand-bg text-badge-brand-fg",
@@ -11,6 +11,7 @@ const toneClasses: Record<BadgeTone, string> = {
   warning: "bg-badge-warning-bg text-badge-warning-fg",
   error: "bg-badge-error-bg text-badge-error-fg",
   violet: "bg-badge-violet-bg text-badge-violet-fg",
+  signal: "bg-signal-muted text-signal-emphasis",
 };
 
 interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
