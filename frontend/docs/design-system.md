@@ -1,9 +1,8 @@
 # C5i Design System: Tokens Reference
 
 > **v2 is now the current system for the frontend.** This document is the v1 baseline and is
-> kept for reference. See [design-system-v2.md](./design-system-v2.md) ("Signal Glass") and
-> `design-v2/` at the repository root for the v2 spec, generated tokens, contrast report and
-> migration map. v2 preserves every token name documented below.
+> kept for reference. See [design-system-v2.md](./design-system-v2.md) ("Signal Glass") for the
+> v2 spec. v2 preserves every token name documented below.
 
 Source: Figma file "C5i - Design System" (key `OTvxyJS6b7qLpai3hurziJ`), local variable collections: **Primitives**, **Semantic** (modes: Light, Dark), **Component**.
 

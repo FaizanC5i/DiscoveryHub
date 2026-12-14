@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="The Signal">
+  <defs>
+    <linearGradient id="signal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8647ff" />
+      <stop offset="100%" stop-color="#57dcd3" />
+    </linearGradient>
+  </defs>
+  <circle cx="24" cy="24" r="17" fill="#57dcd3" opacity="0.16" />
+  <path
+    d="M24 4c1.4 11 8.6 18.2 19.6 19.6C32.6 25 25.4 32.2 24 43.2 22.6 32.2 15.4 25 4.4 23.6 15.4 22.2 22.6 15 24 4Z"
+    fill="url(#signal)"
+  />
+</svg>

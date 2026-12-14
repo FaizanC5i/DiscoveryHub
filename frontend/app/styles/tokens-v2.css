@@ -5,8 +5,9 @@
  * re-tunes semantic values, adds the Signal hue, the ink neutral ramp, glass tiers, elevation,
  * atmosphere, motion and focus tokens.
  *
- * Source of truth for the generated set: design-v2/tokens/tokens.json
- * Spec: design-v2/design-system-v2.md
+ * Spec: frontend/docs/design-system-v2.md
+ * Machine-readable token mirror: design-v2/tokens/tokens.json (only if the design
+ * documentation folder is included in the repository).
  */
 
 :root {
