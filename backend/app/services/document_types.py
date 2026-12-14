@@ -93,3 +93,4 @@ DOCUMENT_TYPES: dict[str, DocumentType] = {d.slug: d for d in (SOLUTION_ARCHITEC
 
 def by_slug(slug: str) -> DocumentType | None:
     return DOCUMENT_TYPES.get(slug)
+'''Meow'''
