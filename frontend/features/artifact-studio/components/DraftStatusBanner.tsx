@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { cardClass } from "@/features/discovery/utils/class-names";
+import { cardClass } from "@/lib/ui-class-names";
 import type { ArtifactDraft } from "../types/artifact-studio.types";
 
 /** "Incomplete discovery · Not client-ready" card with the evidence snapshot. */

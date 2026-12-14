@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { CloseIcon } from "@/features/discovery/components/icons";
-import { buttonClass } from "@/features/discovery/utils/class-names";
+import { CloseIcon } from "@/components/icons";
+import { buttonClass } from "@/lib/ui-class-names";
 import type { ArtifactReadiness } from "../types/artifact-studio.types";
 
 interface GenerateConfirmDialogProps {

@@ -46,7 +46,7 @@ export function PhasePanel({
           aria-hidden="true"
           className={cn(
             "inline-flex size-10 shrink-0 items-center justify-center rounded-control text-body-large font-bold",
-            isExpanded ? "bg-surface-brand text-fg-inverse" : "bg-surface-muted text-fg",
+            isExpanded ? "bg-surface-brand text-[var(--color-text-on-brand)]" : "bg-surface-muted text-fg",
           )}
         >
           {phaseNumber(phase.number)}

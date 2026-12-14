@@ -62,8 +62,8 @@
   /* Badges (component tokens: Badges/*) */
   --color-badge-brand-bg: var(--color-bg-brand-subtle);
   --color-badge-brand-fg: var(--color-text-brand-primary);
-  --color-badge-neutral-bg: var(--color-neutral-75);
-  --color-badge-neutral-fg: var(--color-neutral-950);
+  --color-badge-neutral-bg: var(--color-bg-default-subtle);
+  --color-badge-neutral-fg: var(--color-text-default-secondary);
   --color-badge-success-bg: var(--color-status-success-light);
   --color-badge-success-fg: var(--color-green-700);
   --color-badge-warning-bg: var(--color-status-warning-light);

@@ -1,4 +1,5 @@
-import { buttonClass } from "../utils/class-names";
+import { Button } from "@/components/ui/Button";
+import { Spinner } from "@/components/ui/Spinner";
 
 const wrapperClass =
   "flex flex-col items-center justify-center gap-(--space-4) py-(--space-10) px-(--space-7) text-center";
@@ -7,10 +8,7 @@ const wrapperClass =
 export function PageLoading({ label }: { label: string }) {
   return (
     <div role="status" aria-live="polite" className={wrapperClass}>
-      <span
-        aria-hidden="true"
-        className="size-(--space-10) animate-spin rounded-full border-4 border-(--color-bg-default-disabled) border-t-(--color-primary-default)"
-      />
+      <Spinner className="size-(--space-10)" />
       <p className="m-0 text-(length:--font-size-body-large) leading-(--line-height-body-large) text-(--color-text-default-subtle)">
         {label}
       </p>
@@ -28,9 +26,7 @@ export function PageError({ message, onRetry }: { message: string; onRetry: () =
       <p className="m-0 max-w-[60ch] text-(length:--font-size-body-medium) leading-(--line-height-body-medium) text-(--color-text-default-subtle)">
         {message}
       </p>
-      <button type="button" onClick={onRetry} className={buttonClass.primary}>
-        Try again
-      </button>
+      <Button onClick={onRetry}>Try again</Button>
     </div>
   );
 }

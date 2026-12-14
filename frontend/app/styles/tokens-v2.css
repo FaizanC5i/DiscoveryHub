@@ -70,6 +70,8 @@
   --color-bg-brand-secondary: #6d16e6;
   --color-bg-brand-strong: #420093;
   --color-bg-brand-subtle: var(--color-brand-50);
+  --color-bg-brand-subtle-hover: var(--color-brand-75);
+  --color-bg-brand-subtle-active: var(--color-brand-100);
 
   --color-text-default-primary: var(--color-ink-900);
   --color-text-default-secondary: var(--color-ink-700);
@@ -222,6 +224,8 @@
   --color-bg-brand-secondary: #7c40f0;
   --color-bg-brand-strong: #8c55ff;
   --color-bg-brand-subtle: #1e1040;
+  --color-bg-brand-subtle-hover: #2a1660;
+  --color-bg-brand-subtle-active: #35207a;
 
   --color-text-default-primary: #f4f1fa;
   --color-text-default-secondary: #d4cde2;

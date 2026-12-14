@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { PageError, PageLoading } from "@/features/discovery/components/PageStatus";
-import { cardClass } from "@/features/discovery/utils/class-names";
+import { cardClass } from "@/lib/ui-class-names";
 import { projectDocumentDefinition } from "../config/document-types";
 import { useProjectDocument } from "../hooks/useProjectDocument";
 import { exportProjectDocument } from "../services/project-document.service";
@@ -95,7 +95,7 @@ export function ProjectDocumentView({ projectId, documentSlug }: ProjectDocument
 
       <div className="grid grid-cols-1 items-start gap-(--space-5) lg:grid-cols-[minmax(0,1fr)_var(--space-56)]">
         <article className={`${cardClass} flex flex-col gap-(--space-5) p-(--space-5) lg:p-(--space-7)`}>
-          <header className="flex flex-col gap-(--space-3) border-b-2 border-(--color-neutral-400) pb-(--space-5)">
+          <header className="flex flex-col gap-(--space-3) border-b-2 border-(--color-border-default-subtle) pb-(--space-5)">
             <img src="/brand/c5i-logo.png" alt="C5i Human • AI • Impact" className="h-12 w-auto self-start" />
             <h1 className="m-0 text-(length:--font-size-heading-5) leading-(--line-height-heading-5) font-medium">
               {definition.title}
@@ -114,12 +114,12 @@ export function ProjectDocumentView({ projectId, documentSlug }: ProjectDocument
           </header>
 
           {actionError && (
-            <p role="alert" className="m-0 text-(length:--font-size-body-small) leading-(--line-height-body-small) text-(--color-red-700)">
+            <p role="alert" className="m-0 text-(length:--font-size-body-small) leading-(--line-height-body-small) text-(--color-status-error)">
               {actionError}
             </p>
           )}
           {downloadError && (
-            <p role="alert" className="m-0 text-(length:--font-size-body-small) leading-(--line-height-body-small) text-(--color-red-700)">
+            <p role="alert" className="m-0 text-(length:--font-size-body-small) leading-(--line-height-body-small) text-(--color-status-error)">
               {downloadError}
             </p>
           )}

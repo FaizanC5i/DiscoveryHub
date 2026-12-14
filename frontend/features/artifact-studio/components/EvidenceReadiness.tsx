@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { badgeClass, cardClass } from "@/features/discovery/utils/class-names";
+import { badgeClass, cardClass } from "@/lib/ui-class-names";
 import type { ArtifactReadiness } from "../types/artifact-studio.types";
 
 interface EvidenceReadinessProps {

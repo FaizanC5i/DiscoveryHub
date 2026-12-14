@@ -6,6 +6,8 @@ interface ProgressRingProps {
   label: string;
   className?: string;
   children?: ReactNode;
+  /** "md" (default) is the page-level ring; "sm" fits inline in cards and rows. */
+  size?: "sm" | "md";
 }
 
 const CENTER = 60;
@@ -14,7 +16,7 @@ const STROKE_WIDTH = 10; // No stroke-width token exists in the design system.
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 /** Circular progress. Progress/Track and Progress/Indicator component tokens. */
-export function ProgressRing({ value, label, className, children }: ProgressRingProps) {
+export function ProgressRing({ value, label, className, children, size = "md" }: ProgressRingProps) {
   const clamped = Math.min(100, Math.max(0, value));
 
   return (
@@ -24,7 +26,7 @@ export function ProgressRing({ value, label, className, children }: ProgressRing
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={clamped}
-      className={cn("relative size-28 shrink-0", className)}
+      className={cn("relative shrink-0", size === "sm" ? "size-10" : "size-28", className)}
     >
       <svg viewBox="0 0 120 120" aria-hidden="true" className="size-full -rotate-90">
         <circle

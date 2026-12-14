@@ -1,60 +1,12 @@
 import Link from "next/link";
+import { Badge } from "@/components/ui/Badge";
+import { buttonStyles } from "@/components/ui/Button";
+import { cardStyles } from "@/components/ui/Card";
+import { ProgressRing } from "@/components/ui/ProgressRing";
 import type { Pillar } from "../types/discovery.types";
-import { badgeClass, buttonClass, cardClass } from "../utils/class-names";
 import { toPercent } from "../utils/discovery-stats";
 import { GapCard } from "./GapCard";
-import { ArrowRightIcon } from "./icons";
-
-const RING_SIZE = 40; // = --space-10
-const RING_STROKE = 4; // = --space-1
-
-/** Circular progress showing the % of verified checkpoints. */
-function ProgressRing({ percent, label }: { percent: number; label: string }) {
-  const radius = (RING_SIZE - RING_STROKE) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const offset = circumference * (1 - percent / 100);
-
-  return (
-    <div
-      role="progressbar"
-      aria-label={label}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={percent}
-      className="relative inline-grid shrink-0 place-items-center"
-    >
-      <svg width={RING_SIZE} height={RING_SIZE} aria-hidden="true" className="-rotate-90">
-        <circle
-          cx={RING_SIZE / 2}
-          cy={RING_SIZE / 2}
-          r={radius}
-          fill="none"
-          strokeWidth={RING_STROKE}
-          className="stroke-(--color-bg-default-disabled)"
-        />
-        <circle
-          cx={RING_SIZE / 2}
-          cy={RING_SIZE / 2}
-          r={radius}
-          fill="none"
-          strokeWidth={RING_STROKE}
-          strokeDasharray={circumference}
-          strokeDashoffset={offset}
-          strokeLinecap="round"
-          className="stroke-(--color-primary-default)"
-        />
-      </svg>
-      <span
-        aria-hidden="true"
-        className={`absolute text-(length:--font-size-caption) leading-(--line-height-caption) font-semibold ${
-          percent === 0 ? "text-(--color-text-default-subtle)" : "text-(--color-primary-default)"
-        }`}
-      >
-        {percent}%
-      </span>
-    </div>
-  );
-}
+import { ArrowRightIcon } from "@/components/icons";
 
 interface PillarCardProps {
   projectId: string;
@@ -72,7 +24,7 @@ export function PillarCard({ projectId, pillar, onOpenGap }: PillarCardProps) {
   return (
     <article
       aria-labelledby={titleId}
-      className={`${cardClass} grid min-w-0 gap-(--space-5) p-(--space-5) lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]`}
+      className={`${cardStyles} grid min-w-0 gap-(--space-5) p-(--space-5) lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]`}
     >
       <div className="flex min-w-0 flex-col gap-(--space-4)">
         <div className="flex items-start justify-between gap-(--space-3)">
@@ -84,7 +36,20 @@ export function PillarCard({ projectId, pillar, onOpenGap }: PillarCardProps) {
               {pillar.description}
             </p>
           </div>
-          <ProgressRing percent={percent} label={`${pillar.name}: ${percent}% verified`} />
+          <ProgressRing
+            value={percent}
+            label={`${pillar.name}: ${percent}% verified`}
+            size="sm"
+          >
+            <span
+              aria-hidden="true"
+              className={`text-(length:--font-size-caption) leading-(--line-height-caption) font-semibold ${
+                percent === 0 ? "text-(--color-text-default-subtle)" : "text-(--color-primary-default)"
+              }`}
+            >
+              {percent}%
+            </span>
+          </ProgressRing>
         </div>
 
         {pillar.gaps.length > 0 && (
@@ -92,7 +57,7 @@ export function PillarCard({ projectId, pillar, onOpenGap }: PillarCardProps) {
             <h4 className="m-0 uppercase text-(length:--font-size-caption) leading-(--line-height-caption) font-semibold text-(--color-text-default-subtle)">
               What&apos;s missing ({pillar.gaps.length})
             </h4>
-            {criticalCount > 0 && <span className={badgeClass.error}>{criticalCount} critical</span>}
+            {criticalCount > 0 && <Badge tone="error">{criticalCount} critical</Badge>}
           </div>
         )}
 
@@ -100,7 +65,7 @@ export function PillarCard({ projectId, pillar, onOpenGap }: PillarCardProps) {
           {/* PLACEHOLDER route: the per-pillar page is not designed yet. */}
           <Link
             href={`/projects/${projectId}/discovery/${pillar.id.toLowerCase()}`}
-            className={`${buttonClass.primary} w-full px-(--space-5) py-(--space-3) uppercase`}
+            className={`${buttonStyles({ variant: "primary" })} w-full px-(--space-5) py-(--space-3) uppercase`}
           >
             Open {pillar.name}
             <ArrowRightIcon />
@@ -122,7 +87,7 @@ export function PillarCard({ projectId, pillar, onOpenGap }: PillarCardProps) {
           ))}
         </ul>
       ) : (
-        <p className="m-0 self-start rounded-(--radius-lg) bg-(--color-status-success-light) p-(--space-4) text-(--color-green-700)">
+        <p className="m-0 self-start rounded-(--radius-lg) bg-(--color-status-success-light) p-(--space-4) text-(--color-status-success)">
           Every checkpoint in this pillar is verified.
         </p>
       )}

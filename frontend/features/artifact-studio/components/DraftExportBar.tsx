@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { buttonClass } from "@/features/discovery/utils/class-names";
+import { buttonClass } from "@/lib/ui-class-names";
 import type { ExportFormat, ExportOptions } from "../types/artifact-studio.types";
 
 interface DraftExportBarProps {
@@ -79,7 +79,7 @@ export function DraftExportBar({ isClientReady, onExport }: DraftExportBarProps)
         </button>
       </div>
       {error && (
-        <p role="alert" className="m-0 mt-(--space-2) text-right text-(length:--font-size-body-small) leading-(--line-height-body-small) text-(--color-red-700)">
+        <p role="alert" className="m-0 mt-(--space-2) text-right text-(length:--font-size-body-small) leading-(--line-height-body-small) text-(--color-status-error)">
           {error}
         </p>
       )}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { badgeClass } from "@/features/discovery/utils/class-names";
+import { badgeClass } from "@/lib/ui-class-names";
 import { ExpandableContent } from "@/components/ui/ExpandableContent";
 import { MarkdownPreview } from "@/features/mom-assistant/components/MarkdownPreview";
 import type { ClarificationAnswer, DraftSection } from "../types/artifact-studio.types";
@@ -17,7 +17,7 @@ const actionClass =
 const primaryClass =
   "inline-flex cursor-pointer items-center rounded-(--radius-md) border border-transparent bg-(--color-bg-brand-primary) " +
   "px-(--space-4) py-(--space-2) text-(length:--font-size-body-medium) leading-(--line-height-body-medium) font-semibold " +
-  "text-(--color-text-default-inverse) hover:bg-(--color-bg-brand-secondary) disabled:cursor-not-allowed disabled:opacity-70";
+  "text-(--color-text-on-brand) hover:bg-(--color-bg-brand-secondary) disabled:cursor-not-allowed disabled:opacity-70";
 
 const fieldClass =
   "w-full rounded-(--radius-md) border border-(--color-border-default-primary) bg-(--color-bg-default-primary) p-(--space-3) " +
@@ -162,10 +162,10 @@ export function DraftSectionContent({
           </p>
         )}
         {section.lastError && !section.isWorking && (
-          <p role="alert" className={`${noteClass} text-(--color-red-700)`}>{section.lastError}</p>
+          <p role="alert" className={`${noteClass} text-(--color-status-error)`}>{section.lastError}</p>
         )}
         {notice && (
-          <p role="alert" className={`${noteClass} text-(--color-red-700)`}>{notice}</p>
+          <p role="alert" className={`${noteClass} text-(--color-status-error)`}>{notice}</p>
         )}
 
         {isEditing ? (

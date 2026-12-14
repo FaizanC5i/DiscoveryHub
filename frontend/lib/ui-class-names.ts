@@ -10,9 +10,9 @@ const buttonBase =
   "focus-visible:outline-(--color-primary-default)";
 
 export const buttonClass = {
-  primary: `${buttonBase} border-transparent bg-(--color-bg-brand-primary) text-(--color-text-default-inverse) hover:bg-(--color-bg-brand-secondary) active:bg-(--color-bg-brand-strong)`,
+  primary: `${buttonBase} border-transparent bg-(--color-bg-brand-primary) text-(--color-text-on-brand) hover:bg-(--color-bg-brand-secondary) active:bg-(--color-bg-brand-strong)`,
   secondary: `${buttonBase} border-(--color-border-brand-primary) bg-(--color-bg-default-primary) text-(--color-text-brand-primary) hover:border-(--color-border-brand-strong) hover:text-(--color-text-brand-strong)`,
-  brandSubtle: `${buttonBase} border-transparent bg-(--color-bg-brand-subtle) text-(--color-text-brand-primary) hover:bg-(--color-brand-100) active:bg-(--color-brand-200)`,
+  brandSubtle: `${buttonBase} border-transparent bg-(--color-bg-brand-subtle) text-(--color-text-brand-primary) hover:bg-(--color-bg-brand-subtle-hover) active:bg-(--color-bg-brand-subtle-active)`,
   subtle: `${buttonBase} border-(--color-border-default-disabled) bg-(--color-bg-default-primary) text-(--color-text-default-primary) hover:bg-(--color-bg-default-secondary)`,
   icon: "inline-flex items-center justify-center rounded-(--radius-md) p-(--space-1) text-(--color-icon-secondary) hover:bg-(--color-bg-default-subtle) cursor-pointer",
 };
@@ -23,10 +23,10 @@ const badgeBase =
 
 export const badgeClass = {
   brand: `${badgeBase} bg-(--color-bg-brand-subtle) text-(--color-text-brand-primary)`,
-  grey: `${badgeBase} bg-(--color-neutral-75) text-(--color-neutral-950)`,
-  success: `${badgeBase} bg-(--color-status-success-light) text-(--color-green-700)`,
-  warning: `${badgeBase} bg-(--color-status-warning-light) text-(--color-yellow-700)`,
-  error: `${badgeBase} bg-(--color-status-error-light) text-(--color-red-700)`,
+  grey: `${badgeBase} bg-(--color-bg-default-subtle) text-(--color-text-default-secondary)`,
+  success: `${badgeBase} bg-(--color-status-success-light) text-(--color-status-success)`,
+  warning: `${badgeBase} bg-(--color-status-warning-light) text-(--color-status-warning)`,
+  error: `${badgeBase} bg-(--color-status-error-light) text-(--color-status-error)`,
   violet: `${badgeBase} bg-(--color-badge-violet-bg) text-(--color-badge-violet-fg)`,
 };
 

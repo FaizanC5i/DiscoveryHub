@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { InfoIcon } from "@/features/discovery/components/icons";
-import { buttonClass } from "@/features/discovery/utils/class-names";
+import { InfoIcon } from "@/components/icons";
+import { buttonClass } from "@/lib/ui-class-names";
 import type { ClarificationAnswer } from "../types/artifact-studio.types";
 
 const fieldClass =
@@ -99,7 +99,7 @@ export function ClarifyDialog({
       </div>
 
       <div className="flex flex-col gap-(--space-5) font-(family-name:--font-family-secondary) text-(length:--font-size-body-medium) leading-(--line-height-body-medium)">
-        <div className="flex gap-(--space-3) rounded-(--radius-lg) border border-(--color-status-warning) bg-(--color-status-warning-light) p-(--space-4) text-(--color-yellow-700)">
+        <div className="flex gap-(--space-3) rounded-(--radius-lg) border border-(--color-status-warning) bg-(--color-status-warning-light) p-(--space-4) text-(--color-status-warning)">
           <span className="mt-0.5 inline-flex shrink-0">
             <InfoIcon />
           </span>
@@ -141,7 +141,7 @@ export function ClarifyDialog({
         )}
 
         {message && (
-          <p role="alert" className="m-0 text-(length:--font-size-body-small) text-(--color-red-700)">{message}</p>
+          <p role="alert" className="m-0 text-(length:--font-size-body-small) text-(--color-status-error)">{message}</p>
         )}
       </div>
 

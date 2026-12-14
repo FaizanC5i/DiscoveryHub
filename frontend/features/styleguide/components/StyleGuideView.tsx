@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/Card";
 import { EyebrowLabel } from "@/components/ui/EyebrowLabel";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { Input } from "@/components/ui/Input";
+import { ProgressRing } from "@/components/ui/ProgressRing";
 import { Select } from "@/components/ui/Select";
 import { SignalMark } from "@/components/ui/SignalMark";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -170,6 +171,18 @@ export function StyleGuideView() {
             <Spinner label="Loading" />
             <Skeleton className="h-4 w-40" />
             <Skeleton className="h-4 w-24" />
+          </div>
+          <div className="flex items-center gap-6">
+            <ProgressRing value={72} label="72% reviewed" size="sm">
+              <span aria-hidden="true" className="text-caption font-semibold text-accent">
+                72%
+              </span>
+            </ProgressRing>
+            <ProgressRing value={40} label="40% reviewed">
+              <span aria-hidden="true" className="text-title-medium font-semibold text-fg">
+                40%
+              </span>
+            </ProgressRing>
           </div>
         </Section>
 

@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowRightIcon } from "@/features/discovery/components/icons";
-import { badgeClass, buttonClass, cardClass } from "@/features/discovery/utils/class-names";
+import { ArrowRightIcon } from "@/components/icons";
+import { badgeClass, buttonClass, cardClass } from "@/lib/ui-class-names";
 import { generateArtifactDraft } from "../services/artifact-studio.service";
 import type { ArtifactReadiness, ArtifactType } from "../types/artifact-studio.types";
 import { GenerateConfirmDialog } from "./GenerateConfirmDialog";
@@ -117,7 +117,7 @@ export function DraftConfigForm({ projectId, projectName, artifact, audiences, r
           <ArrowRightIcon />
         </button>
         {error && (
-          <p role="alert" className="m-0 mt-(--space-2) text-(length:--font-size-body-small) leading-(--line-height-body-small) text-(--color-red-700)">
+          <p role="alert" className="m-0 mt-(--space-2) text-(length:--font-size-body-small) leading-(--line-height-body-small) text-(--color-status-error)">
             {error}
           </p>
         )}

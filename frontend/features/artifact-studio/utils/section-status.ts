@@ -1,4 +1,4 @@
-import { badgeClass } from "@/features/discovery/utils/class-names";
+import { badgeClass } from "@/lib/ui-class-names";
 import type { DraftSectionStatus } from "../types/artifact-studio.types";
 
 /** Label and badge colour for each section status. */

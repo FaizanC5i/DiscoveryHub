@@ -1,4 +1,4 @@
-import { badgeClass } from "@/features/discovery/utils/class-names";
+import { badgeClass } from "@/lib/ui-class-names";
 import type { ProjectDocumentDefinition } from "../config/document-types";
 import type { ProjectDocument, ProjectDocumentStatus } from "../types/project-document.types";
 
