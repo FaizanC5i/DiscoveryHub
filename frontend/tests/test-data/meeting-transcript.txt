@@ -1,0 +1,8 @@
+Meeting: QA automation sync (synthetic test transcript)
+Attendees: Alex (QA), Sam (Engineering)
+
+Alex: We need to confirm the login and dashboard flows are covered.
+Sam: Agreed. The sign-in form validates email and password before calling the API.
+Alex: Action item for Sam: fix the stale selector in the old auth test.
+Sam: I will update it by Friday.
+Alex: Decision: use isolated test data and clean it up after each run.

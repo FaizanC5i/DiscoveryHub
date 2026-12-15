@@ -1,82 +1,78 @@
-import { defineConfig, devices } from '@playwright/test';
-import 'dotenv/config';
-/**
- * Read environment variables from file.
- * https://github.com/motdotla/dotenv
- */
-// import dotenv from 'dotenv';
-// import path from 'path';
-// dotenv.config({ path: path.resolve(__dirname, '.env') });
+import path from "node:path";
+import { config as loadDotenv } from "dotenv";
+import { defineConfig, devices } from "@playwright/test";
 
-/**
- * See https://playwright.dev/docs/test-configuration.
- */
+// Test-only settings (backend URL, test account). The file is git-ignored; see .env.test.example.
+loadDotenv({ path: path.resolve(__dirname, ".env.test"), quiet: true });
+
+const BASE_URL = process.env.TEST_BASE_URL ?? "http://localhost:3001";
+const isCI = !!process.env.CI;
+const isLocalUrl = /localhost|127\.0\.0\.1/.test(BASE_URL);
+
 export default defineConfig({
-  testDir: './tests',
-  /* Run tests in files in parallel */
+  testDir: "./tests",
+  // Only *.spec.ts files are end-to-end tests. tests/theme.test.mts is a node:test unit test
+  // (run by `npm test`), so Playwright must not load it.
+  testMatch: "**/*.spec.ts",
   fullyParallel: true,
-  /* Fail the build on CI if you accidentally left test.only in the source code. */
-  forbidOnly: !!process.env.CI,
-  /* Retry on CI only */
-  retries: process.env.CI ? 2 : 0,
-  /* Opt out of parallel tests on CI. */
-  workers: process.env.CI ? 1 : undefined,
-  /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: 'html',
-  /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
-  use: {
-    /* Base URL to use in actions like `await page.goto('')`. */
-    // baseURL: 'http://localhost:3000',
+  forbidOnly: isCI,
+  // One retry locally so a flaky failure leaves a trace; two in CI.
+  retries: isCI ? 2 : 1,
+  workers: isCI ? 2 : 3,
+  timeout: 90_000,
+  expect: { timeout: 15_000 },
 
-    /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
-    baseURL: 'http://localhost:3000',
-    trace: 'retain-on-failure',
-    screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
+  reporter: [["list"], ["html", { open: "never", outputFolder: "playwright-report" }]],
+  outputDir: "test-results",
+
+  globalSetup: "./tests/setup/global-setup.ts",
+  globalTeardown: "./tests/teardown/global-teardown.ts",
+
+  use: {
+    baseURL: BASE_URL,
+    trace: "on-first-retry",
+    screenshot: "only-on-failure",
+    video: "retain-on-failure",
+    actionTimeout: 15_000,
+    navigationTimeout: 60_000,
   },
 
-  /* Configure projects for major browsers */
   projects: [
+    // Signs in once and saves the session. The browser projects below depend on it.
     {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      name: "setup",
+      testMatch: /.*\.setup\.ts/,
     },
-
     {
-      name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
+      name: "chromium",
+      use: { ...devices["Desktop Chrome"] },
+      dependencies: ["setup"],
     },
-
     {
-      name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
+      // Tests tagged @login-attempt submit real login requests. The backend allows 5 per
+      // minute per IP, so they run only in Chromium.
+      name: "firefox",
+      use: { ...devices["Desktop Firefox"] },
+      dependencies: ["setup"],
+      grepInvert: /@login-attempt/,
     },
-
-    /* Test against mobile viewports. */
-    // {
-    //   name: 'Mobile Chrome',
-    //   use: { ...devices['Pixel 5'] },
-    // },
-    // {
-    //   name: 'Mobile Safari',
-    //   use: { ...devices['iPhone 12'] },
-    // },
-
-    /* Test against branded browsers. */
-    // {
-    //   name: 'Microsoft Edge',
-    //   use: { ...devices['Desktop Edge'], channel: 'msedge' },
-    // },
-    // {
-    //   name: 'Google Chrome',
-    //   use: { ...devices['Desktop Chrome'], channel: 'chrome' },
-    // },
+    {
+      name: "webkit",
+      use: { ...devices["Desktop Safari"] },
+      dependencies: ["setup"],
+      grepInvert: /@login-attempt/,
+    },
   ],
 
-  /* Run your local dev server before starting the tests */
-  // webServer: {
-  //   command: 'npm run start',
-  //   url: 'http://localhost:3000',
-  //   reuseExistingServer: !process.env.CI,
-  // },
+  // Starts this repo's dev server when the tests need one. An already-running server is reused.
+  webServer: isLocalUrl
+    ? {
+        command: `npm run dev -- --port ${new URL(BASE_URL).port || "3001"}`,
+        url: BASE_URL,
+        reuseExistingServer: !isCI,
+        timeout: 180_000,
+        stdout: "ignore",
+        stderr: "pipe",
+      }
+    : undefined,
 });
