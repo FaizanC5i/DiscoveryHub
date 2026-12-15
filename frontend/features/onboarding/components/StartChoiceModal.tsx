@@ -16,10 +16,17 @@ interface StartChoiceModalProps {
  */
 export function StartChoiceModal({ open, onDiscover, onClose }: StartChoiceModalProps) {
   return (
-    <Modal open={open} onClose={onClose} title="Where would you like to start?">
+    <Modal open={open} onClose={onClose} title="Where would you like to start?" hideTitle>
       <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-2">
+        {/* Pulled up beside the close button, so the eyebrow and heading sit at the top as in the design. */}
+        <div className="-mt-14 flex flex-col gap-2 pr-12">
           <p className="m-0 text-caption font-semibold uppercase tracking-[0.18em] text-fg-muted">Sign in successful</p>
+          <p
+            aria-hidden="true"
+            className="m-0 text-(length:--font-size-heading-4) leading-(--line-height-heading-4) font-normal tracking-tight text-fg"
+          >
+            Where would you like to start?
+          </p>
           <p className="m-0 text-body-medium text-fg-muted">
             Your credentials give you secure access to both AI workspaces.
           </p>

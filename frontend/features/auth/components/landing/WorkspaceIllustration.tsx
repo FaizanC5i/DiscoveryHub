@@ -26,11 +26,11 @@ export function WorkspaceIllustration({ signIn }: { signIn: boolean }) {
             <i />
             <i />
           </div>
-          <small>Synced</small>
+          <small>Discover</small>
         </div>
 
         <div className="dhl-float-card dhl-float-card--velocity">
-          <b>PROJECT VELOCITY</b>
+          <b>BUILD PROGRESS</b>
           <div className="dhl-velocity-chart">
             <span style={{ height: "18%" }} />
             <span style={{ height: "45%" }} />
@@ -49,7 +49,7 @@ export function WorkspaceIllustration({ signIn }: { signIn: boolean }) {
           <i className="dhl-artefact-dot" />
           {/* eslint-disable-next-line @next/next/no-img-element -- decorative SVG from the design */}
           <img src="/landing/artefact.svg" alt="" />
-          <small>Artefacts</small>
+          <small>Requirements</small>
         </div>
 
         <div className="dhl-workspace__decks">
@@ -66,11 +66,11 @@ export function WorkspaceIllustration({ signIn }: { signIn: boolean }) {
 
         <div className="dhl-status-pill dhl-status-pill--knowledge">
           <i />
-          Knowledge
+          Discovery Hub
         </div>
         <div className="dhl-status-pill dhl-status-pill--insight">
           <i />
-          Live insight
+          Agentic Code
         </div>
       </div>
     </div>

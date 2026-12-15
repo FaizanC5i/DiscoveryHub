@@ -10,7 +10,6 @@ import { authService } from "../../services/authService";
 import type { LoginValues } from "../../types/auth";
 import { validateLogin } from "../../utils/validation";
 import { LandingArrow } from "./LandingArrow";
-import { LandingBrand } from "./LandingBrand";
 import { StartChoiceModal } from "@/features/onboarding/components/StartChoiceModal";
 
 interface LandingSignInPanelProps {
@@ -66,14 +65,10 @@ export function LandingSignInPanel({ onBack, onSwitchToSignUp, emailInputRef }: 
           </svg>
         </button>
 
-        <button className="dhl-brand-button" type="button" onClick={onBack} aria-label="Back to Discovery Hub home">
-          <LandingBrand compact />
-        </button>
-
         <div className="dhl-signin-panel__intro">
           <p className="dhl-eyebrow">WELCOME BACK</p>
-          <h1 id="dhl-signin-title">Sign in to Discovery Hub</h1>
-          <p className="dhl-subtitle">AI-powered discovery for enterprise engagements</p>
+          <h1 id="dhl-signin-title">Sign in to your AI workspace</h1>
+          <p className="dhl-subtitle">Sign in once, then choose between Discover and Build Platforms.</p>
         </div>
 
         <form method="post" noValidate onSubmit={handleSubmit}>
@@ -99,7 +94,7 @@ export function LandingSignInPanel({ onBack, onSwitchToSignUp, emailInputRef }: 
             name="email"
             type="email"
             autoComplete="email"
-            placeholder="you@company.com"
+            placeholder="name@company.com"
             value={values.email}
             onChange={handleChange}
             onBlur={handleBlur}
@@ -145,7 +140,7 @@ export function LandingSignInPanel({ onBack, onSwitchToSignUp, emailInputRef }: 
           ) : null}
 
           <button className="dhl-submit-button" type="submit" disabled={isSubmitting} aria-busy={isSubmitting || undefined}>
-            {isSubmitting ? "Signing in…" : "Sign In"} <LandingArrow large />
+            {isSubmitting ? "Signing in…" : "Sign in"} <LandingArrow large />
           </button>
 
           <div className="dhl-divider">
@@ -168,12 +163,6 @@ export function LandingSignInPanel({ onBack, onSwitchToSignUp, emailInputRef }: 
             Sign in with Microsoft
           </button>
 
-          <p className="dhl-request-access">
-            Don&apos;t have an account?{" "}
-            <button type="button" className="dhl-link-button" onClick={() => onSwitchToSignUp(values.email)}>
-              Sign up
-            </button>
-          </p>
         </form>
       </div>
       <StartChoiceModal

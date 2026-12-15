@@ -5,7 +5,7 @@ interface LandingBrandProps {
   compact?: boolean;
 }
 
-/** C5i logo + "Discovery Hub powered by Agent5i", as in the design. */
+/** C5i logo + "Discover and Build powered by Agent5i", as in the design. */
 export function LandingBrand({ compact = false }: LandingBrandProps) {
   return (
     <span className={`dhl-brand ${compact ? "dhl-brand--compact" : ""}`}>
@@ -19,7 +19,7 @@ export function LandingBrand({ compact = false }: LandingBrandProps) {
       </span>
       <span className="dhl-brand__rule" />
       <span className="dhl-brand__name">
-        Discovery Hub <span>powered by Agent5i</span>
+        Discover and Build <span>powered by Agent5i</span>
       </span>
     </span>
   );

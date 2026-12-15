@@ -1,5 +1,8 @@
 export const APP_NAME = "Discovery Hub";
 
+/** Where "Contact your administrator" on the sign-in card points. Leave empty until the address is known; the text then shows without a link. */
+export const ADMIN_CONTACT_EMAIL = "";
+
 export const COPYRIGHT_TEXT = "© 2026 C5i (Course5 Intelligence)";
 
 /**
