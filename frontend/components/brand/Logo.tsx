@@ -7,6 +7,8 @@ interface LogoProps {
   /** "default" for light surfaces, "panel" for the dark brand panel. */
   tone?: "default" | "panel";
   href?: string;
+  /** Hide the divider and app name, for places where the name is shown elsewhere (such as the app header). */
+  showName?: boolean;
 }
 
 /*
@@ -24,7 +26,7 @@ const LOGO_WIDTH = 962;
 const LOGO_HEIGHT = 500;
 
 /** C5i logo followed by the app name. Links to the given href (dashboard by default). */
-export function Logo({ tone = "default", href = ROUTES.dashboard }: LogoProps) {
+export function Logo({ tone = "default", href = ROUTES.dashboard, showName = true }: LogoProps) {
   const isPanel = tone === "panel";
 
   return (
@@ -37,10 +39,14 @@ export function Logo({ tone = "default", href = ROUTES.dashboard }: LogoProps) {
         className="h-10 w-auto"
         priority
       />
-      <span aria-hidden className={cn("h-6 w-px", isPanel ? "bg-panel-border" : "bg-border")} />
-      <span className={cn("text-title-small font-bold", isPanel ? "text-panel-fg" : "text-fg")}>
-        {APP_NAME}
-      </span>
+      {showName ? (
+        <>
+          <span aria-hidden className={cn("h-6 w-px", isPanel ? "bg-panel-border" : "bg-border")} />
+          <span className={cn("text-title-small font-bold", isPanel ? "text-panel-fg" : "text-fg")}>
+            {APP_NAME}
+          </span>
+        </>
+      ) : null}
     </Link>
   );
 }

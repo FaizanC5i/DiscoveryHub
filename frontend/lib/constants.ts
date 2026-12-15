@@ -33,3 +33,9 @@ export const AUTH_COOKIES = {
   access: "access_token",
   refresh: "refresh_token",
 } as const;
+
+/**
+ * Address of the Build platform, used by the app switcher in the header. Set NEXT_PUBLIC_BUILD_PLATFORM_URL
+ * at build time (for example in the deploy workflow). Empty means Build is shown but unavailable.
+ */
+export const BUILD_PLATFORM_URL = process.env.NEXT_PUBLIC_BUILD_PLATFORM_URL ?? "";
