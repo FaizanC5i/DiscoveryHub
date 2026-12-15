@@ -42,3 +42,11 @@ next-env.d.ts
 
 # Templates with placeholders only (safe to commit)
 !.env*.example
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
