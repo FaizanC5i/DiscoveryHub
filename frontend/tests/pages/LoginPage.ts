@@ -40,11 +40,22 @@ export class LoginPage {
       await this.getStartedButton.click();
     }
     await expect(this.emailInput).toBeVisible();
+    // The panel slides in after "Get Started". Wait until it is fully on screen before typing.
+    await expect(this.emailInput).toBeInViewport({ ratio: 1 });
+    await expect(this.signInButton).toBeInViewport({ ratio: 1 });
   }
 
+  /**
+   * Fills both fields and checks the values stuck. The page hydrates after the panel opens, and a
+   * field can lose input while React re-renders, so the fill is retried until both values match.
+   */
   async fillCredentials(email: string, password: string): Promise<void> {
-    await this.emailInput.fill(email);
-    await this.passwordInput.fill(password);
+    await expect(async () => {
+      await this.emailInput.fill(email);
+      await this.passwordInput.fill(password);
+      await expect(this.emailInput).toHaveValue(email);
+      await expect(this.passwordInput).toHaveValue(password);
+    }).toPass({ timeout: 30_000 });
   }
 
   async submit(): Promise<void> {

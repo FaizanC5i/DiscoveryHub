@@ -31,9 +31,13 @@ export class MomAssistantPage {
     await expect(this.heading).toBeVisible();
   }
 
-  /** Notice banner shown after success or failure. */
+  /**
+   * Notice banner shown after success or failure. Scoped to <main>, because Next.js adds its own
+   * empty role="alert" route announcer outside the page content.
+   */
   get notice(): Locator {
-    return this.page.getByRole("alert").or(this.page.getByRole("status"));
+    const main = this.page.getByRole("main");
+    return main.getByRole("alert").or(main.getByRole("status"));
   }
 
   removeFileButton(): Locator {

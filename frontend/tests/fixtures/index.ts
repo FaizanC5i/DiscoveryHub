@@ -1,5 +1,7 @@
 import { test as base, expect } from "@playwright/test";
 import { authenticatedApi, BackendApi, type ProjectRecord } from "../helpers/backend-api";
+import { hasCredentials } from "../helpers/env";
+import { refreshTokenOf, SessionHolder } from "../helpers/session";
 import { uniqueName } from "../utils/names";
 import { AppHeader } from "../pages/AppHeader";
 import { ContextLibraryPanel } from "../pages/ContextLibraryPanel";
@@ -30,11 +32,56 @@ interface Helpers {
   seededProject: ProjectRecord;
 }
 
+interface WorkerFixtures {
+  /** The worker's one live session. See helpers/session.ts for why it is not shared. */
+  sessionHolder: SessionHolder;
+}
+
+interface AutoFixtures {
+  /**
+   * Before a signed-in test: rotates the worker's session and gives the browser context the new
+   * cookies. After the test: keeps the browser's cookies if the page refreshed the session itself.
+   * Anonymous contexts (no refresh token) are left alone.
+   */
+  signedInSession: void;
+}
+
 /**
  * Shared test fixtures. Specs ask for page objects and seeded data by name, so they don't build
  * them by hand. Anything a test creates is removed in teardown, including when the test fails.
  */
-export const test = base.extend<PageObjects & Helpers>({
+export const test = base.extend<PageObjects & Helpers & AutoFixtures, WorkerFixtures>({
+  sessionHolder: [
+    async ({}, use) => {
+      await use(new SessionHolder());
+    },
+    { scope: "worker" },
+  ],
+
+  signedInSession: [
+    async ({ context, sessionHolder }, use) => {
+      const isSignedIn = refreshTokenOf(await context.cookies()) !== undefined;
+      if (!isSignedIn || !hasCredentials()) {
+        await use();
+        return;
+      }
+
+      const session = await sessionHolder.rotate();
+      const injected = refreshTokenOf(session.cookies);
+      await context.clearCookies();
+      await context.addCookies(session.cookies);
+
+      await use();
+
+      const afterTest = await context.cookies();
+      const refreshed = refreshTokenOf(afterTest);
+      if (refreshed && refreshed !== injected) {
+        sessionHolder.adopt(afterTest);
+      }
+    },
+    { auto: true },
+  ],
+
   loginPage: async ({ page }, use) => use(new LoginPage(page)),
   startChoice: async ({ page }, use) => use(new StartChoiceModal(page)),
   appHeader: async ({ page }, use) => use(new AppHeader(page)),
@@ -44,8 +91,9 @@ export const test = base.extend<PageObjects & Helpers>({
   contextLibrary: async ({ page }, use) => use(new ContextLibraryPanel(page)),
   momPage: async ({ page }, use) => use(new MomAssistantPage(page)),
 
-  api: async ({}, use) => {
-    const context = await authenticatedApi();
+  api: async ({ sessionHolder }, use) => {
+    // The signedInSession fixture has already rotated the session for this test, so this is the fresh one.
+    const context = await authenticatedApi(await sessionHolder.current());
     await use(new BackendApi(context));
     await context.dispose();
   },

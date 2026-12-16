@@ -130,8 +130,10 @@ test.describe("backend API: signed-in callers", () => {
       data: { name: uniqueName("Bad dates"), description: null, start_date: "2030-06-10", end_date: "2030-06-01" },
     });
 
+    // The date rule runs as a schema validator, so FastAPI returns its list form with the message.
     expect(response.status()).toBe(422);
-    expect(((await response.json()) as ApiErrorBody).detail).toMatchObject({ code: "INVALID_DATE_RANGE" });
+    const detail = ((await response.json()) as ApiErrorBody).detail;
+    expect(Array.isArray(detail) && detail.some((item) => item.msg.includes("End date cannot be before the start date"))).toBe(true);
   });
 
   test("a project with an empty name is rejected with 422", async ({ api }) => {

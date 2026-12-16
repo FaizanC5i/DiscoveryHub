@@ -1,6 +1,7 @@
 import { request, type APIRequestContext } from "@playwright/test";
-import { AUTH_STATE_PATH, env } from "./env";
+import { env } from "./env";
 import { QA_PREFIX } from "../utils/names";
+import type { SessionState } from "./session";
 
 /** Shape of a project as returned by GET/POST /api/projects (see types/project.ts). */
 export interface ProjectRecord {
@@ -28,8 +29,8 @@ export type ApiErrorBody = {
  * Creates an API client that sends the signed-in session cookies, the same way the browser does.
  * Used for test-data seeding, API assertions and cleanup. Every call hits the real backend.
  */
-export async function authenticatedApi(): Promise<APIRequestContext> {
-  return request.newContext({ baseURL: env.apiURL, storageState: AUTH_STATE_PATH });
+export async function authenticatedApi(session: SessionState): Promise<APIRequestContext> {
+  return request.newContext({ baseURL: env.apiURL, storageState: session });
 }
 
 /** Creates an API client with no session cookies, for checking what anonymous callers receive. */

@@ -168,8 +168,9 @@ Import `test` and `expect` from `tests/fixtures` in specs, not from `@playwright
 
 ### 5.3 Authentication
 
-- `auth.setup.ts` is a Playwright **setup project**. It logs in once through the real form and writes the session cookies to `playwright/.auth/user.json`.
-- Signed-in specs use that file (`test.use({ storageState })`), so they do not log in again.
+- `auth.setup.ts` is a Playwright **setup project**. It logs in once through the real form and writes the session cookies to `playwright/.auth/user.json`. That file is only a starting point.
+- **Refresh tokens are single-use.** If two places send the same refresh token, the backend treats the second as theft and revokes every session of the user, which makes later tests fail with 401 and land on the login page. So no two places share one token chain.
+- Each Playwright **worker** logs in once through the API (`helpers/session.ts`) and keeps its own session. Before every signed-in test, the `signedInSession` fixture rotates that session and gives the browser the new cookies. When the page refreshed the session itself during the test, its cookies are taken back afterwards, so the worker's copy stays current.
 - Tests that sign out, or force a token refresh, log in on their own in a fresh context. This keeps them from revoking the session shared by the other tests.
 - Credentials are read from environment variables only. Nothing is hard-coded.
 
@@ -341,7 +342,9 @@ These are recorded for the team. They are not fixed in this change.
 
 ## 10. Remaining gaps and prerequisites
 
-- **Signed-in tests need a test account.** Until `TEST_EMAIL` and `TEST_PASSWORD` are set, 183 of the 242 test executions (83 tests on Chromium, 79 each on Firefox and WebKit, plus the setup step) are skipped with the credentials reason. Only 59 executions run without an account. See section 2.2.
+- **Signed-in tests need a test account.** Without `TEST_EMAIL` and `TEST_PASSWORD`, the signed-in tests are skipped with the credentials reason. See section 2.2.
+- **Last full run (all three browsers, with credentials, `TEST_RUN_AI=false`):** 236 passed, 0 failed, 6 skipped. The 6 skips are the AI-agent MOM tests (2 tests × 3 browsers), which need `TEST_RUN_AI=true`.
+- **Known open item:** the teardown step sometimes logs `REFRESH_REUSED` when it tries to use the stored session file. Its cleanup of leftover `[QA-AUTO]` projects is skipped in that case. Each test still removes the projects it creates.
 - **CI.** The only Playwright workflow is at `frontend/.github/workflows/playwright.yml`. GitHub reads workflows only from the repository-root `.github/`, so this file never runs. To run the suite in CI you also need a running backend, a database, and the test secrets stored as CI secrets.
 - **AI tests** run only with `TEST_RUN_AI=true`, and need the external Agent5i service.
 - **Accessibility scans, visual regression and performance budgets** are not part of this suite.

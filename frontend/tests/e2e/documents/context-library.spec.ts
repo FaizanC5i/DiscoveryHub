@@ -1,5 +1,6 @@
 import { expect, test } from "../../fixtures";
 import { AUTH_STATE_PATH, hasCredentials, MISSING_CREDENTIALS_REASON } from "../../helpers/env";
+import type { BackendApi } from "../../helpers/backend-api";
 import { recordWriteRequests } from "../../helpers/requests";
 import { uniqueName } from "../../utils/names";
 import {
@@ -11,7 +12,16 @@ import {
 } from "../../utils/files";
 
 const SOURCE_WRITE_URL = /\/api\/projects\/\d+\/sources/;
-const SAMPLE_TITLE = /project-notes/;
+
+/**
+ * Waits until the backend has saved the file. The UI shows a pending row while the upload request
+ * is still in flight, so that row alone does not mean the file is stored.
+ */
+async function expectSavedSource(api: BackendApi, projectId: number, filename: string): Promise<void> {
+  await expect
+    .poll(async () => (await api.listSources(projectId)).map((source) => source.original_filename), { timeout: 60_000 })
+    .toContain(filename);
+}
 
 test.describe("project documents and notes (context library)", () => {
   test.skip(!hasCredentials(), MISSING_CREDENTIALS_REASON);
@@ -29,14 +39,19 @@ test.describe("project documents and notes (context library)", () => {
   }) => {
     await contextLibrary.uploadFiles(SAMPLE_DOCUMENT_PATH);
 
+    // The file first appears as a pending row while the request is in flight. Wait until the
+    // backend has saved it, instead of trusting the pending row.
+    await expect
+      .poll(async () => (await api.listSources(seededProject.id)).map((source) => source.original_filename), {
+        timeout: 60_000,
+      })
+      .toContain("project-notes.md");
+
+    // Once saved, the file is in the project's sources, and its status badge shows the processing state.
     await contextLibrary.expectSourceVisible("project-notes");
-    // The status badge changes as the backend processes the file (Processing, Uploaded, Processed or Failed).
     await expect(contextLibrary.source("project-notes").first()).toContainText(
       /Processing|Uploaded|Processed|Failed/,
     );
-
-    const sources = await api.listSources(seededProject.id);
-    expect(sources.some((source) => source.original_filename === "project-notes.md")).toBe(true);
   });
 
   test("an unsupported file type is refused and never sent to the backend", async ({
@@ -73,11 +88,14 @@ test.describe("project documents and notes (context library)", () => {
   });
 
   test("a mixed selection uploads the valid file and refuses the invalid one", async ({
+    seededProject,
     contextLibrary,
+    api,
   }) => {
     await contextLibrary.uploadFiles([unsupportedFile(), sampleDocumentPayload()]);
 
     await expect(contextLibrary.alert).toContainText("malware-sample.exe is not a supported file type.");
+    await expectSavedSource(api, seededProject.id, "project-notes.md");
     await contextLibrary.expectSourceVisible("project-notes");
   });
 
@@ -87,6 +105,7 @@ test.describe("project documents and notes (context library)", () => {
     api,
   }) => {
     await contextLibrary.uploadFiles(SAMPLE_DOCUMENT_PATH);
+    await expectSavedSource(api, seededProject.id, "project-notes.md");
     await contextLibrary.expectSourceVisible("project-notes");
 
     await contextLibrary.source("project-notes").first().getByRole("button", { name: "Remove", exact: true }).click();
@@ -97,9 +116,12 @@ test.describe("project documents and notes (context library)", () => {
   });
 
   test("search narrows the sources by title and an unmatched query shows none", async ({
+    seededProject,
     contextLibrary,
+    api,
   }) => {
     await contextLibrary.uploadFiles(SAMPLE_DOCUMENT_PATH);
+    await expectSavedSource(api, seededProject.id, "project-notes.md");
     await contextLibrary.expectSourceVisible("project-notes");
 
     await contextLibrary.searchInput.fill("project-notes");

@@ -71,7 +71,10 @@ test.describe("signed-in navigation", () => {
     await dashboardPage.goto();
     await dashboardPage.quickAccessLink("Exports").click();
 
-    await expect(page.getByText("This page could not be found.")).toHaveCount(0);
+    // Wait for the navigation to finish before judging the page, otherwise the check runs too early.
+    await expect(page).toHaveURL(/\/exports$/);
+    // Regex, not exact text: WebKit's text extraction joins "404" and the message without a space.
+    await expect(page.getByText(/could not be found/i)).toHaveCount(0);
   });
 
   test("project tabs switch between Overview, Discovery Hub and Artifact Studio", async ({
