@@ -46,7 +46,7 @@ STALE_CLAIM_SECONDS = 1800
 
 DEFINITION_FIELDS = (
     "id", "code", "name", "description", "question", "why_it_matters", "priority",
-    "readiness_required_count", "feeds_details", "sort_order", "is_active",
+    "readiness_required_count", "feeds_details", "expected_output_format", "sort_order", "is_active",
 )
 
 

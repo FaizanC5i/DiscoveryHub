@@ -5,6 +5,8 @@
  * Use the shared API client (lib/api/client) like the other services. Keep the return types the same.
  */
 import type { PillarId } from "@/features/discovery/types/discovery.types";
+import { uploadSource } from "@/features/context/services/contextService";
+import { validateUploadFile } from "@/features/context/utils/fileValidation";
 import { placeholderDataDiscovery } from "../data/data-discovery-data";
 import { placeholderUserDiscovery } from "../data/placeholder-data";
 import { placeholderTechDiscovery } from "../data/tech-discovery-data";
@@ -25,9 +27,9 @@ export async function getPillarDiscovery(projectId: string, pillarId: PillarId):
 }
 
 /**
- * Upload a file for one phase artifact. Returns the updated artifact and the new library source.
- * Backend: POST /api/projects/{projectId}/discovery/{pillarId}/phases/{phaseId}/artifacts/{artifactId}
- *          (multipart/form-data, field "file")
+ * Upload a file for one phase artifact. The file goes through the Context Library upload, so the
+ * server extracts and maps it exactly like a file added from the library. The artifact shows the
+ * file as a pill and the library lists it.
  */
 export async function uploadPhaseArtifact(
   projectId: string,
@@ -37,20 +39,24 @@ export async function uploadPhaseArtifact(
   file: File,
   uploadedBy: string,
 ): Promise<{ artifact: PhaseArtifact; source: RelevantSource }> {
-  // PLACEHOLDER: replace with the API call.
-  void projectId;
+  const problem = validateUploadFile(file);
+  if (problem) throw new Error(problem);
+
+  const saved = await uploadSource(Number(projectId), file);
+  const processing = saved.processing_status === "processing" || saved.mapping_pending;
+
   return {
     artifact: {
       ...artifact,
       status: "uploaded",
-      file: { name: file.name, meta: "uploaded just now · processing" },
+      file: { name: file.name, meta: processing ? "Processing" : "Uploaded" },
     },
     source: {
-      id: `new-${Date.now()}`,
-      title: file.name,
+      id: String(saved.id),
+      title: saved.title || file.name,
       pillars: [pillarId],
       phaseName: phase.name,
-      status: "Processing",
+      status: processing ? "Processing" : "Uploaded",
       createdBy: uploadedBy,
     },
   };

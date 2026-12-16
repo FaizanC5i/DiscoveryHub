@@ -1,10 +1,18 @@
-import { Spinner } from "@/components/ui/Spinner";
+import { Skeleton } from "@/components/ui/Skeleton";
 
-/** Centred spinner for a whole page while its data loads. Announced to screen readers. */
+/**
+ * Whole-page loading state (Design System v2, "Skeleton"): the label and shimmer blocks, centred.
+ * Used while a route or the session loads. The shimmer stops under reduced motion.
+ */
 export function FullPageLoader({ label = "Loading" }: { label?: string }) {
   return (
-    <div className="flex min-h-dvh items-center justify-center">
-      <Spinner label={label} className="size-6 text-icon" />
+    <div role="status" aria-label={label} className="flex min-h-dvh items-center justify-center px-6">
+      <div className="flex w-full max-w-sm flex-col gap-3">
+        <p className="m-0 text-body-small text-fg-muted">{label}…</p>
+        <Skeleton className="h-5 w-3/4" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-2/3" />
+      </div>
     </div>
   );
 }

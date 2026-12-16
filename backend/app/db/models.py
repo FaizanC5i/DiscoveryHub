@@ -301,6 +301,8 @@ class DiscoveryCheckpoint(Base):
     readiness_required_count: Mapped[int] = mapped_column(Integer, nullable=False)
     feeds_details: Mapped[str | None] = mapped_column(NVARCHAR(255), nullable=True)
     config_json: Mapped[str | None] = mapped_column(NVARCHAR(length="max"), nullable=True)
+    # The structure the written answer should follow, e.g. the sitemap hierarchy for USR-20.
+    expected_output_format: Mapped[str | None] = mapped_column(NVARCHAR(length="max"), nullable=True)
     sort_order: Mapped[int] = mapped_column(Integer, nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("1"))
 

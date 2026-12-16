@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { PageSubNav } from "@/components/navigation/PageSubNav";
 import { PageError, PageLoading } from "@/features/discovery/components/PageStatus";
+import { GeneratingPlaceholder } from "@/features/project-overview/components/GeneratingPlaceholder";
 import { cardClass } from "@/features/discovery/utils/class-names";
 import { documentParentHref, projectDocumentDefinition } from "../config/document-types";
 import { useProjectDocument } from "../hooks/useProjectDocument";
@@ -114,7 +115,7 @@ export function ProjectDocumentView({ projectId, documentSlug }: ProjectDocument
           )}
 
           {document.status === "GENERATING" && document.content === null ? (
-            <PageLoading label={`The ${definition.agentName} is writing the document…`} />
+            <GeneratingPlaceholder label={`The ${definition.agentName} is writing the document…`} />
           ) : (
             <ProjectDocumentEditor
               markdown={draft}

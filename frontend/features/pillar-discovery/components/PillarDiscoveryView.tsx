@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Alert } from "@/components/ui/Alert";
 import { ContextLibraryWorkspace } from "@/features/context/components/ContextLibraryWorkspace";
 import { ContextLibraryVisibilityProvider } from "@/features/context/hooks/useContextLibraryVisibility";
 import type { Source } from "@/features/context/types/source";
@@ -25,7 +26,7 @@ interface PillarDiscoveryViewProps {
 
 /** Full-screen pillar page (User, Tech and Data Discovery). Uses the same context library as the other project pages. */
 export function PillarDiscoveryView({ projectId, pillarId, sources }: PillarDiscoveryViewProps) {
-  const { pillar, error, retry, uploadArtifact } = usePillarDiscovery(projectId, pillarId);
+  const { pillar, error, retry, uploadArtifact, uploadError } = usePillarDiscovery(projectId, pillarId);
   // The AI generation state of the Solution Architecture and Data Model cards (CTA, pill, status).
   const documents = useProjectDocumentStates(projectId);
   // undefined = not chosen yet, so the pillar's first phase starts expanded (as in the design).
@@ -70,6 +71,8 @@ export function PillarDiscoveryView({ projectId, pillarId, sources }: PillarDisc
                 onGetHelp={showPhase}
               />
             )}
+
+            {uploadError ? <Alert>{uploadError}</Alert> : null}
 
             <GuidedDesignThinking
               guide={pillar.guide}

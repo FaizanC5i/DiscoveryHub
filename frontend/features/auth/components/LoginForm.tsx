@@ -144,7 +144,11 @@ export function LoginForm() {
       </div>
       <StartChoiceModal
         open={startOpen}
-        onDiscover={() => router.push(ROUTES.dashboard)}
+        onDiscover={() => {
+          // Close the modal before leaving: an open modal dialog blocks clicks on the next screen.
+          setStartOpen(false);
+          router.push(ROUTES.dashboard);
+        }}
         onClose={() => setStartOpen(false)}
       />
     </>

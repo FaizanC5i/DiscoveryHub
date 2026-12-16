@@ -19,6 +19,9 @@ import { handleSessionError, sessionHeaders } from "@/lib/api/serverSession";
 
 
 
+/** The most projects one list request returns (the backend caps the limit at this value). */
+export const PROJECT_LIST_MAX = 50;
+
 /** The signed-in user's most recently updated projects. */
 export async function listRecentProjects(limit: number): Promise<Project[]> {
   try {

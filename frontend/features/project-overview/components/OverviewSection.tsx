@@ -18,12 +18,13 @@ export function OverviewSection({ title, badge, action, className, onOpen, child
       onClick={onOpen}
       className={cn("flex flex-col gap-4 p-6", onOpen && "cursor-pointer hover:border-border-brand-strong", className)}
     >
-      <header className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
-          <h2 className="text-title-small font-semibold text-fg">{title}</h2>
-          {badge}
+      {/* Wraps on narrow cards: the title and badge take the free space, the action keeps its size. */}
+      <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+          <h2 className="min-w-0 text-title-small font-semibold text-fg">{title}</h2>
+          {badge ? <div className="min-w-0 max-w-full">{badge}</div> : null}
         </div>
-        {action}
+        {action ? <div className="shrink-0">{action}</div> : null}
       </header>
       {children}
     </Card>

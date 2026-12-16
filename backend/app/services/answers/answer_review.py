@@ -26,9 +26,11 @@ from app.db.models import (
     CheckpointArtifactSuggestion,
     ContextSource,
     ProjectCheckpointAnswer,
+    ProjectDocument,
     ProposalEvidence,
 )
 from app.services.answers.agent_specs import USER_SPEC, AgentSpec
+from app.services.document_types import DOCUMENT_TYPES
 from app.services.answers.answer_pipeline import is_running
 from app.services.answers.common import ReviewError, answer_summary, latest_version_number, require_owner
 from app.services.answers.user_context import (
@@ -202,6 +204,7 @@ def build_overview(db: Session, project_id: int, spec: AgentSpec = USER_SPEC) ->
     answers = current_answers(db, project_id, {cp.id for cp in defs})
     pending_views = _proposal_views(db, _pending_proposals(db, project_id))
     suggestions = _suggested_artifacts(db, {cp.id for cp in defs})
+    details = _artifact_details(db, project_id, {name for names in suggestions.values() for name in names})
 
     cards = []
     for cp in defs:
@@ -219,6 +222,7 @@ def build_overview(db: Session, project_id: int, spec: AgentSpec = USER_SPEC) ->
             "evidence": items,
             "pending_proposal": pending_views.get(cp.id),
             "suggested_artifacts": suggestions.get(cp.id, []),
+            "suggested_artifact_details": [details[name] for name in suggestions.get(cp.id, [])],
         })
 
     return {
@@ -263,6 +267,50 @@ def _suggested_artifacts(db: Session, checkpoint_ids: set[int]) -> dict[int, lis
     for checkpoint_id, artifact_name in rows:
         grouped[checkpoint_id].append(artifact_name)
     return dict(grouped)
+
+
+# One line per suggested artifact, shown in the checkpoint side panel. Names without an entry show no description.
+ARTIFACT_DESCRIPTIONS = {
+    "Solution Architecture Document": "Components, integrations, data flows and deployment, written from the approved discovery answers.",
+    "Data Model / ER Diagram": "Business entities, their attributes and relationships, written from the approved discovery answers.",
+    "Sitemap": "The application's screens as a hierarchy: each section, the pages under it, and the sub-pages within them.",
+}
+
+# Labels for the project document states (the same wording the document pages use).
+DOCUMENT_STATUS_LABELS = {
+    "NOT_STARTED": "Not started",
+    "GENERATING": "Generating",
+    "GENERATED": "Generated",
+    "DRAFT": "Draft",
+    "APPROVED": "Approved",
+    "ADDED_TO_CONTEXT_LIBRARY": "Added to Context Library",
+    "GENERATION_FAILED": "Generation failed",
+}
+
+
+def _artifact_details(db: Session, project_id: int, names: set[str]) -> dict[str, dict]:
+    """
+    What each suggested artifact is, for the side panel: its description, the project's status for it,
+    and the document slug when the artifact has a workspace (so the panel can link to it).
+    Artifacts without a workspace have no status yet; they are listed for reference only.
+    """
+    by_title = {document.title: document for document in DOCUMENT_TYPES.values()}
+    documents = {
+        row.document_type: row.status
+        for row in db.scalars(select(ProjectDocument).where(ProjectDocument.project_id == project_id))
+    }
+    details: dict[str, dict] = {}
+    for name in names:
+        document = by_title.get(name)
+        status = documents.get(document.code, "NOT_STARTED") if document else None
+        details[name] = {
+            "name": name,
+            "description": ARTIFACT_DESCRIPTIONS.get(name, ""),
+            "slug": document.slug if document else None,
+            "status": status,
+            "status_label": DOCUMENT_STATUS_LABELS.get(status, "Not started") if status else "No workspace yet",
+        }
+    return details
 
 
 def _pending_proposals(db: Session, project_id: int) -> dict[int, CheckpointAnswerProposal]:

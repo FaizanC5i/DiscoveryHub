@@ -1,19 +1,23 @@
+import { Skeleton } from "@/components/ui/Skeleton";
 import { buttonClass } from "../utils/class-names";
 
 const wrapperClass =
   "flex flex-col items-center justify-center gap-(--space-4) py-(--space-10) px-(--space-7) text-center";
 
-/** Full-page loading message while data is fetched. */
+/**
+ * Loading state while data is fetched (Design System v2, "Skeleton"): token-driven shimmer blocks
+ * that hold the page's shape, with the label above them. The shimmer stops under reduced motion.
+ */
 export function PageLoading({ label }: { label: string }) {
   return (
-    <div role="status" aria-live="polite" className={wrapperClass}>
-      <span
-        aria-hidden="true"
-        className="size-(--space-10) animate-spin rounded-full border-4 border-(--color-bg-default-disabled) border-t-(--color-primary-default)"
-      />
-      <p className="m-0 text-(length:--font-size-body-large) leading-(--line-height-body-large) text-(--color-text-default-subtle)">
+    <div role="status" aria-live="polite" aria-label={label} className="mx-auto flex w-full max-w-xl flex-col gap-(--space-3) py-(--space-10) px-(--space-7)">
+      <p className="m-0 text-(length:--font-size-body-small) leading-(--line-height-body-small) text-(--color-text-default-subtle)">
         {label}
       </p>
+      <Skeleton className="h-6 w-1/2" />
+      <Skeleton className="h-4 w-full" />
+      <Skeleton className="h-4 w-5/6" />
+      <Skeleton className="h-4 w-2/3" />
     </div>
   );
 }

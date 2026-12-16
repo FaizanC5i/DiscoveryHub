@@ -242,6 +242,17 @@ export function UserDiscoveryChecklist({
                     ))}
                   </div>
 
+                  {(card.suggested_artifact_details ?? []).length > 0 ? (
+                    <div className="flex flex-wrap items-center gap-2 text-caption text-fg-muted">
+                      <span>Artifacts:</span>
+                      {(card.suggested_artifact_details ?? []).map((artifact) => (
+                        <Badge key={artifact.name} tone="brand" className="rounded-full px-2.5">
+                          {artifact.name}
+                        </Badge>
+                      ))}
+                    </div>
+                  ) : null}
+
                   <div className="mt-auto flex flex-wrap items-center justify-end gap-4 border-t border-border-disabled pt-4">
                     <Button variant="brand" size="sm" onClick={() => openQuestion(card)}>
                       {card.pending_proposal ? "Review" : approved ? "View answer" : "Answer"}

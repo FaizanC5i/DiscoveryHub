@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { DeleteProjectButton } from "@/features/projects/components/DeleteProjectButton";
 import { EditProjectButton } from "@/features/projects/components/EditProjectButton";
@@ -28,9 +27,6 @@ export function ProjectSummaryCard({ project }: ProjectSummaryCardProps) {
         </div>
 
         <div className="flex shrink-0 gap-3">
-          <Button variant="outline" disabled title="Yet to be done">
-            Previous Artifacts
-          </Button>
           <EditProjectButton project={project} />
           <DeleteProjectButton project={project} />
         </div>

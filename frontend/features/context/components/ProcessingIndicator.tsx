@@ -29,7 +29,7 @@ export function AnalyzingIndicator({ className }: { className?: string }) {
           {[0, 1, 2].map((dot) => (
             <span
               key={dot}
-              className="size-1.5 rounded-full bg-accent animate-bounce motion-reduce:animate-none"
+              className="size-1.5 rounded-full bg-signal animate-bounce motion-reduce:animate-none"
               style={{ animationDelay: `${dot * 150}ms` }}
             />
           ))}
@@ -48,8 +48,8 @@ export function ProcessingBadge({ label = "Processing" }: { label?: string }) {
       className="inline-flex shrink-0 items-center gap-2 rounded-chip bg-badge-brand-bg px-2 py-0.5 text-caption font-medium text-badge-brand-fg"
     >
       <span className="relative flex size-2">
-        <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-75 motion-reduce:animate-none" />
-        <span className="relative inline-flex size-2 rounded-full bg-accent" />
+        <span className="absolute inline-flex size-full animate-ping rounded-full bg-signal opacity-75 motion-reduce:animate-none" />
+        <span className="relative inline-flex size-2 rounded-full bg-signal" />
       </span>
       {label}
     </span>
@@ -60,7 +60,7 @@ export function ProcessingBadge({ label = "Processing" }: { label?: string }) {
 export function ShimmerBar({ className }: { className?: string }) {
   return (
     <div aria-hidden="true" className={cn("relative h-1 w-full overflow-hidden rounded-full bg-surface-disabled", className)}>
-      <div className="absolute inset-y-0 left-0 w-1/3 rounded-full bg-linear-to-r from-transparent via-accent to-transparent animate-context-shimmer motion-reduce:animate-none" />
+      <div className="absolute inset-y-0 left-0 w-1/3 rounded-full bg-linear-to-r from-transparent via-signal to-transparent animate-context-shimmer motion-reduce:animate-none" />
     </div>
   );
 }

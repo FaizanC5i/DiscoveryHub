@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef } from "react";
 import { FileTextIcon } from "@/components/icons";
 import { Badge, type BadgeTone } from "@/components/ui/Badge";
+import { ACCEPT_ATTRIBUTE } from "@/features/context/utils/fileValidation";
 import { cn } from "@/lib/cn";
 import { CTA_LABEL, type GenerationState, SECTION_STATUS_LABEL } from "@/features/project-documents/utils/generation-state";
 import type { PhaseArtifact, PhaseArtifactStatus } from "../types/pillar-discovery.types";
@@ -14,8 +15,6 @@ const STATUS: Record<PhaseArtifactStatus, { label: string; tone: BadgeTone }> = 
   draft: { label: "Draft", tone: "brand" },
   "not-started": { label: "Not started", tone: "neutral" },
 };
-
-const ACCEPT = ".txt,.md,.docx,.pdf,.xlsx,.pptx,image/*";
 
 /** Section status colours for AI-generated artifacts (the same states the side panel shows). */
 const GENERATION_TONE: Record<GenerationState, BadgeTone> = {
@@ -90,12 +89,15 @@ export function PhaseArtifactCard({ artifact, position, count, onUpload, createH
       <p className="text-body-small text-fg">Informs {artifact.informs.join(", ")}</p>
 
       {artifact.file ? (
-        <div className="flex items-start gap-3 rounded-control border border-border-disabled bg-surface p-3">
-          <FileTextIcon className="mt-0.5 size-4 shrink-0 text-fg-brand" />
-          <div className="min-w-0">
-            <p className="truncate text-body-medium font-semibold text-fg">{artifact.file.name}</p>
-            <p className="text-caption text-fg-muted">{artifact.file.meta}</p>
-          </div>
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <span
+            title={artifact.file.name}
+            className="inline-flex max-w-full items-center gap-2 rounded-full border border-border-brand bg-surface-brand-subtle py-1.5 pl-3 pr-3.5 text-body-small text-fg"
+          >
+            <FileTextIcon className="size-4 shrink-0 text-fg-brand" />
+            <span className="min-w-0 truncate font-semibold">{artifact.file.name}</span>
+            <span className="shrink-0 text-caption text-fg-muted">{artifact.file.meta}</span>
+          </span>
         </div>
       ) : null}
 
@@ -122,7 +124,7 @@ export function PhaseArtifactCard({ artifact, position, count, onUpload, createH
             ref={fileInput}
             type="file"
             hidden
-            accept={ACCEPT}
+            accept={ACCEPT_ATTRIBUTE}
             aria-label={`Upload a file for ${artifact.title}`}
             onChange={(e) => {
               const file = e.target.files?.[0];

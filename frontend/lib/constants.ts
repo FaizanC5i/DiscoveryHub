@@ -15,6 +15,8 @@ export const ROUTES = {
   forgotPassword: "/forgot-password",
   resetPassword: "/reset-password",
   dashboard: "/dashboard",
+  /** Every project of the signed-in user. */
+  projects: "/projects",
   exports: "/exports",
   momAssistant: "/mom-assistant",
   /** Project overview page. Accepts the numeric project id from the API. */
