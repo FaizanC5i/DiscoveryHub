@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { InlineLoading } from "@/components/feedback/AgentActivity";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
@@ -80,7 +81,7 @@ export function NoteDetailDialog({ projectId, sourceId, onClose }: NoteDetailDia
 
   return (
     <Modal open onClose={onClose} title={title} dismissible={!isRemoving}>
-      {load.status === "loading" ? <p className="text-body-small text-fg-muted">Loading note...</p> : null}
+      {load.status === "loading" ? <InlineLoading label="Loading note…" /> : null}
       {load.status === "error" ? (
         <Alert>This note could not be loaded. It may have been removed.</Alert>
       ) : null}

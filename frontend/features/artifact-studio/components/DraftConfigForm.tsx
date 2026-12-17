@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Spinner } from "@/components/ui/Spinner";
 import { ArrowRightIcon } from "@/features/discovery/components/icons";
 import { badgeClass, buttonClass, cardClass } from "@/features/discovery/utils/class-names";
 import { generateArtifactDraft } from "../services/artifact-studio.service";
@@ -113,6 +114,7 @@ export function DraftConfigForm({ projectId, projectName, artifact, audiences, r
           disabled={isGenerating}
           className={`${buttonClass.primary} px-(--space-5) py-(--space-3) disabled:cursor-wait disabled:opacity-70`}
         >
+          {isGenerating ? <Spinner className="size-4" /> : null}
           Generate {artifact.name}
           <ArrowRightIcon />
         </button>

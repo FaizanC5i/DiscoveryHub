@@ -9,7 +9,7 @@ interface LandingHeroProps {
 /** Left side of the landing page: headline, description and "Get Started". The brand sits in the page header. */
 export function LandingHero({ onEnter, enterButtonRef }: LandingHeroProps) {
   return (
-    <section className="dhl-hero" aria-label="Discovery Hub introduction">
+    <section className="dhl-hero" aria-label="Discovery & Build Hub introduction">
       <div className="dhl-hero__copy">
         <p className="dhl-hero__eyebrow">One intelligent workspace</p>
         <h1>

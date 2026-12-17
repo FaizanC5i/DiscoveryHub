@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Spinner } from "@/components/ui/Spinner";
 import { InfoIcon } from "@/features/discovery/components/icons";
 import { buttonClass } from "@/features/discovery/utils/class-names";
 import type { ClarificationAnswer } from "../types/artifact-studio.types";
@@ -164,6 +165,7 @@ export function ClarifyDialog({
             disabled={isSending || isPreparing || !hasAnswer}
             className={`${buttonClass.primary} px-(--space-5) py-(--space-3) disabled:cursor-not-allowed disabled:opacity-50`}
           >
+            {isSending ? <Spinner className="mr-2 size-4" /> : null}
             {isSending ? "Regenerating…" : "Submit & Regenerate"}
           </button>
         </div>

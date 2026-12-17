@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { PageSubNav } from "@/components/navigation/PageSubNav";
+import { Spinner } from "@/components/ui/Spinner";
 import { PageError, PageLoading } from "@/features/discovery/components/PageStatus";
 import { badgeClass, cardClass } from "@/features/discovery/utils/class-names";
 import {
@@ -169,7 +170,7 @@ export function DraftEditorView({ projectId, artifactSlug }: DraftEditorViewProp
               <div className="mb-(--space-6) flex flex-wrap items-center justify-between gap-(--space-3) rounded-(--radius-md) border border-(--color-border-default-disabled) bg-(--color-bg-default-secondary) px-(--space-4) py-(--space-3)">
                 <p className="m-0 font-(family-name:--font-family-secondary) text-(length:--font-size-body-medium) leading-(--line-height-body-medium)">
                   {draft.status === "Generating"
-                    ? "The agent is updating this draft…"
+                    ? <><Spinner className="mr-2 inline size-4 align-[-3px] text-signal" />The agent is updating this draft…</>
                     : draft.isOutdated
                       ? `${draft.newAnswerCount ?? 0} answer${draft.newAnswerCount === 1 ? " was" : "s were"} approved since this draft was generated. Refresh to include ${draft.newAnswerCount === 1 ? "it" : "them"}.`
                       : "This draft uses all approved answers."}
@@ -180,6 +181,7 @@ export function DraftEditorView({ projectId, artifactSlug }: DraftEditorViewProp
                   disabled={isRefreshing || draft.status === "Generating"}
                   className="inline-flex cursor-pointer items-center rounded-(--radius-md) border border-transparent bg-(--color-bg-brand-primary) px-(--space-4) py-(--space-2) text-(length:--font-size-body-medium) leading-(--line-height-body-medium) font-semibold text-(--color-text-default-inverse) hover:bg-(--color-bg-brand-secondary) disabled:cursor-not-allowed disabled:opacity-60"
                 >
+                  {isRefreshing ? <Spinner className="mr-2 size-4" /> : null}
                   {isRefreshing ? "Refreshing…" : "Refresh"}
                 </button>
                 {refreshError && (

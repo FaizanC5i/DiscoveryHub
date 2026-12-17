@@ -1,3 +1,4 @@
+import { Spinner } from "@/components/ui/Spinner";
 import { buttonClass, cardClass } from "@/features/discovery/utils/class-names";
 import type { DocumentFormat, ProjectDocument } from "../types/project-document.types";
 import type { PendingAction } from "../hooks/useProjectDocument";
@@ -149,6 +150,7 @@ export function ProjectDocumentSidebar({
             disabled={!actions.canDownload || downloading !== null}
             className={actionClass.subtle}
           >
+            {downloading === format ? <Spinner className="mr-2 inline size-4" /> : null}
             {downloading === format ? "Preparing…" : label}
           </button>
         ))}

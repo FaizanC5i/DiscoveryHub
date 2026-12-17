@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
 const CURRENT_PLATFORM = "discovery" as const;
 
 /**
- * Header control that shows the current platform and lists the others. Discovery Platform is this
+ * Header control that shows the current platform and lists the others. DiscoveryHub is this
  * app; Build Platform opens the Build app at BUILD_PLATFORM_URL.
  */
 export function PlatformSwitcher() {
@@ -33,7 +33,7 @@ export function PlatformSwitcher() {
     };
   }, [open]);
 
-  const currentLabel = CURRENT_PLATFORM === "discovery" ? "Discovery Platform" : "Build Platform";
+  const currentLabel = CURRENT_PLATFORM === "discovery" ? "DiscoveryHub" : "Build Platform";
 
   return (
     <div ref={rootRef} className="relative">
@@ -71,7 +71,7 @@ export function PlatformSwitcher() {
               CURRENT_PLATFORM === "discovery" ? "bg-surface-brand-subtle" : "hover:bg-surface-muted",
             )}
           >
-            Discovery Platform
+            DiscoveryHub
           </Link>
           {BUILD_PLATFORM_URL ? (
             <a

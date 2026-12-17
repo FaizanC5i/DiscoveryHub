@@ -66,7 +66,7 @@ export function WorkspaceIllustration({ signIn }: { signIn: boolean }) {
 
         <div className="dhl-status-pill dhl-status-pill--knowledge">
           <i />
-          Discovery Hub
+          Discovery &amp; Build Hub
         </div>
         <div className="dhl-status-pill dhl-status-pill--insight">
           <i />

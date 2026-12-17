@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ChecklistIcon, CloseIcon } from "@/components/icons";
+import { InlineLoading } from "@/components/feedback/AgentActivity";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { DiscoveryProgressCard } from "@/features/discovery/components/DiscoveryProgressCard";
@@ -117,7 +118,7 @@ export function ContextLibrary({ projectId, sources: serverSources, onHide }: Co
           }
         />
       ) : (
-        <p className="text-body-small text-fg-muted">Loading discovery…</p>
+        <InlineLoading label="Loading discovery…" />
       )}
 
       <ContextActions projectId={projectId} onAddNote={() => setIsNoteDialogOpen(true)} onSaved={addSaved} />

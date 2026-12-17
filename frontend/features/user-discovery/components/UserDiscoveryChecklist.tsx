@@ -5,7 +5,7 @@ import { ArrowRightIcon, CheckAllIcon, InfoIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { Spinner } from "@/components/ui/Spinner";
+import { AgentWorking, InlineLoading } from "@/components/feedback/AgentActivity";
 import { cn } from "@/lib/cn";
 import { useUserDiscovery } from "../hooks/useUserDiscovery";
 import type { DiscoveryPillarKey } from "../services/userDiscoveryService";
@@ -223,9 +223,9 @@ export function UserDiscoveryChecklist({
         </p>
       ) : null}
 
-      {ud.overview?.running ? <Spinner label={`Generating answers for the ${label} questions...`} /> : null}
+      {ud.overview?.running ? <AgentWorking label={`Generating answers for the ${label} questions…`} /> : null}
 
-      {!ud.overview ? <p className="text-body-small text-fg-muted">Loading...</p> : null}
+      {!ud.overview ? <InlineLoading label="Loading questions…" /> : null}
 
       {ud.overview && visible.length === 0 ? (
         <p className="rounded-card bg-success-subtle p-4 text-body-medium text-badge-success-fg">
