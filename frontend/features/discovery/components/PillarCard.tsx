@@ -46,7 +46,7 @@ function ProgressRing({ percent, label }: { percent: number; label: string }) {
       </svg>
       <span
         aria-hidden="true"
-        className={`absolute text-(length:--font-size-caption) leading-(--line-height-caption) font-semibold ${
+        className={`absolute text-caption font-semibold ${
           percent === 0 ? "text-(--color-text-default-subtle)" : "text-(--color-primary-default)"
         }`}
       >
@@ -77,10 +77,10 @@ export function PillarCard({ projectId, pillar, onOpenGap }: PillarCardProps) {
       <div className="flex min-w-0 flex-col gap-(--space-4)">
         <div className="flex items-start justify-between gap-(--space-3)">
           <div>
-            <h3 id={titleId} className="m-0 text-(length:--font-size-title-medium) leading-(--line-height-title-medium) font-semibold">
+            <h3 id={titleId} className="m-0 text-title-medium font-semibold">
               {pillar.name}
             </h3>
-            <p className="m-0 mt-(--space-1) font-(family-name:--font-family-secondary) text-(length:--font-size-body-medium) leading-(--line-height-body-medium) text-(--color-text-default-subtle)">
+            <p className="m-0 mt-(--space-1) font-(family-name:--font-family-secondary) text-body-medium text-(--color-text-default-subtle)">
               {pillar.description}
             </p>
           </div>
@@ -89,7 +89,7 @@ export function PillarCard({ projectId, pillar, onOpenGap }: PillarCardProps) {
 
         {pillar.gaps.length > 0 && (
           <div className="flex items-center justify-between">
-            <h4 className="m-0 uppercase text-(length:--font-size-caption) leading-(--line-height-caption) font-semibold text-(--color-text-default-subtle)">
+            <h4 className="m-0 uppercase text-caption font-semibold text-(--color-text-default-subtle)">
               What&apos;s missing ({pillar.gaps.length})
             </h4>
             {criticalCount > 0 && <span className={badgeClass.error}>{criticalCount} critical</span>}

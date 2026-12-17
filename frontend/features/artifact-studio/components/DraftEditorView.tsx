@@ -153,13 +153,13 @@ export function DraftEditorView({ projectId, artifactSlug }: DraftEditorViewProp
             <article className={`${cardClass} p-(--space-5) lg:p-(--space-7)`}>
               <header className="mb-(--space-6) border-b-2 border-(--color-neutral-400) pb-(--space-6)">
                 <img src="/brand/c5i-logo.png" alt="C5i Human • AI • Impact" className="mb-(--space-4) h-12 w-auto" />
-                <h1 className="m-0 text-(length:--font-size-heading-5) leading-(--line-height-heading-5) font-medium">
+                <h1 className="m-0 text-heading-5 font-medium">
                   {draft.title}
                 </h1>
-                <p className="m-0 mb-(--space-2) text-(length:--font-size-body-large) leading-(--line-height-body-large)">
+                <p className="m-0 mb-(--space-2) text-body-large ">
                   {isEditing ? "Editing…" : "✓ Saved"}
                 </p>
-                <p className="m-0 mb-(--space-3) font-(family-name:--font-family-secondary) text-(length:--font-size-body-medium) leading-(--line-height-body-medium) text-(--color-text-default-subtle)">
+                <p className="m-0 mb-(--space-3) font-(family-name:--font-family-secondary) text-body-medium text-(--color-text-default-subtle)">
                   {draft.description}
                 </p>
                 <span className={badgeClass.brand}>{draft.status}</span>
@@ -167,7 +167,7 @@ export function DraftEditorView({ projectId, artifactSlug }: DraftEditorViewProp
 
               {/* Refresh: use the answers approved since this draft was generated. */}
               <div className="mb-(--space-6) flex flex-wrap items-center justify-between gap-(--space-3) rounded-(--radius-md) border border-(--color-border-default-disabled) bg-(--color-bg-default-secondary) px-(--space-4) py-(--space-3)">
-                <p className="m-0 font-(family-name:--font-family-secondary) text-(length:--font-size-body-medium) leading-(--line-height-body-medium)">
+                <p className="m-0 font-(family-name:--font-family-secondary) text-body-medium ">
                   {draft.status === "Generating"
                     ? "The agent is updating this draft…"
                     : draft.isOutdated
@@ -178,12 +178,12 @@ export function DraftEditorView({ projectId, artifactSlug }: DraftEditorViewProp
                   type="button"
                   onClick={() => void handleRefresh()}
                   disabled={isRefreshing || draft.status === "Generating"}
-                  className="inline-flex cursor-pointer items-center rounded-(--radius-md) border border-transparent bg-(--color-bg-brand-primary) px-(--space-4) py-(--space-2) text-(length:--font-size-body-medium) leading-(--line-height-body-medium) font-semibold text-(--color-text-default-inverse) hover:bg-(--color-bg-brand-secondary) disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex cursor-pointer items-center rounded-(--radius-md) border border-transparent bg-(--color-bg-brand-primary) px-(--space-4) py-(--space-2) text-body-medium font-semibold text-(--color-text-default-inverse) hover:bg-(--color-bg-brand-secondary) disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isRefreshing ? "Refreshing…" : "Refresh"}
                 </button>
                 {refreshError && (
-                  <p role="alert" className="m-0 w-full text-(length:--font-size-body-small) leading-(--line-height-body-small) text-(--color-red-700)">
+                  <p role="alert" className="m-0 w-full text-body-small text-(--color-red-700)">
                     {refreshError}
                   </p>
                 )}

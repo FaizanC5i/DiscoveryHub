@@ -9,12 +9,12 @@ import type { ArtifactReadiness, ArtifactType } from "../types/artifact-studio.t
 import { GenerateConfirmDialog } from "./GenerateConfirmDialog";
 
 const labelClass =
-  "mb-(--space-2) flex items-center gap-(--space-2) text-(length:--font-size-body-medium) leading-(--line-height-body-medium) font-semibold text-(--color-text-default-secondary)";
+  "mb-(--space-2) flex items-center gap-(--space-2) text-body-medium font-semibold text-(--color-text-default-secondary)";
 
 const fieldClass =
   "w-full rounded-(--radius-md) border border-(--color-border-default-primary) bg-(--color-bg-default-primary) " +
-  "px-(--space-3) py-(--space-2) font-(family-name:--font-family-secondary) text-(length:--font-size-body-medium) " +
-  "leading-(--line-height-body-medium) text-(--color-text-default-primary) placeholder:text-(--color-text-default-subtle) " +
+  "px-(--space-3) py-(--space-2) font-(family-name:--font-family-secondary) text-body-medium " +
+  "text-(--color-text-default-primary) placeholder:text-(--color-text-default-subtle) " +
   "hover:border-(--color-border-brand-primary) focus-visible:outline-none focus-visible:border-(--color-border-brand-strong)";
 
 interface DraftConfigFormProps {
@@ -65,7 +65,7 @@ export function DraftConfigForm({ projectId, projectName, artifact, audiences, r
     <section aria-labelledby="configure-title" className={`${cardClass} flex flex-col gap-(--space-4) p-(--space-5)`}>
       <h2
         id="configure-title"
-        className="m-0 text-(length:--font-size-title-small) leading-(--line-height-title-small) font-semibold"
+        className="m-0 text-title-small font-semibold"
       >
         3. Configure the draft
       </h2>
@@ -101,7 +101,7 @@ export function DraftConfigForm({ projectId, projectName, artifact, audiences, r
           placeholder="For example, request intake and triage"
           className={fieldClass}
         />
-        <p className="m-0 mt-(--space-2) text-(length:--font-size-caption) leading-(--line-height-caption) text-(--color-text-default-subtle)">
+        <p className="m-0 mt-(--space-2) text-caption text-(--color-text-default-subtle)">
           Source selection does not raise the coverage score.
         </p>
       </div>
@@ -117,7 +117,7 @@ export function DraftConfigForm({ projectId, projectName, artifact, audiences, r
           <ArrowRightIcon />
         </button>
         {error && (
-          <p role="alert" className="m-0 mt-(--space-2) text-(length:--font-size-body-small) leading-(--line-height-body-small) text-(--color-red-700)">
+          <p role="alert" className="m-0 mt-(--space-2) text-body-small text-(--color-red-700)">
             {error}
           </p>
         )}

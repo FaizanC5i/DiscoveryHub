@@ -9,21 +9,21 @@ import { ClarifyDialog } from "./ClarifyDialog";
 
 const actionClass =
   "inline-flex cursor-pointer items-center rounded-(--radius-md) border border-(--color-border-default-disabled) " +
-  "bg-(--color-bg-default-primary) px-(--space-3) py-(--space-1) text-(length:--font-size-body-small) " +
-  "leading-(--line-height-body-small) font-medium text-(--color-text-brand-primary) hover:bg-(--color-bg-brand-subtle) " +
+  "bg-(--color-bg-default-primary) px-(--space-3) py-(--space-1) text-body-small " +
+  "font-medium text-(--color-text-brand-primary) hover:bg-(--color-bg-brand-subtle) " +
   "disabled:cursor-not-allowed disabled:opacity-50";
 
 const primaryClass =
   "inline-flex cursor-pointer items-center rounded-(--radius-md) border border-transparent bg-(--color-bg-brand-primary) " +
-  "px-(--space-4) py-(--space-2) text-(length:--font-size-body-medium) leading-(--line-height-body-medium) font-semibold " +
+  "px-(--space-4) py-(--space-2) text-body-medium font-semibold " +
   "text-(--color-text-default-inverse) hover:bg-(--color-bg-brand-secondary) disabled:cursor-not-allowed disabled:opacity-70";
 
 const fieldClass =
   "w-full rounded-(--radius-md) border border-(--color-border-default-primary) bg-(--color-bg-default-primary) p-(--space-3) " +
-  "font-(family-name:--font-family-secondary) text-(length:--font-size-body-medium) leading-(--line-height-body-medium) " +
+  "font-(family-name:--font-family-secondary) text-body-medium " +
   "focus-visible:outline-none focus-visible:border-(--color-border-brand-strong)";
 
-const noteClass = "m-0 text-(length:--font-size-body-small) leading-(--line-height-body-small)";
+const noteClass = "m-0 text-body-small ";
 
 interface DraftSectionContentProps {
   section: DraftSection;
@@ -133,7 +133,7 @@ export function DraftSectionContent({
         <div className="flex flex-wrap items-center gap-(--space-3)">
           <h2
             id={`section-${section.id}-title`}
-            className="m-0 text-(length:--font-size-title-medium) leading-(--line-height-title-medium) font-semibold"
+            className="m-0 text-title-medium font-semibold"
           >
             {sectionNumber(section.number)}&nbsp;&nbsp;{section.title}
           </h2>
@@ -203,7 +203,7 @@ export function DraftSectionContent({
           </>
         ) : (
           <div className="flex flex-col gap-(--space-1)">
-            <p className="m-0 text-(length:--font-size-body-large) leading-(--line-height-body-large) text-(--color-text-default-subtle)">
+            <p className="m-0 text-body-large text-(--color-text-default-subtle)">
               No context available.
             </p>
             <p className={`${noteClass} text-(--color-text-default-subtle)`}>

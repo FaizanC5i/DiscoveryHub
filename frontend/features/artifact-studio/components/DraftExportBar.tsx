@@ -30,18 +30,18 @@ export function DraftExportBar({ isClientReady, onExport }: DraftExportBarProps)
   }
 
   const checkboxLabel =
-    "flex cursor-pointer items-center gap-(--space-2) text-(length:--font-size-body-medium) leading-(--line-height-body-medium)";
+    "flex cursor-pointer items-center gap-(--space-2) text-body-medium ";
 
   return (
     <div className="sticky bottom-0 z-10 border-t border-(--color-border-default-disabled) bg-(--color-bg-default-primary) px-(--space-4) py-(--space-4) lg:px-(--space-7)">
       <div className="flex flex-wrap items-center justify-between gap-(--space-4)">
         <div className="flex flex-wrap items-center gap-(--space-5)">
-          <label className="flex items-center gap-(--space-3) text-(length:--font-size-body-medium) leading-(--line-height-body-medium) text-(--color-text-default-subtle)">
+          <label className="flex items-center gap-(--space-3) text-body-medium text-(--color-text-default-subtle)">
             Format
             <select
               value={format}
               onChange={(e) => setFormat(e.target.value as ExportFormat)}
-              className="rounded-(--radius-md) border border-(--color-border-default-disabled) bg-(--color-bg-default-primary) px-(--space-3) py-(--space-2) text-(length:--font-size-body-medium) leading-(--line-height-body-medium) text-(--color-text-default-primary) hover:border-(--color-border-brand-primary)"
+              className="rounded-(--radius-md) border border-(--color-border-default-disabled) bg-(--color-bg-default-primary) px-(--space-3) py-(--space-2) text-body-medium text-(--color-text-default-primary) hover:border-(--color-border-brand-primary)"
             >
               <option value="md">Markdown (.md)</option>
               <option value="docx">Word (.docx)</option>
@@ -79,7 +79,7 @@ export function DraftExportBar({ isClientReady, onExport }: DraftExportBarProps)
         </button>
       </div>
       {error && (
-        <p role="alert" className="m-0 mt-(--space-2) text-right text-(length:--font-size-body-small) leading-(--line-height-body-small) text-(--color-red-700)">
+        <p role="alert" className="m-0 mt-(--space-2) text-right text-body-small text-(--color-red-700)">
           {error}
         </p>
       )}

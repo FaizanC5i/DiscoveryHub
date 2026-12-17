@@ -14,7 +14,7 @@ export function PageLoading({ label }: { label: string }) {
     <div role="status" aria-live="polite" aria-label={label} className="mx-auto flex w-full max-w-xl flex-col gap-(--space-3) py-(--space-10) px-(--space-7)">
       <div className="flex items-center gap-2">
         <Spinner className="size-4 text-fg-muted" />
-        <p className="m-0 text-(length:--font-size-body-small) leading-(--line-height-body-small) text-(--color-text-default-subtle)">
+        <p className="m-0 text-body-small text-(--color-text-default-subtle)">
           {label}
         </p>
       </div>
@@ -30,10 +30,10 @@ export function PageLoading({ label }: { label: string }) {
 export function PageError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
     <div role="alert" className={wrapperClass}>
-      <p className="m-0 text-(length:--font-size-title-medium) leading-(--line-height-title-medium) font-semibold text-(--color-text-default-primary)">
+      <p className="m-0 text-title-medium font-semibold text-(--color-text-default-primary)">
         Something went wrong
       </p>
-      <p className="m-0 max-w-[60ch] text-(length:--font-size-body-medium) leading-(--line-height-body-medium) text-(--color-text-default-subtle)">
+      <p className="m-0 max-w-[60ch] text-body-medium text-(--color-text-default-subtle)">
         {message}
       </p>
       <button type="button" onClick={onRetry} className={buttonClass.primary}>

@@ -43,8 +43,8 @@ function formatDate(iso: string | null): string | null {
   return new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }
 
-const sectionTitleClass = "m-0 text-(length:--font-size-body-small) leading-(--line-height-body-small) font-semibold";
-const mutedClass = "m-0 text-(length:--font-size-body-small) leading-(--line-height-body-small) text-(--color-text-default-subtle)";
+const sectionTitleClass = "m-0 text-body-small font-semibold";
+const mutedClass = "m-0 text-body-small text-(--color-text-default-subtle)";
 
 /**
  * The side panel: status, the document's actions and the downloads. It sits beside the document

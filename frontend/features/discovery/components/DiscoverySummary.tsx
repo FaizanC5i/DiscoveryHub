@@ -19,7 +19,7 @@ export function DiscoverySummary({ projectId, stats, targetPercent }: DiscoveryS
       <div>
         <h2
           id="discovery-summary-title"
-          className="m-0 mb-(--space-4) text-(length:--font-size-heading-6) leading-(--line-height-heading-6) lg:text-(length:--font-size-heading-4) lg:leading-(--line-height-heading-4) font-semibold"
+          className="m-0 mb-(--space-4) text-heading-6 lg:text-heading-4 font-semibold"
         >
           Discovery is {stats.percent}% complete, with {stats.criticalGaps} areas identified for further review.
         </h2>
@@ -39,7 +39,7 @@ export function DiscoverySummary({ projectId, stats, targetPercent }: DiscoveryS
           </span>
         </div>
 
-        <p className="m-0 max-w-[72ch] font-(family-name:--font-family-secondary) text-(length:--font-size-body-large) leading-(--line-height-body-large) text-(--color-text-default-subtle)">
+        <p className="m-0 max-w-[72ch] font-(family-name:--font-family-secondary) text-body-large text-(--color-text-default-subtle)">
           {stats.noEvidence} checkpoints have no evidence yet and {stats.awaitingReview} have evidence waiting
           for your review. Reach {targetPercent}% with zero critical gaps for client-ready deliverables.
           <span
@@ -52,7 +52,7 @@ export function DiscoverySummary({ projectId, stats, targetPercent }: DiscoveryS
       </div>
 
       <div className="flex flex-col items-start lg:items-end gap-(--space-2)">
-        <p className="m-0 text-left lg:text-right text-(length:--font-size-caption) leading-(--line-height-caption) text-(--color-text-default-subtle)">
+        <p className="m-0 text-left lg:text-right text-caption text-(--color-text-default-subtle)">
           Opens the Artifact Studio.
           <br />
           {stats.criticalGaps} critical gaps stay open here.

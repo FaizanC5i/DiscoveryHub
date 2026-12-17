@@ -15,7 +15,7 @@ export function AvailableArtifacts({ projectId, artifacts, types }: AvailableArt
     <section aria-labelledby="available-artifacts-title" className={`${cardClass} p-(--space-5)`}>
       <h2
         id="available-artifacts-title"
-        className="m-0 mb-(--space-4) text-(length:--font-size-body-large) leading-(--line-height-body-large) font-semibold"
+        className="m-0 mb-(--space-4) text-body-large font-semibold"
       >
         Available artifacts
       </h2>
@@ -32,11 +32,11 @@ export function AvailableArtifacts({ projectId, artifacts, types }: AvailableArt
               className="flex items-center justify-between gap-(--space-3) rounded-(--radius-md) border border-(--color-border-default-disabled) bg-(--color-bg-brand-subtle)/40 p-(--space-3)"
             >
               <div className="min-w-0">
-                <p className="m-0 flex items-center gap-(--space-2) text-(length:--font-size-body-medium) leading-(--line-height-body-medium) font-semibold">
+                <p className="m-0 flex items-center gap-(--space-2) text-body-medium font-semibold">
                   {type.name}
                   {isDraft && <span className={badgeClass.brand}>Draft</span>}
                 </p>
-                <p className="m-0 text-(length:--font-size-caption) leading-(--line-height-caption) text-(--color-text-default-subtle)">
+                <p className="m-0 text-caption text-(--color-text-default-subtle)">
                   {type.description}
                 </p>
               </div>

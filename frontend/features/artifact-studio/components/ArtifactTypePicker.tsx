@@ -10,7 +10,7 @@ interface ArtifactTypePickerProps {
 export function ArtifactTypePicker({ types, selected, onSelect }: ArtifactTypePickerProps) {
   return (
     <fieldset className="m-0 border-0 p-0">
-      <legend className="mb-(--space-3) p-0 text-(length:--font-size-title-small) leading-(--line-height-title-small) font-semibold">
+      <legend className="mb-(--space-3) p-0 text-title-small font-semibold">
         1. Select artifact type
       </legend>
 
@@ -35,10 +35,10 @@ export function ArtifactTypePicker({ types, selected, onSelect }: ArtifactTypePi
                 className="mt-(--space-1) accent-(--color-primary-default)"
               />
               <span>
-                <span className="block text-(length:--font-size-body-medium) leading-(--line-height-body-medium) font-semibold">
+                <span className="block text-body-medium font-semibold">
                   {type.name}
                 </span>
-                <span className="block text-(length:--font-size-caption) leading-(--line-height-caption) text-(--color-text-default-subtle)">
+                <span className="block text-caption text-(--color-text-default-subtle)">
                   {type.description}
                 </span>
               </span>

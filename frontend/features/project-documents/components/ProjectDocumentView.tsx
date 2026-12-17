@@ -43,7 +43,7 @@ export function ProjectDocumentView({ projectId, documentSlug }: ProjectDocument
 
   if (!definition) {
     return (
-      <p role="alert" className="m-0 text-(length:--font-size-body-medium) text-(--color-text-default-subtle)">
+      <p role="alert" className="m-0 text-body-medium text-(--color-text-default-subtle)">
         This document does not exist.
       </p>
     );
@@ -90,13 +90,13 @@ export function ProjectDocumentView({ projectId, documentSlug }: ProjectDocument
         <article className={`${cardClass} flex flex-col gap-(--space-6) p-(--space-6) lg:p-(--space-10)`}>
           <header className="flex flex-col gap-(--space-3) border-b-2 border-(--color-neutral-400) pb-(--space-6)">
             <img src="/brand/c5i-logo.png" alt="C5i Human • AI • Impact" className="h-12 w-auto self-start" />
-            <p className="m-0 font-(family-name:--font-family-secondary) text-(length:--font-size-body-medium) leading-(--line-height-body-medium) text-(--color-text-default-subtle)">
+            <p className="m-0 font-(family-name:--font-family-secondary) text-body-medium text-(--color-text-default-subtle)">
               {definition.description}
             </p>
             <div className="flex flex-wrap items-center gap-(--space-2)">
               <span className={badge}>{label}</span>
               {document.version > 0 && (
-                <span className="text-(length:--font-size-body-small) text-(--color-text-default-subtle)">
+                <span className="text-body-small text-(--color-text-default-subtle)">
                   Version {document.version}
                 </span>
               )}
@@ -104,12 +104,12 @@ export function ProjectDocumentView({ projectId, documentSlug }: ProjectDocument
           </header>
 
           {actionError && (
-            <p role="alert" className="m-0 text-(length:--font-size-body-small) leading-(--line-height-body-small) text-(--color-red-700)">
+            <p role="alert" className="m-0 text-body-small text-(--color-red-700)">
               {actionError}
             </p>
           )}
           {downloadError && (
-            <p role="alert" className="m-0 text-(length:--font-size-body-small) leading-(--line-height-body-small) text-(--color-red-700)">
+            <p role="alert" className="m-0 text-body-small text-(--color-red-700)">
               {downloadError}
             </p>
           )}

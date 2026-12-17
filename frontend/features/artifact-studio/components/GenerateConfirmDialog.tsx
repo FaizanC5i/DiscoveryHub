@@ -55,7 +55,7 @@ export function GenerateConfirmDialog({
       <div className="mb-(--space-4) flex items-start justify-between gap-(--space-4)">
         <h2
           id="generate-dialog-title"
-          className="m-0 text-(length:--font-size-title-medium) leading-(--line-height-title-medium) font-medium"
+          className="m-0 text-title-medium font-medium"
         >
           Generate before discovery is ready?
         </h2>
@@ -64,7 +64,7 @@ export function GenerateConfirmDialog({
         </button>
       </div>
 
-      <div className="flex flex-col gap-(--space-4) font-(family-name:--font-family-secondary) text-(length:--font-size-body-medium) leading-(--line-height-body-medium) text-(--color-text-default-subtle)">
+      <div className="flex flex-col gap-(--space-4) font-(family-name:--font-family-secondary) text-body-medium text-(--color-text-default-subtle)">
         <p className="m-0">
           Discovery is {readiness.percent}% complete. This {artifactName} will flag {missing} missing items and exclude{" "}
           {readiness.awaitingReview} unreviewed answers. It will be an incomplete working draft, not client-ready, and
@@ -76,7 +76,7 @@ export function GenerateConfirmDialog({
       <div className="mt-(--space-6) flex flex-wrap items-center justify-between gap-(--space-3)">
         <Link
           href={`/projects/${projectId}/discovery`}
-          className="text-(length:--font-size-body-medium) leading-(--line-height-body-medium) font-semibold text-(--color-text-brand-primary) no-underline hover:underline"
+          className="text-body-medium font-semibold text-(--color-text-brand-primary) no-underline hover:underline"
         >
           Resolve gaps first
         </Link>
