@@ -239,7 +239,7 @@ export function CheckpointReviewPanel({
                   disabled={ownerText.trim().length === 0 || busy}
                   onClick={() => void onSubmitInput(ownerText)}
                 >
-                  Send to agent
+                  Regenerate
                 </Button>
               </div>
             </section>

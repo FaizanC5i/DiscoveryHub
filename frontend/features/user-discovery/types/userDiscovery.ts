@@ -33,7 +33,14 @@ export interface CurrentAnswer {
 }
 
 export interface CheckpointCard {
-  checkpoint: { id: number; code: string; name: string; question: string };
+  checkpoint: {
+    id: number;
+    code: string;
+    name: string;
+    question: string;
+    /** The design-thinking phase this checkpoint is answered in (e.g. "EMPATHIZE"), or null. */
+    phase_code: string | null;
+  };
   current_answer: CurrentAnswer | null;
   owner_input: string | null;
   chunk_count: number;

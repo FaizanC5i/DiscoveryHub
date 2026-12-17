@@ -34,9 +34,6 @@ export function GapCard({ gap, onOpen }: { gap: Gap; onOpen: () => void }) {
       <p className="m-0 line-clamp-2 text-(length:--font-size-body-medium) leading-(--line-height-body-medium) font-semibold">
         {gap.question}
       </p>
-      <p className="m-0 line-clamp-2 font-(family-name:--font-family-secondary) text-(length:--font-size-caption) leading-(--line-height-caption) text-(--color-text-default-subtle)">
-        Why it matters: {gap.whyItMatters}
-      </p>
       {isAnswered && (
         <div className="mt-auto flex flex-wrap items-center gap-(--space-2) text-(length:--font-size-caption) leading-(--line-height-caption)">
           <span className={badgeClass.success}>Answered</span>

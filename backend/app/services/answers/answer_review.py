@@ -215,7 +215,13 @@ def build_overview(db: Session, project_id: int, spec: AgentSpec = USER_SPEC) ->
             for item in evidence.get(cp.id, {}).values()
         ]
         cards.append({
-            "checkpoint": {"id": cp.id, "code": cp.code, "name": cp.name, "question": cp.question},
+            "checkpoint": {
+                "id": cp.id,
+                "code": cp.code,
+                "name": cp.name,
+                "question": cp.question,
+                "phase_code": cp.phase_code,
+            },
             "current_answer": answer_summary(answers.get(cp.id)),
             "owner_input": answers[cp.id].owner_input if cp.id in answers else None,
             "chunk_count": len(items),

@@ -88,15 +88,17 @@ export function PhasePanel({
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {phase.artifacts.map((artifact, index) => (
-              <PhaseArtifactCard
-                key={artifact.id}
-                artifact={artifact}
-                position={index + 1}
-                count={phase.artifacts.length}
-                onUpload={(file) => onUploadArtifact(artifact.id, file)}
-                createHref={workspaceHref?.(artifact.id)}
-                generation={generationOf?.(artifact.id)}
-              />
+              // The anchor is where "Get help" on a checkpoint card scrolls to.
+              <div key={artifact.id} id={`artifact-${artifact.id}`} className="scroll-mt-6 min-w-0">
+                <PhaseArtifactCard
+                  artifact={artifact}
+                  position={index + 1}
+                  count={phase.artifacts.length}
+                  onUpload={(file) => onUploadArtifact(artifact.id, file)}
+                  createHref={workspaceHref?.(artifact.id)}
+                  generation={generationOf?.(artifact.id)}
+                />
+              </div>
             ))}
           </div>
 

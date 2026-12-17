@@ -303,6 +303,8 @@ class DiscoveryCheckpoint(Base):
     config_json: Mapped[str | None] = mapped_column(NVARCHAR(length="max"), nullable=True)
     # The structure the written answer should follow, e.g. the sitemap hierarchy for USR-20.
     expected_output_format: Mapped[str | None] = mapped_column(NVARCHAR(length="max"), nullable=True)
+    # The design-thinking phase the checkpoint is answered in (e.g. EMPATHIZE, TECH_SECURITY). NULL when none.
+    phase_code: Mapped[str | None] = mapped_column(NVARCHAR(40), nullable=True)
     sort_order: Mapped[int] = mapped_column(Integer, nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("1"))
 
