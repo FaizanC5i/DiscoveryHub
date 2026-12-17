@@ -25,7 +25,7 @@ export function GeneratingPlaceholder({
         className="flex flex-col gap-3 rounded-card border border-dashed border-border-subtle bg-page px-4 py-6"
       >
         <div className="flex items-center gap-2">
-          <SignalMark glow className="size-4 text-signal" />
+          <SignalMark className="size-4" />
           <p className="text-body-small font-medium text-fg-muted">{label}</p>
         </div>
         {LINE_WIDTHS.map((width) => (

@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/Skeleton";
+import { Spinner } from "@/components/ui/Spinner";
 import { buttonClass } from "../utils/class-names";
 
 const wrapperClass =
@@ -11,9 +12,12 @@ const wrapperClass =
 export function PageLoading({ label }: { label: string }) {
   return (
     <div role="status" aria-live="polite" aria-label={label} className="mx-auto flex w-full max-w-xl flex-col gap-(--space-3) py-(--space-10) px-(--space-7)">
-      <p className="m-0 text-(length:--font-size-body-small) leading-(--line-height-body-small) text-(--color-text-default-subtle)">
-        {label}
-      </p>
+      <div className="flex items-center gap-2">
+        <Spinner className="size-4 text-fg-muted" />
+        <p className="m-0 text-(length:--font-size-body-small) leading-(--line-height-body-small) text-(--color-text-default-subtle)">
+          {label}
+        </p>
+      </div>
       <Skeleton className="h-6 w-1/2" />
       <Skeleton className="h-4 w-full" />
       <Skeleton className="h-4 w-5/6" />

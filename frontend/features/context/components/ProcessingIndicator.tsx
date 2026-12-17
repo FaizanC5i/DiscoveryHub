@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { SignalMark } from "@/components/ui/SignalMark";
+import { Spinner } from "@/components/ui/Spinner";
 import { cn } from "@/lib/cn";
 
 const ANALYSIS_STAGES = [
@@ -24,17 +26,10 @@ export function AnalyzingIndicator({ className }: { className?: string }) {
 
   return (
     <div role="status" aria-label="Analyzing document" className={cn("flex flex-col gap-2", className)}>
-      <div className="flex items-center gap-2">
-        <span aria-hidden="true" className="flex items-center gap-1">
-          {[0, 1, 2].map((dot) => (
-            <span
-              key={dot}
-              className="size-1.5 rounded-full bg-signal animate-bounce motion-reduce:animate-none"
-              style={{ animationDelay: `${dot * 150}ms` }}
-            />
-          ))}
-        </span>
-        <p className="text-caption font-medium text-fg-muted">{ANALYSIS_STAGES[stage]}…</p>
+      {/* The style guide's generating chip: the Signal and the stage name, on the AI glow. */}
+      <div className="ai-glow inline-flex items-center gap-2 self-start rounded-control bg-surface px-4 py-2">
+        <SignalMark />
+        <span className="text-body-small font-medium text-fg">{ANALYSIS_STAGES[stage]}…</span>
       </div>
       <ShimmerBar />
     </div>
@@ -47,10 +42,7 @@ export function ProcessingBadge({ label = "Processing" }: { label?: string }) {
     <span
       className="inline-flex shrink-0 items-center gap-2 rounded-chip bg-badge-brand-bg px-2 py-0.5 text-caption font-medium text-badge-brand-fg"
     >
-      <span className="relative flex size-2">
-        <span className="absolute inline-flex size-full animate-ping rounded-full bg-signal opacity-75 motion-reduce:animate-none" />
-        <span className="relative inline-flex size-2 rounded-full bg-signal" />
-      </span>
+      <Spinner className="size-3 text-signal" />
       {label}
     </span>
   );
