@@ -150,6 +150,13 @@ const placeholderUserDiscoveryBase: PillarDiscovery = {
           informs: ["Q04"],
           status: "not-started",
         },
+        {
+          id: "information-architecture",
+          title: "Information architecture",
+          description: "The app's pages, how they nest, navigation between them and the user paths.",
+          informs: ["Q04"],
+          status: "not-started",
+        },
       ],
     },
     {
