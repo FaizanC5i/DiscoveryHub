@@ -1,7 +1,13 @@
 import Link from "next/link";
+import { Badge } from "@/components/ui/Badge";
+import { buttonStyles } from "@/components/ui/Button";
+import { cardStyles } from "@/components/ui/Card";
 import type { DiscoveryStats } from "../types/discovery.types";
-import { badgeClass, badgeMedium, buttonClass, cardClass } from "../utils/class-names";
-import { ArrowRightIcon, InfoIcon } from "./icons";
+import { ArrowRightIcon, InfoIcon } from "@/components/icons";
+
+/** Larger badge padding used in the summary card. */
+const badgeMedium =
+  "px-(--space-3) py-(--space-1) text-(length:--font-size-body-small) leading-(--line-height-body-small)";
 
 interface DiscoverySummaryProps {
   projectId: string;
@@ -14,7 +20,7 @@ export function DiscoverySummary({ projectId, stats, targetPercent }: DiscoveryS
   return (
     <section
       aria-labelledby="discovery-summary-title"
-      className={`${cardClass} grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_auto] items-end gap-(--space-6) p-(--space-5) lg:p-(--space-7)`}
+      className={`${cardStyles} grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_auto] items-end gap-(--space-6) p-(--space-5) lg:p-(--space-7)`}
     >
       <div>
         <h2
@@ -25,18 +31,18 @@ export function DiscoverySummary({ projectId, stats, targetPercent }: DiscoveryS
         </h2>
 
         <div className="mb-(--space-4) flex flex-wrap gap-(--space-2)">
-          <span className={`${badgeClass.brand} ${badgeMedium}`}>
+          <Badge tone="brand" className={badgeMedium}>
             <span aria-hidden="true" className="size-(--space-2) rounded-full bg-(--color-primary-default)" />
             {stats.percent}% / {targetPercent}% target
-          </span>
-          <span className={`${badgeClass.error} ${badgeMedium}`}>
+          </Badge>
+          <Badge tone="error" className={badgeMedium}>
             <span aria-hidden="true" className="size-(--space-2) rounded-full bg-(--color-status-error)" />
             {stats.criticalGaps} critical gaps
-          </span>
-          <span className={`${badgeClass.success} ${badgeMedium}`}>
+          </Badge>
+          <Badge tone="success" className={badgeMedium}>
             <span aria-hidden="true" className="size-(--space-2) rounded-full bg-(--color-status-success)" />
             {stats.verified} / {stats.total} verified
-          </span>
+          </Badge>
         </div>
 
         <p className="m-0 max-w-[72ch] font-(family-name:--font-family-secondary) text-(length:--font-size-body-large) leading-(--line-height-body-large) text-(--color-text-default-subtle)">
@@ -59,7 +65,7 @@ export function DiscoverySummary({ projectId, stats, targetPercent }: DiscoveryS
         </p>
         <Link
           href={`/projects/${projectId}/studio?artifact=BRD`}
-          className={`${buttonClass.brandSubtle} px-(--space-5) py-(--space-3)`}
+          className={`${buttonStyles({ variant: "brand" })} px-(--space-5) py-(--space-3)`}
         >
           Generate BRD
           <ArrowRightIcon />

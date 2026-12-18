@@ -1,4 +1,4 @@
-import { buttonClass, cardClass } from "@/features/discovery/utils/class-names";
+import { buttonClass, cardClass } from "@/lib/ui-class-names";
 import type { DraftVersion } from "../types/artifact-studio.types";
 
 interface DraftVersionsCardProps {

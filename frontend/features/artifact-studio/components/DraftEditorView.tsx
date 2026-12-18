@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { PageSubNav } from "@/components/navigation/PageSubNav";
 import { Spinner } from "@/components/ui/Spinner";
 import { PageError, PageLoading } from "@/features/discovery/components/PageStatus";
-import { badgeClass, cardClass } from "@/features/discovery/utils/class-names";
+import { badgeClass, cardClass } from "@/lib/ui-class-names";
 import {
   exportArtifactDraft,
   getArtifactDraft,
@@ -152,7 +152,7 @@ export function DraftEditorView({ projectId, artifactSlug }: DraftEditorViewProp
 
           <div className="p-(--space-4) lg:p-(--space-7)">
             <article className={`${cardClass} p-(--space-5) lg:p-(--space-7)`}>
-              <header className="mb-(--space-6) border-b-2 border-(--color-neutral-400) pb-(--space-6)">
+              <header className="mb-(--space-6) border-b-2 border-(--color-border-default-subtle) pb-(--space-6)">
                 <img src="/brand/c5i-logo.png" alt="C5i Human • AI • Impact" className="mb-(--space-4) h-12 w-auto" />
                 <h1 className="m-0 text-(length:--font-size-heading-5) leading-(--line-height-heading-5) font-medium">
                   {draft.title}
@@ -179,13 +179,13 @@ export function DraftEditorView({ projectId, artifactSlug }: DraftEditorViewProp
                   type="button"
                   onClick={() => void handleRefresh()}
                   disabled={isRefreshing || draft.status === "Generating"}
-                  className="inline-flex cursor-pointer items-center rounded-(--radius-md) border border-transparent bg-(--color-bg-brand-primary) px-(--space-4) py-(--space-2) text-(length:--font-size-body-medium) leading-(--line-height-body-medium) font-semibold text-(--color-text-default-inverse) hover:bg-(--color-bg-brand-secondary) disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex cursor-pointer items-center rounded-(--radius-md) border border-transparent bg-(--color-bg-brand-primary) px-(--space-4) py-(--space-2) text-(length:--font-size-body-medium) leading-(--line-height-body-medium) font-semibold text-(--color-text-on-brand) hover:bg-(--color-bg-brand-secondary) disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isRefreshing ? <Spinner className="mr-2 size-4" /> : null}
                   {isRefreshing ? "Refreshing…" : "Refresh"}
                 </button>
                 {refreshError && (
-                  <p role="alert" className="m-0 w-full text-(length:--font-size-body-small) leading-(--line-height-body-small) text-(--color-red-700)">
+                  <p role="alert" className="m-0 w-full text-(length:--font-size-body-small) leading-(--line-height-body-small) text-(--color-status-error)">
                     {refreshError}
                   </p>
                 )}

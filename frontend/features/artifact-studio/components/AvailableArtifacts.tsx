@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { ArrowRightIcon, DownloadIcon } from "@/features/discovery/components/icons";
-import { badgeClass, buttonClass, cardClass } from "@/features/discovery/utils/class-names";
+import { ArrowRightIcon, DownloadIcon } from "@/components/icons";
+import { badgeClass, buttonClass, cardClass } from "@/lib/ui-class-names";
 import type { ArtifactType, AvailableArtifact } from "../types/artifact-studio.types";
 
 interface AvailableArtifactsProps {

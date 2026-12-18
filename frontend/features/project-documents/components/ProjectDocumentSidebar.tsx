@@ -1,5 +1,5 @@
 import { Spinner } from "@/components/ui/Spinner";
-import { buttonClass, cardClass } from "@/features/discovery/utils/class-names";
+import { buttonClass, cardClass } from "@/lib/ui-class-names";
 import type { DocumentFormat, ProjectDocument } from "../types/project-document.types";
 import type { PendingAction } from "../hooks/useProjectDocument";
 import { SECTION_STATUS_LABEL, generationStateOf } from "../utils/generation-state";
