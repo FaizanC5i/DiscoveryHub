@@ -31,7 +31,7 @@ export function GapCard({ gap, onOpen }: { gap: Gap; onOpen: () => void }) {
           {isCritical ? "Critical gap" : "Recommended"}
         </Badge>
       </div>
-      <p className="m-0 line-clamp-2 text-(length:--font-size-body-medium) leading-(--line-height-body-medium) font-semibold">
+      <p className="m-0 line-clamp-2 text-body-medium font-semibold">
         {gap.question}
       </p>
       {isAnswered && (

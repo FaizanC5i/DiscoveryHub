@@ -23,10 +23,10 @@ export function PageLoading({ label }: { label: string }) {
 export function PageError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
     <div role="alert" className={wrapperClass}>
-      <p className="m-0 text-(length:--font-size-title-medium) leading-(--line-height-title-medium) font-semibold text-(--color-text-default-primary)">
+      <p className="m-0 text-title-medium font-semibold text-(--color-text-default-primary)">
         Something went wrong
       </p>
-      <p className="m-0 max-w-[60ch] text-(length:--font-size-body-medium) leading-(--line-height-body-medium) text-(--color-text-default-subtle)">
+      <p className="m-0 max-w-[60ch] text-body-medium text-(--color-text-default-subtle)">
         {message}
       </p>
       <Button onClick={onRetry}>Try again</Button>

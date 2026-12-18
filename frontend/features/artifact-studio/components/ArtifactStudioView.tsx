@@ -65,10 +65,10 @@ export function ArtifactStudioView({ projectId, sources, initialArtifact }: Arti
       <AvailableArtifacts projectId={projectId} artifacts={studio.availableArtifacts} types={studio.artifactTypes} />
 
       <div>
-        <h1 className="m-0 mb-(--space-2) text-(length:--font-size-heading-4) leading-(--line-height-heading-4) font-semibold">
+        <h1 className="m-0 mb-(--space-2) text-heading-4 font-semibold">
           Turn context into a useful working draft
         </h1>
-        <p className="m-0 max-w-[72ch] font-(family-name:--font-family-secondary) text-(length:--font-size-body-large) leading-(--line-height-body-large) text-(--color-text-default-subtle)">
+        <p className="m-0 max-w-[72ch] font-(family-name:--font-family-secondary) text-body-large text-(--color-text-default-subtle)">
           Select an artifact, review how ready your sources are, and choose whether to resolve gaps first or knowingly
           generate an incomplete draft.
         </p>
@@ -88,7 +88,7 @@ export function ArtifactStudioView({ projectId, sources, initialArtifact }: Arti
         />
       </div>
 
-      <p className="m-0 rounded-(--radius-lg) border border-dashed border-(--color-border-default-primary) bg-(--color-bg-default-primary) p-(--space-4) font-(family-name:--font-family-secondary) text-(length:--font-size-body-medium) leading-(--line-height-body-medium) text-(--color-text-default-secondary)">
+      <p className="m-0 rounded-(--radius-lg) border border-dashed border-(--color-border-default-primary) bg-(--color-bg-default-primary) p-(--space-4) font-(family-name:--font-family-secondary) text-body-medium text-(--color-text-default-secondary)">
         <strong className="font-semibold text-(--color-text-default-primary)">Library reads and generation.</strong>{" "}
         Studio reads the same project library visible at right. Generating snapshots the selected sources and the
         current coverage. Opening a draft does not change discovery counts.

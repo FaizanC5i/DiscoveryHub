@@ -15,11 +15,11 @@ export function DraftVersionsCard({ versions, isSaving, onSaveVersion }: DraftVe
     <section aria-labelledby="versions-title" className={`${cardClass} flex flex-col gap-(--space-3) p-(--space-5)`}>
       <h2
         id="versions-title"
-        className="m-0 text-(length:--font-size-caption) leading-(--line-height-caption) font-semibold uppercase text-(--color-text-default-subtle)"
+        className="m-0 text-caption font-semibold uppercase text-(--color-text-default-subtle)"
       >
         Versions
       </h2>
-      <p className="m-0 text-(length:--font-size-body-small) leading-(--line-height-body-small)">
+      <p className="m-0 text-body-small ">
         {current ? `v${current.number} · Current · ${current.label}` : "No versions yet"}{" "}
         {/* PLACEHOLDER: version history has no design yet. */}
         <button

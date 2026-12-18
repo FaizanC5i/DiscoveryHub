@@ -28,7 +28,7 @@ export function DraftSectionNav({ sections, activeId, onSelect }: DraftSectionNa
                 }`}
               >
                 <span
-                  className={`text-(length:--font-size-body-small) leading-(--line-height-body-small) font-semibold ${
+                  className={`text-body-small font-semibold ${
                     isActive ? "text-(--color-text-brand-primary)" : "text-(--color-text-default-primary)"
                   }`}
                 >

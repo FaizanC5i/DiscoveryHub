@@ -23,7 +23,7 @@ export function StartChoiceModal({ open, onDiscover, onClose }: StartChoiceModal
           <p className="m-0 text-caption font-semibold uppercase tracking-[0.18em] text-fg-muted">Sign in successful</p>
           <p
             aria-hidden="true"
-            className="m-0 text-(length:--font-size-heading-4) leading-(--line-height-heading-4) font-normal tracking-tight text-fg"
+            className="m-0 text-heading-4 font-normal tracking-tight text-fg"
           >
             Where would you like to start?
           </p>
