@@ -13,6 +13,8 @@ interface ModalProps {
   hideTitle?: boolean;
   children: ReactNode;
   className?: string;
+  /** Classes for the content wrapper inside the dialog, for example a fixed height with a scrolling body. */
+  contentClassName?: string;
   /** Dialog background: the card surface (default) or the page background. */
   surface?: "default" | "page";
   /**
@@ -36,6 +38,7 @@ export function Modal({
   hideTitle = false,
   children,
   className,
+  contentClassName,
   surface = "default",
   dismissible = true,
 }: ModalProps) {
@@ -76,7 +79,7 @@ export function Modal({
       )}
     >
       {open ? (
-        <div className="motion-scale-in flex flex-col gap-8 p-6 sm:p-8">
+        <div className={cn("motion-scale-in flex flex-col gap-8 p-6 sm:p-8", contentClassName)}>
           <div className="flex items-start justify-between gap-4">
             <h2 id={titleId} className={cn("text-title-medium font-semibold text-fg", hideTitle && "sr-only")}>
               {title}

@@ -61,10 +61,14 @@ export function Logo({ tone = "default", href = ROUTES.dashboard, showName = tru
           />
         </>
       )}
-      <span aria-hidden className={cn("h-6 w-px", isPanel ? "bg-panel-border" : "bg-border")} />
-      <span className={cn("text-title-small font-bold", isPanel ? "text-panel-fg" : "text-fg")}>
-        {APP_NAME}
-      </span>
+      {showName ? (
+        <>
+          <span aria-hidden className={cn("h-6 w-px", isPanel ? "bg-panel-border" : "bg-border")} />
+          <span className={cn("text-title-small font-bold", isPanel ? "text-panel-fg" : "text-fg")}>
+            {APP_NAME}
+          </span>
+        </>
+      ) : null}
     </Link>
   );
 }

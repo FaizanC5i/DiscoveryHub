@@ -5,6 +5,7 @@ import { InlineLoading } from "@/components/feedback/AgentActivity";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
+import { MarkdownPreview } from "@/features/mom-assistant/components/MarkdownPreview";
 import { getSourceFile, getSourceText } from "../services/contextService";
 import type { Source } from "../types/source";
 import { formatFileSize } from "../utils/fileValidation";
@@ -16,8 +17,19 @@ interface SourcePreviewDialogProps {
   onClose: () => void;
 }
 
-/** How the preview shows the file: PDFs and images as they are, everything else as its extracted text. */
-type Viewer = { kind: "pdf" | "image"; url: string } | { kind: "text"; text: string };
+/**
+ * How the preview shows the file: PDFs and images as they are, Markdown rendered the same way as
+ * the artifact pages, and other text as plain extracted text.
+ */
+type Viewer =
+  | { kind: "pdf" | "image"; url: string }
+  | { kind: "markdown"; text: string }
+  | { kind: "text"; text: string };
+
+function isMarkdownFile(source: Source): boolean {
+  const name = (source.original_filename ?? source.title).toLowerCase();
+  return name.endsWith(".md") || name.endsWith(".markdown") || source.mime_type === "text/markdown";
+}
 
 type LoadState =
   | { status: "loading" }
@@ -30,6 +42,7 @@ export function SourcePreviewDialog({ projectId, source, onClose }: SourcePrevie
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const fileName = source.original_filename ?? source.title;
+  const showsMarkdown = isMarkdownFile(source);
 
   useEffect(() => {
     let active = true;
@@ -46,7 +59,8 @@ export function SourcePreviewDialog({ projectId, source, onClose }: SourcePrevie
           return;
         }
         const { text } = await getSourceText(projectId, source.id);
-        if (active) setLoad({ status: "ready", viewer: { kind: "text", text } });
+        const viewer: Viewer = showsMarkdown ? { kind: "markdown", text } : { kind: "text", text };
+        if (active) setLoad({ status: "ready", viewer });
       } catch (err) {
         if (active) {
           setLoad({
@@ -62,7 +76,7 @@ export function SourcePreviewDialog({ projectId, source, onClose }: SourcePrevie
       active = false;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [projectId, source.id, source.mime_type]);
+  }, [projectId, source.id, source.mime_type, showsMarkdown]);
 
   async function handleDownload() {
     setIsDownloading(true);
@@ -78,9 +92,16 @@ export function SourcePreviewDialog({ projectId, source, onClose }: SourcePrevie
   }
 
   return (
-    <Modal open onClose={onClose} title={source.title} className="max-w-4xl">
-      <div className="flex flex-col gap-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+    // The dialog has a fixed size. Only the viewer below scrolls, so the title and details stay in view.
+    <Modal
+      open
+      onClose={onClose}
+      title={source.title}
+      className="h-[85dvh] w-[calc(100%-2rem)] max-w-5xl"
+      contentClassName="h-full min-h-0"
+    >
+      <div className="flex min-h-0 flex-1 flex-col gap-4">
+        <div className="flex shrink-0 flex-wrap items-start justify-between gap-3">
           <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-body-small sm:grid-cols-3">
             <div>
               <dt className="text-fg-muted">File</dt>
@@ -107,25 +128,31 @@ export function SourcePreviewDialog({ projectId, source, onClose }: SourcePrevie
         {load.status === "error" ? <Alert>{load.message}</Alert> : null}
 
         {load.status === "ready" && load.viewer.kind === "pdf" ? (
-          <iframe
-            src={load.viewer.url}
-            title={`Preview of ${fileName}`}
-            className="h-[70vh] w-full rounded-control border border-border-subtle bg-page"
-          />
+          <div className="min-h-0 flex-1 overflow-hidden rounded-control border border-border-subtle bg-page">
+            <iframe src={load.viewer.url} title={`Preview of ${fileName}`} className="size-full" />
+          </div>
         ) : null}
 
         {load.status === "ready" && load.viewer.kind === "image" ? (
-          // eslint-disable-next-line @next/next/no-img-element -- a blob URL from the file download
-          <img
-            src={load.viewer.url}
-            alt={fileName}
-            className="max-h-[70vh] w-auto self-center rounded-control border border-border-subtle"
-          />
+          <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto rounded-control border border-border-subtle bg-page p-4">
+            {/* eslint-disable-next-line @next/next/no-img-element -- a blob URL from the file download */}
+            <img src={load.viewer.url} alt={fileName} className="max-h-full max-w-full object-contain" />
+          </div>
+        ) : null}
+
+        {load.status === "ready" && load.viewer.kind === "markdown" ? (
+          load.viewer.text.trim() ? (
+            <div className="min-h-0 flex-1 overflow-auto">
+              <MarkdownPreview markdown={load.viewer.text} />
+            </div>
+          ) : (
+            <p className="text-body-small text-fg-muted">This document has no readable text. Download it to open it.</p>
+          )
         ) : null}
 
         {load.status === "ready" && load.viewer.kind === "text" ? (
           load.viewer.text.trim() ? (
-            <pre className="max-h-[60vh] overflow-auto whitespace-pre-wrap break-words rounded-control border border-border-subtle bg-page p-4 font-(family-name:--font-family-secondary) text-body-small text-fg">
+            <pre className="min-h-0 flex-1 overflow-auto whitespace-pre-wrap break-words rounded-control border border-border-subtle bg-page p-4 font-(family-name:--font-family-secondary) text-body-small text-fg">
               {load.viewer.text}
             </pre>
           ) : (
