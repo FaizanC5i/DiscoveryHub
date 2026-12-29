@@ -8,6 +8,7 @@ import { deleteSource, reprocessSource } from "../services/contextService";
 import { formatFileSize } from "../utils/fileValidation";
 import { isWorking } from "../utils/sourceFilters";
 import { AnalyzingIndicator } from "./ProcessingIndicator";
+import { SourcePreviewDialog } from "./SourcePreviewDialog";
 import { SourceStatusBadge } from "./SourceStatusBadge";
 
 interface SourceItemProps {
@@ -19,6 +20,7 @@ export function SourceItem({ projectId, source }: SourceItemProps) {
   const router = useRouter();
   const [busy, setBusy] = useState<"retry" | "remove" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   async function run(action: "retry" | "remove") {
     setBusy(action);
@@ -41,9 +43,14 @@ export function SourceItem({ projectId, source }: SourceItemProps) {
     <li className="flex flex-col gap-2 py-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
-          <p className="truncate text-body-medium font-semibold text-fg" title={source.original_filename ?? undefined}>
+          <button
+            type="button"
+            onClick={() => setIsPreviewOpen(true)}
+            className="min-w-0 truncate rounded-control text-left text-body-medium font-semibold text-fg hover:text-fg-brand focus-visible:outline-2 focus-visible:outline-border-brand-strong"
+            title={source.original_filename ?? undefined}
+          >
             {source.title}
-          </p>
+          </button>
           <p className="text-caption text-fg-muted">{formatFileSize(source.file_size_bytes)}</p>
         </div>
         <SourceStatusBadge status={source.processing_status} mappingPending={source.mapping_pending} />
@@ -59,6 +66,9 @@ export function SourceItem({ projectId, source }: SourceItemProps) {
       ) : null}
 
       <div className="flex gap-2">
+        <Button size="sm" variant="outline" onClick={() => setIsPreviewOpen(true)}>
+          Preview
+        </Button>
         {source.processing_status === "failed" ? (
           <Button
             size="sm"
@@ -80,6 +90,10 @@ export function SourceItem({ projectId, source }: SourceItemProps) {
           Remove
         </Button>
       </div>
+
+      {isPreviewOpen ? (
+        <SourcePreviewDialog projectId={projectId} source={source} onClose={() => setIsPreviewOpen(false)} />
+      ) : null}
     </li>
   );
 }

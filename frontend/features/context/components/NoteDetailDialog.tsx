@@ -9,6 +9,7 @@ import { Modal } from "@/components/ui/Modal";
 import { formatProjectTimestamp } from "@/features/project-overview/utils/formatProjectDate";
 import { deleteSource, getNote, updateNote } from "../services/contextService";
 import type { NoteDetail, NoteInput } from "../types/note";
+import { saveFile } from "../utils/saveFile";
 import { NoteForm } from "./NoteForm";
 import { SourceStatusBadge } from "./SourceStatusBadge";
 
@@ -101,6 +102,9 @@ export function NoteDetailDialog({ projectId, sourceId, onClose }: NoteDetailDia
 
       {load.status === "ready" && mode === "view" ? (
         <div className="mt-6 flex flex-col-reverse gap-3 border-t border-border-subtle pt-6 sm:flex-row sm:justify-end">
+          <Button variant="outline" className="sm:mr-auto" onClick={() => downloadNote(load.note)}>
+            Download
+          </Button>
           <Button variant="outline" onClick={() => setMode("confirm-remove")}>
             Remove
           </Button>
@@ -130,6 +134,13 @@ export function NoteDetailDialog({ projectId, sourceId, onClose }: NoteDetailDia
       ) : null}
     </Modal>
   );
+}
+
+/** Saves the note as a Markdown file named after its title. */
+function downloadNote(note: NoteDetail) {
+  const safeTitle = note.title.replace(/[\\/:*?"<>|]+/g, "-").trim() || "note";
+  const blob = new Blob([`# ${note.title}\n\n${note.body}\n`], { type: "text/markdown;charset=utf-8" });
+  saveFile(blob, `${safeTitle}.md`);
 }
 
 function NoteView({ note }: { note: NoteDetail }) {

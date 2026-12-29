@@ -112,3 +112,47 @@ def test_delete_hides_source_and_removes_blob(make_user, storage):
     assert response.status_code == 204
     assert alice.client.get(f"/api/projects/{project_id}/sources").json() == []
     assert storage.blobs == {}
+
+def test_file_download_returns_the_original_bytes(make_user, storage):
+    alice = make_user("src-download")
+    project_id = _project(alice.client)
+    source = _upload(alice.client, project_id, "brief.txt", b"Hello discovery").json()
+
+    response = alice.client.get(f"/api/projects/{project_id}/sources/{source['id']}/file")
+
+    assert response.status_code == 200
+    assert response.content == b"Hello discovery"
+    assert response.headers["content-disposition"].startswith("attachment;")
+    assert response.headers["x-content-type-options"] == "nosniff"
+
+
+def test_inline_is_only_granted_to_pdfs_and_images(make_user, storage):
+    alice = make_user("src-inline")
+    project_id = _project(alice.client)
+    text = _upload(alice.client, project_id, "brief.txt", b"Hello discovery").json()
+
+    response = alice.client.get(f"/api/projects/{project_id}/sources/{text['id']}/file?inline=true")
+
+    assert response.headers["content-disposition"].startswith("attachment;")
+
+
+def test_extracted_text_is_returned_for_preview(make_user, storage):
+    alice = make_user("src-text")
+    project_id = _project(alice.client)
+    source = _upload(alice.client, project_id, "brief.txt", b"Hello discovery").json()
+
+    response = alice.client.get(f"/api/projects/{project_id}/sources/{source['id']}/text")
+
+    assert response.status_code == 200
+    assert response.json() == {"text": "Hello discovery"}
+
+
+def test_another_users_file_returns_404(make_user, storage):
+    alice = make_user("src-owner")
+    bob = make_user("src-other")
+    project_id = _project(alice.client)
+    source = _upload(alice.client, project_id, "brief.txt", b"Hello discovery").json()
+
+    response = bob.client.get(f"/api/projects/{project_id}/sources/{source['id']}/file")
+
+    assert response.status_code == 404

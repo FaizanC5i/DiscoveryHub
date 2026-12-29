@@ -238,6 +238,28 @@ def get_note(db: Session, owner_id: int, project_id: int, source_id: int) -> Not
     )
 
 
+def source_file(
+    db: Session, storage: BlobStorage, owner_id: int, project_id: int, source_id: int
+) -> tuple[ContextSource, bytes]:
+    """The original file of an uploaded document, for preview and download. Notes have no file."""
+    source = _get_source(db, owner_id, project_id, source_id)
+    if source.source_type == MANUAL_NOTE or not source.blob_path:
+        raise api_error(404, "FILE_NOT_FOUND", "This document has no file to download.")
+    try:
+        data = storage.read(source.blob_path)
+    except BlobNotFound:
+        raise api_error(404, "FILE_NOT_FOUND", "The file is no longer stored.") from None
+    return source, data
+
+
+def source_text(db: Session, owner_id: int, project_id: int, source_id: int) -> str:
+    """The text extracted from a document (or the body of a note), for reading in the preview."""
+    source = _get_source(db, owner_id, project_id, source_id)
+    if source.content is None:
+        raise api_error(404, "TEXT_NOT_AVAILABLE", "No text could be read from this document.")
+    return source.content.content_text
+
+
 def update_note(
     db: Session,
     owner_id: int,

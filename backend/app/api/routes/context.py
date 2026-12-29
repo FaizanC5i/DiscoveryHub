@@ -15,7 +15,7 @@ from app.core.errors import api_error
 from app.db.session import get_db
 from app.dependencies.auth import CurrentUser
 from app.schemas.context import SourceRead
-from app.services import chunk_mapping_service, context_chunk_service, context_service
+from app.services import chunk_mapping_service, context_chunk_service, context_service, export_names
 from app.services.storage.blob_storage import BlobStorage, get_blob_storage
 
 router = APIRouter(prefix="/api/projects/{project_id}/sources", tags=["context"])
@@ -103,3 +103,34 @@ def delete_source(
 ) -> Response:
     context_service.delete_source(db, storage, user.id, project_id, source_id)
     return Response(status_code=204)
+
+
+@router.get("/{source_id}/file")
+def download_source(
+    project_id: int,
+    source_id: int,
+    user: CurrentUser,
+    db: DbSession,
+    storage: Storage,
+    inline: bool = False,
+) -> Response:
+    """
+    The original file. Download by default; inline=true shows it in the preview. Only PDFs and
+    images are shown inline, so a browser never renders an uploaded HTML or script file.
+    """
+    source, data = context_service.source_file(db, storage, user.id, project_id, source_id)
+    mime = source.mime_type or "application/octet-stream"
+    disposition = export_names.content_disposition(source.original_filename or source.title)
+    if inline and (mime == "application/pdf" or mime.startswith("image/")):
+        disposition = disposition.replace("attachment", "inline", 1)
+    return Response(
+        content=data,
+        media_type=mime,
+        headers={"Content-Disposition": disposition, "X-Content-Type-Options": "nosniff"},
+    )
+
+
+@router.get("/{source_id}/text")
+def read_source_text(project_id: int, source_id: int, user: CurrentUser, db: DbSession) -> dict[str, str]:
+    """The extracted text of a document or note, for reading in the preview."""
+    return {"text": context_service.source_text(db, user.id, project_id, source_id)}

@@ -22,6 +22,10 @@ export const API_PATHS = {
       `/api/projects/${projectId}/sources/${sourceId}`,
     reprocess: (projectId: number | string, sourceId: number | string) =>
       `/api/projects/${projectId}/sources/${sourceId}/reprocess`,
+    file: (projectId: number | string, sourceId: number | string) =>
+      `/api/projects/${projectId}/sources/${sourceId}/file`,
+    text: (projectId: number | string, sourceId: number | string) =>
+      `/api/projects/${projectId}/sources/${sourceId}/text`,
   },
   notes: {
     list: (projectId: number | string) => `/api/projects/${projectId}/notes`,
