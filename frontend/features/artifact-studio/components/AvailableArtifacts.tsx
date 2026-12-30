@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowRightIcon, DownloadIcon } from "@/components/icons";
-import { badgeClass, buttonClass, cardClass } from "@/lib/ui-class-names";
+import { Badge } from "@/components/ui/Badge";
+import { Button, buttonStyles } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import type { ArtifactType, AvailableArtifact } from "../types/artifact-studio.types";
 
 interface AvailableArtifactsProps {
@@ -12,15 +14,12 @@ interface AvailableArtifactsProps {
 /** Top card: artifacts already generated, with Download (ready) or Open (draft). */
 export function AvailableArtifacts({ projectId, artifacts, types }: AvailableArtifactsProps) {
   return (
-    <section aria-labelledby="available-artifacts-title" className={`${cardClass} p-(--space-5)`}>
-      <h2
-        id="available-artifacts-title"
-        className="m-0 mb-(--space-4) text-(length:--font-size-body-large) leading-(--line-height-body-large) font-semibold"
-      >
+    <Card aria-labelledby="available-artifacts-title" className="p-5">
+      <h2 id="available-artifacts-title" className="m-0 mb-4 text-body-large font-semibold">
         Available artifacts
       </h2>
 
-      <ul className="m-0 grid list-none grid-cols-1 gap-(--space-3) p-0 md:grid-cols-3">
+      <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 md:grid-cols-3">
         {artifacts.map((artifact) => {
           const type = types.find((t) => t.code === artifact.code);
           if (!type) return null;
@@ -29,37 +28,35 @@ export function AvailableArtifacts({ projectId, artifacts, types }: AvailableArt
           return (
             <li
               key={artifact.code}
-              className="flex items-center justify-between gap-(--space-3) rounded-(--radius-md) border border-(--color-border-default-disabled) bg-(--color-bg-brand-subtle)/40 p-(--space-3)"
+              className="flex items-center justify-between gap-3 rounded-control border border-border-disabled bg-surface-brand-subtle/40 p-3"
             >
               <div className="min-w-0">
-                <p className="m-0 flex items-center gap-(--space-2) text-(length:--font-size-body-medium) leading-(--line-height-body-medium) font-semibold">
+                <p className="m-0 flex items-center gap-2 text-body-medium font-semibold">
                   {type.name}
-                  {isDraft && <span className={badgeClass.brand}>Draft</span>}
+                  {isDraft && <Badge tone="brand">Draft</Badge>}
                 </p>
-                <p className="m-0 text-(length:--font-size-caption) leading-(--line-height-caption) text-(--color-text-default-subtle)">
-                  {type.description}
-                </p>
+                <p className="m-0 text-caption text-fg-muted">{type.description}</p>
               </div>
 
               {isDraft ? (
                 <Link
                   href={`/projects/${projectId}/studio/${artifact.code.toLowerCase()}`}
-                  className={`${buttonClass.secondary} px-(--space-3) py-(--space-1)`}
+                  className={buttonStyles({ variant: "secondary", size: "sm" })}
                 >
                   Open
                   <ArrowRightIcon />
                 </Link>
               ) : (
                 // PLACEHOLDER: download needs the export API.
-                <button type="button" className={`${buttonClass.secondary} px-(--space-3) py-(--space-1)`}>
+                <Button variant="secondary" size="sm">
                   <DownloadIcon />
                   Download
-                </button>
+                </Button>
               )}
             </li>
           );
         })}
       </ul>
-    </section>
+    </Card>
   );
 }

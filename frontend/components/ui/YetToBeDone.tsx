@@ -1,7 +1,7 @@
 import { cn } from "@/lib/cn";
 
 /** Placeholder for a content area that has no data yet. */
-export function YetToBeDone({ className }: { className?: string }) {
+export function YetToBeDone({ className, label = "Yet to be done" }: { className?: string; label?: string }) {
   return (
     <div
       className={cn(
@@ -9,7 +9,7 @@ export function YetToBeDone({ className }: { className?: string }) {
         className,
       )}
     >
-      <p className="text-body-medium text-fg-muted">Yet to be done</p>
+      <p className="text-body-medium text-fg-muted">{label}</p>
     </div>
   );
 }

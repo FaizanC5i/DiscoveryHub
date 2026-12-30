@@ -1,4 +1,5 @@
 import { FileDropzone } from "@/features/context/components/FileDropzone";
+import { Alert } from "@/components/ui/Alert";
 import { PendingFileList } from "@/features/context/components/PendingFileList";
 import type { PendingFile } from "@/features/context/types/source";
 
@@ -27,9 +28,7 @@ export function ProjectDocumentsField({
       <FileDropzone onFilesSelected={onFilesSelected} />
 
       {fileError ? (
-        <p role="alert" className="text-body-small text-error">
-          {fileError}
-        </p>
+        <Alert>{fileError}</Alert>
       ) : null}
 
       <PendingFileList files={files} onRemove={onRemove} />

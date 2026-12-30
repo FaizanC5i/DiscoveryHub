@@ -2,9 +2,12 @@
 
 import { useState } from "react";
 import { PageSubNav } from "@/components/navigation/PageSubNav";
+import { Alert } from "@/components/ui/Alert";
+import { Badge } from "@/components/ui/Badge";
+import { Card } from "@/components/ui/Card";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { PageError, PageLoading } from "@/features/discovery/components/PageStatus";
 import { GeneratingPlaceholder } from "@/features/project-overview/components/GeneratingPlaceholder";
-import { cardClass } from "@/features/discovery/utils/class-names";
 import { documentParentHref, projectDocumentDefinition } from "../config/document-types";
 import { useProjectDocument } from "../hooks/useProjectDocument";
 import { exportProjectDocument } from "../services/project-document.service";
@@ -40,12 +43,11 @@ export function ProjectDocumentView({ projectId, documentSlug }: ProjectDocument
   const [isPreviewing, setIsPreviewing] = useState(true);
   const [downloading, setDownloading] = useState<DocumentFormat | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [confirmRefreshOpen, setConfirmRefreshOpen] = useState(false);
 
   if (!definition) {
     return (
-      <p role="alert" className="m-0 text-(length:--font-size-body-medium) text-(--color-text-default-subtle)">
-        This document does not exist.
-      </p>
+      <Alert>This document does not exist.</Alert>
     );
   }
   if (doc.loadError && !doc.document) return <PageError message={doc.loadError} onRetry={doc.retry} />;
@@ -55,10 +57,7 @@ export function ProjectDocumentView({ projectId, documentSlug }: ProjectDocument
   const isSaving = pending === "save";
 
   function refresh() {
-    const warning = isDirty ? " Your unsaved edits will be discarded." : "";
-    if (window.confirm(`Rebuild the document from the latest approved answers? The current text will be replaced.${warning}`)) {
-      void doc.refresh();
-    }
+    setConfirmRefreshOpen(true);
   }
 
   async function download(format: DocumentFormat) {
@@ -74,8 +73,7 @@ export function ProjectDocumentView({ projectId, documentSlug }: ProjectDocument
     }
   }
 
-  const badge = STATUS_META[document.status].badge;
-  const label = STATUS_META[document.status].label;
+  const meta = STATUS_META[document.status];
 
   return (
     <>
@@ -85,34 +83,26 @@ export function ProjectDocumentView({ projectId, documentSlug }: ProjectDocument
         title={definition.title}
       />
 
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-(--space-6) px-4 py-6 sm:px-6 lg:px-8">
-      <div className="grid grid-cols-1 items-start gap-(--space-5) lg:grid-cols-[minmax(0,1fr)_var(--space-56)]">
-        <article className={`${cardClass} flex flex-col gap-(--space-6) p-(--space-6) lg:p-(--space-10)`}>
-          <header className="flex flex-col gap-(--space-3) border-b-2 border-(--color-neutral-400) pb-(--space-6)">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_var(--space-56)]">
+        <Card className="flex flex-col gap-6 p-6 lg:p-10">
+          <header className="flex flex-col gap-3 border-b-2 border-border-strong pb-6">
             <img src="/brand/c5i-logo.png" alt="C5i Human • AI • Impact" className="h-12 w-auto self-start" />
-            <p className="m-0 font-(family-name:--font-family-secondary) text-(length:--font-size-body-medium) leading-(--line-height-body-medium) text-(--color-text-default-subtle)">
+            <p className="m-0 text-body-medium text-fg-muted">
               {definition.description}
             </p>
-            <div className="flex flex-wrap items-center gap-(--space-2)">
-              <span className={badge}>{label}</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge tone={meta.tone}>{meta.label}</Badge>
               {document.version > 0 && (
-                <span className="text-(length:--font-size-body-small) text-(--color-text-default-subtle)">
+                <span className="text-body-small text-fg-muted">
                   Version {document.version}
                 </span>
               )}
             </div>
           </header>
 
-          {actionError && (
-            <p role="alert" className="m-0 text-(length:--font-size-body-small) leading-(--line-height-body-small) text-(--color-status-error)">
-              {actionError}
-            </p>
-          )}
-          {downloadError && (
-            <p role="alert" className="m-0 text-(length:--font-size-body-small) leading-(--line-height-body-small) text-(--color-status-error)">
-              {downloadError}
-            </p>
-          )}
+          {actionError && <Alert>{actionError}</Alert>}
+          {downloadError && <Alert>{downloadError}</Alert>}
 
           {document.status === "GENERATING" && document.content === null ? (
             <GeneratingPlaceholder label={`The ${definition.agentName} is writing the document…`} />
@@ -124,7 +114,7 @@ export function ProjectDocumentView({ projectId, documentSlug }: ProjectDocument
               onChange={doc.setDraft}
             />
           )}
-        </article>
+        </Card>
 
         <ProjectDocumentSidebar
           definition={definition}
@@ -144,6 +134,19 @@ export function ProjectDocumentView({ projectId, documentSlug }: ProjectDocument
         />
       </div>
     </div>
+
+      <ConfirmDialog
+        open={confirmRefreshOpen}
+        title="Rebuild the document?"
+        description={`Rebuild the document from the latest approved answers? The current text will be replaced.${isDirty ? " Your unsaved edits will be discarded." : ""}`}
+        confirmLabel="Rebuild"
+        isConfirming={pending === "refresh"}
+        onConfirm={() => {
+          setConfirmRefreshOpen(false);
+          void doc.refresh();
+        }}
+        onClose={() => setConfirmRefreshOpen(false)}
+      />
     </>
   );
 }

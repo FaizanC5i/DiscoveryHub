@@ -1,7 +1,5 @@
 "use client";
 
-import "@fontsource-variable/manrope";
-import "@fontsource-variable/dm-sans";
 import "../../styles/auth-landing.css";
 import { useEffect, useRef, useState } from "react";
 import { ADMIN_CONTACT_EMAIL } from "@/lib/constants";

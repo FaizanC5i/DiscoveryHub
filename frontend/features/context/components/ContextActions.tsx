@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { Alert } from "@/components/ui/Alert";
 import { useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { PlusIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
@@ -100,9 +101,7 @@ export function ContextActions({ projectId, onAddNote, onSaved }: ContextActions
       />
 
       {fileError ? (
-        <p role="alert" className="text-caption text-error">
-          {fileError}
-        </p>
+        <Alert>{fileError}</Alert>
       ) : null}
 
       <PendingFileList files={files} onRemove={removeFile} onRetry={handleRetry} />

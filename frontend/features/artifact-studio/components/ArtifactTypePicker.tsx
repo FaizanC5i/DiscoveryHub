@@ -10,20 +10,20 @@ interface ArtifactTypePickerProps {
 export function ArtifactTypePicker({ types, selected, onSelect }: ArtifactTypePickerProps) {
   return (
     <fieldset className="m-0 border-0 p-0">
-      <legend className="mb-(--space-3) p-0 text-(length:--font-size-title-small) leading-(--line-height-title-small) font-semibold">
+      <legend className="mb-3 p-0 text-title-small font-semibold">
         1. Select artifact type
       </legend>
 
-      <div className="grid grid-cols-1 gap-(--space-3) sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {types.map((type) => {
           const isSelected = type.code === selected;
           return (
             <label
               key={type.code}
-              className={`flex cursor-pointer items-start gap-(--space-3) rounded-(--radius-lg) p-(--space-4) ${
+              className={`flex cursor-pointer items-start gap-3 rounded-card p-4 ${
                 isSelected
-                  ? "border-2 border-(--color-border-brand-primary) bg-(--color-bg-brand-subtle)"
-                  : "border border-(--color-border-default-disabled) bg-(--color-bg-default-primary) hover:border-(--color-border-brand-subtle)"
+                  ? "border-2 border-border-brand bg-surface-brand-subtle"
+                  : "border border-border-disabled bg-surface hover:border-border-brand-subtle"
               }`}
             >
               <input
@@ -32,13 +32,13 @@ export function ArtifactTypePicker({ types, selected, onSelect }: ArtifactTypePi
                 value={type.code}
                 checked={isSelected}
                 onChange={() => onSelect(type.code)}
-                className="mt-(--space-1) accent-(--color-primary-default)"
+                className="mt-1 accent-accent"
               />
               <span>
-                <span className="block text-(length:--font-size-body-medium) leading-(--line-height-body-medium) font-semibold">
+                <span className="block text-body-medium font-semibold">
                   {type.name}
                 </span>
-                <span className="block text-(length:--font-size-caption) leading-(--line-height-caption) text-(--color-text-default-subtle)">
+                <span className="block text-caption text-fg-muted">
                   {type.description}
                 </span>
               </span>

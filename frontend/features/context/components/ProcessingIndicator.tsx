@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Badge } from "@/components/ui/Badge";
 import { SignalMark } from "@/components/ui/SignalMark";
 import { Spinner } from "@/components/ui/Spinner";
 import { cn } from "@/lib/cn";
@@ -39,12 +40,10 @@ export function AnalyzingIndicator({ className }: { className?: string }) {
 /** A small pulsing dot with a label, shown in place of a status while a source is being processed. */
 export function ProcessingBadge({ label = "Processing" }: { label?: string }) {
   return (
-    <span
-      className="inline-flex shrink-0 items-center gap-2 rounded-chip bg-badge-brand-bg px-2 py-0.5 text-caption font-medium text-badge-brand-fg"
-    >
+    <Badge tone="brand" className="shrink-0 gap-2">
       <Spinner className="size-3 text-signal" />
       {label}
-    </span>
+    </Badge>
   );
 }
 

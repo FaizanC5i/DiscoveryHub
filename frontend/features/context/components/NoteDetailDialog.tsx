@@ -114,9 +114,7 @@ export function NoteDetailDialog({ projectId, sourceId, onClose }: NoteDetailDia
             Remove this note? It will no longer be used as project context.
           </p>
           {actionError ? (
-            <p role="alert" className="text-caption text-error">
-              {actionError}
-            </p>
+            <Alert>{actionError}</Alert>
           ) : null}
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             <Button variant="outline" disabled={isRemoving} onClick={() => setMode("view")}>
@@ -152,9 +150,7 @@ function NoteView({ note }: { note: NoteDetail }) {
       </dl>
 
       {note.failure_reason ? (
-        <p role="alert" className="text-caption text-error">
-          {note.failure_reason}
-        </p>
+        <Alert>{note.failure_reason}</Alert>
       ) : null}
 
       <div className="max-h-[50vh] overflow-y-auto rounded-card bg-page p-4">

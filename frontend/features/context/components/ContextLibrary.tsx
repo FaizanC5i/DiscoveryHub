@@ -1,10 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { Alert } from "@/components/ui/Alert";
 import { useMemo, useState } from "react";
 import { ChecklistIcon, CloseIcon } from "@/components/icons";
 import { InlineLoading } from "@/components/feedback/AgentActivity";
 import { Button } from "@/components/ui/Button";
+import { cardStyles } from "@/components/ui/Card";
 import { Modal } from "@/components/ui/Modal";
 import { DiscoveryProgressCard } from "@/features/discovery/components/DiscoveryProgressCard";
 import { useDiscoveryProgress } from "@/features/discovery/hooks/useDiscoveryProgress";
@@ -77,20 +79,17 @@ export function ContextLibrary({ projectId, sources: serverSources, onHide }: Co
   }
 
   return (
-    <aside
-      aria-label="Context library"
-      className="flex flex-col gap-5 rounded-card border border-border-subtle bg-surface p-6"
-    >
+    <aside aria-label="Context library" className={`${cardStyles} flex flex-col gap-5 p-6`}>
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-title-small font-semibold text-fg">Context library</h2>
-        <button
-          type="button"
+        <Button
+          variant="subtle"
+          size="icon"
           onClick={onHide}
           aria-label="Hide context library"
-          className="inline-flex size-9 shrink-0 items-center justify-center rounded-control text-icon hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-border-brand-strong"
         >
           <CloseIcon className="size-5" />
-        </button>
+        </Button>
       </div>
 
       {progress ? (
@@ -98,23 +97,24 @@ export function ContextLibrary({ projectId, sources: serverSources, onHide }: Co
           pillars={progress.pillars}
           stats={progress.stats}
           action={
-            <button
-              type="button"
+            <Button
+              variant="subtle"
+              size="icon"
               onClick={() => setIsChecklistOpen(true)}
               aria-label={`Open discovery checklists${pendingCount > 0 ? `, ${pendingCount} proposal(s) waiting for approval` : ""}`}
               title="Discovery checklists"
-              className="relative inline-flex size-9 shrink-0 items-center justify-center rounded-control text-icon hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-border-brand-strong"
+              className="relative"
             >
               <ChecklistIcon className="size-5" />
               {pendingCount > 0 ? (
                 <span
                   aria-hidden="true"
-                  className="absolute -right-1 -top-1 min-w-5 rounded-full bg-(--color-status-warning) px-1 text-center text-caption font-semibold text-fg"
+                  className="absolute -right-1 -top-1 min-w-5 rounded-full bg-warning px-1 text-center text-caption font-semibold text-fg"
                 >
                   {pendingCount}
                 </span>
               ) : null}
-            </button>
+            </Button>
           }
         />
       ) : (
@@ -142,9 +142,7 @@ export function ContextLibrary({ projectId, sources: serverSources, onHide }: Co
           </div>
         ) : null}
         {searchError ? (
-          <p role="alert" className="text-caption text-error">
-            {searchError}
-          </p>
+          <Alert>{searchError}</Alert>
         ) : null}
         <ContextEntryList
           projectId={projectId}
@@ -156,7 +154,7 @@ export function ContextLibrary({ projectId, sources: serverSources, onHide }: Co
 
       <Modal
         open={isChecklistOpen}
-        className={`transition-transform duration-300 ease-out ${openQuestion ? "-translate-x-[200px]" : ""}`}
+        className={`transition-transform duration-(--motion-duration-slow) ease-(--motion-ease-standard) ${openQuestion ? "-translate-x-[200px]" : ""}`}
         onClose={() => {
           setIsChecklistOpen(false);
           void refreshProgress();

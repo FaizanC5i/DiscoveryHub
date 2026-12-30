@@ -19,7 +19,7 @@ export function ProgressBar({ value, label, className }: ProgressBarProps) {
       aria-valuenow={clamped}
       className={cn("h-1.5 w-full overflow-hidden rounded-full bg-surface-disabled", className)}
     >
-      <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${clamped}%` }} />
+      <div className="h-full rounded-full bg-accent transition-[width] duration-(--motion-duration-base) ease-(--motion-ease-standard)" style={{ width: `${clamped}%` }} />
     </div>
   );
 }

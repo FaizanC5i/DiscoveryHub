@@ -2,6 +2,7 @@
 
 import { type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
+import { Button } from "./Button";
 
 /** The standard height of a collapsed content block, in pixels. Shorter content shows in full. */
 export const COLLAPSED_HEIGHT_PX = 384;
@@ -65,15 +66,16 @@ export function ExpandableContent({
         ) : null}
       </div>
       {overflows ? (
-        <button
-          type="button"
+        <Button
+          variant="link"
+          size="sm"
           aria-expanded={expanded}
           aria-controls={contentId}
           onClick={() => setExpanded((open) => !open)}
-          className="self-start rounded-control text-body-small font-semibold text-fg-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-brand-strong"
+          className="self-start text-body-small"
         >
           {expanded ? "Show less" : "Show more"}
-        </button>
+        </Button>
       ) : null}
     </div>
   );

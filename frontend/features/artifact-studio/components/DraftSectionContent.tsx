@@ -2,29 +2,15 @@
 
 import { useState } from "react";
 import { AgentWorking } from "@/components/feedback/AgentActivity";
-import { badgeClass } from "@/features/discovery/utils/class-names";
+import { Alert } from "@/components/ui/Alert";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { FormField } from "@/components/ui/FormField";
+import { Textarea } from "@/components/ui/Textarea";
 import { MarkdownPreview } from "@/features/mom-assistant/components/MarkdownPreview";
 import type { ClarificationAnswer, DraftSection } from "../types/artifact-studio.types";
 import { SECTION_STATUS, sectionNumber } from "../utils/section-status";
 import { ClarifyDialog } from "./ClarifyDialog";
-
-const actionClass =
-  "inline-flex cursor-pointer items-center rounded-(--radius-md) border border-(--color-border-default-disabled) " +
-  "bg-(--color-bg-default-primary) px-(--space-3) py-(--space-1) text-(length:--font-size-body-small) " +
-  "leading-(--line-height-body-small) font-medium text-(--color-text-brand-primary) hover:bg-(--color-bg-brand-subtle) " +
-  "disabled:cursor-not-allowed disabled:opacity-50";
-
-const primaryClass =
-  "inline-flex cursor-pointer items-center rounded-(--radius-md) border border-transparent bg-(--color-bg-brand-primary) " +
-  "px-(--space-4) py-(--space-2) text-(length:--font-size-body-medium) leading-(--line-height-body-medium) font-semibold " +
-  "text-(--color-text-on-brand) hover:bg-(--color-bg-brand-secondary) disabled:cursor-not-allowed disabled:opacity-70";
-
-const fieldClass =
-  "w-full rounded-(--radius-md) border border-(--color-border-default-primary) bg-(--color-bg-default-primary) p-(--space-3) " +
-  "font-(family-name:--font-family-secondary) text-(length:--font-size-body-medium) leading-(--line-height-body-medium) " +
-  "focus-visible:outline-none focus-visible:border-(--color-border-brand-strong)";
-
-const noteClass = "m-0 text-(length:--font-size-body-small) leading-(--line-height-body-small)";
 
 interface DraftSectionContentProps {
   section: DraftSection;
@@ -128,66 +114,78 @@ export function DraftSectionContent({
     <section
       id={`section-${section.id}`}
       aria-labelledby={`section-${section.id}-title`}
-      className="scroll-mt-(--space-10) border-0 border-l-2 border-(--color-border-brand-primary) pl-(--space-5)"
+      className="scroll-mt-10 border-0 border-l-2 border-border-brand pl-5"
     >
-      <div className="mb-(--space-4) flex flex-wrap items-center justify-between gap-(--space-3)">
-        <div className="flex flex-wrap items-center gap-(--space-3)">
-          <h2
-            id={`section-${section.id}-title`}
-            className="m-0 text-(length:--font-size-title-medium) leading-(--line-height-title-medium) font-semibold"
-          >
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 id={`section-${section.id}-title`} className="m-0 text-title-medium font-semibold">
             {sectionNumber(section.number)}&nbsp;&nbsp;{section.title}
           </h2>
-          <span className={status.badge}>{status.label}</span>
+          <Badge tone={status.tone}>{status.label}</Badge>
         </div>
         {!isEditing && (
-          <div className="flex gap-(--space-2)">
-            <button type="button" disabled={actionsDisabled} onClick={() => void run(() => onRegenerate([]))} className={actionClass}>
+          <div className="flex gap-2">
+            <Button
+              variant="secondary"
+              size="xs"
+              disabled={actionsDisabled}
+              loading={isSending}
+              onClick={() => void run(() => onRegenerate([]))}
+            >
               Regenerate
-            </button>
-            <button type="button" disabled={isBusy || isSending} onClick={openClarify} className={actionClass}>
+            </Button>
+            <Button
+              variant="secondary"
+              size="xs"
+              disabled={isBusy || isSending}
+              onClick={openClarify}
+            >
               Clarify
-            </button>
-            <button type="button" disabled={actionsDisabled} onClick={startEditing} className={actionClass}>
+            </Button>
+            <Button
+              variant="secondary"
+              size="xs"
+              disabled={actionsDisabled}
+              onClick={startEditing}
+            >
               Edit
-            </button>
+            </Button>
           </div>
         )}
       </div>
 
-      <div className="flex flex-col gap-(--space-3)">
+      <div className="flex flex-col gap-3">
         {section.isWorking && (
           <AgentWorking label="The agent is working on this section. It will update by itself when it is done." />
         )}
-        {section.lastError && !section.isWorking && (
-          <p role="alert" className={`${noteClass} text-(--color-status-error)`}>{section.lastError}</p>
-        )}
-        {notice && (
-          <p role="alert" className={`${noteClass} text-(--color-status-error)`}>{notice}</p>
-        )}
+        {section.lastError && !section.isWorking && <Alert>{section.lastError}</Alert>}
+        {notice && <Alert>{notice}</Alert>}
 
         {isEditing ? (
-          <div className="flex flex-col gap-(--space-3)">
-            <label htmlFor={`edit-${section.id}`} className={`${noteClass} text-(--color-text-default-subtle)`}>
-              Markdown: - bullet points, 1. numbered lists, **bold**, and | tables |
-            </label>
-            <textarea
-              id={`edit-${section.id}`}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              rows={12}
-              className={`${fieldClass} font-mono`}
-            />
-            <div className="flex gap-(--space-2)">
-              <button
-                type="button"
+          <div className="flex flex-col gap-3">
+            <FormField label="Markdown: - bullet points, 1. numbered lists, **bold**, and | tables |">
+              {(controlProps) => (
+                <Textarea
+                  {...controlProps}
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                  rows={12}
+                  className="font-mono text-body-small"
+                />
+              )}
+            </FormField>
+            <div className="flex gap-2">
+              <Button
+                size="xs"
                 disabled={isSending || !text.trim()}
+                loading={isSending}
                 onClick={() => void run(() => onSave(text.trim()), stopEditing)}
-                className={primaryClass}
               >
                 {isSending ? "Saving…" : "Save"}
-              </button>
-              <button type="button" onClick={stopEditing} className={actionClass}>Cancel</button>
+              </Button>
+              <Button variant="secondary" size="xs" onClick={stopEditing}>
+                Cancel
+              </Button>
             </div>
           </div>
         ) : content.trim() ? (
@@ -195,23 +193,23 @@ export function DraftSectionContent({
             {/* Shown in full: a clipped table or list hides rows the reviewer has to check. */}
             <MarkdownPreview markdown={content} />
             <div>
-              <span className={section.status === "APPROVED" ? badgeClass.success : badgeClass.warning}>
+              <Badge tone={section.status === "APPROVED" ? "success" : "warning"}>
                 {section.status === "APPROVED" ? "Approved content" : "Draft content · Review required"}
-              </span>
+              </Badge>
             </div>
           </>
         ) : (
-          <div className="flex flex-col gap-(--space-1)">
-            <p className="m-0 text-(length:--font-size-body-large) leading-(--line-height-body-large) text-(--color-text-default-subtle)">
+          <div className="flex flex-col gap-1">
+            <p className="m-0 text-body-large text-fg-muted">
               No context available.
             </p>
-            <p className={`${noteClass} text-(--color-text-default-subtle)`}>
+            <p className="m-0 text-body-small text-fg-muted">
               Click Clarify to answer the agent&apos;s questions, or Regenerate to try again.
             </p>
           </div>
         )}
         {!isEditing && content.trim() && questions.length > 0 && (
-          <p className={`${noteClass} text-(--color-text-brand-primary)`}>
+          <p className="m-0 text-body-small text-fg-brand">
             The agent has questions for this section. Click Clarify to answer them.
           </p>
         )}

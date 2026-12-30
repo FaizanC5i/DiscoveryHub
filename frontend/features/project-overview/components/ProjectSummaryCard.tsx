@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/navigation/PageHeader";
 import { Card } from "@/components/ui/Card";
 import { DeleteProjectButton } from "@/features/projects/components/DeleteProjectButton";
 import { EditProjectButton } from "@/features/projects/components/EditProjectButton";
@@ -12,25 +13,21 @@ interface ProjectSummaryCardProps {
 export function ProjectSummaryCard({ project }: ProjectSummaryCardProps) {
   return (
     <Card className="flex flex-col gap-6 p-8">
-      <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-heading-4 font-semibold text-fg">{project.name}</h1>
-          <p
-            className={
-              project.description
-                ? "line-clamp-3 whitespace-pre-line text-body-large text-fg-muted"
-                : "text-body-large text-fg-disabled"
-            }
-          >
+      <PageHeader
+        size="lg"
+        title={project.name}
+        description={
+          <span className={project.description ? "line-clamp-3 whitespace-pre-line" : "text-fg-disabled"}>
             {project.description ?? "Not set"}
-          </p>
-        </div>
-
-        <div className="flex shrink-0 gap-3">
-          <EditProjectButton project={project} />
-          <DeleteProjectButton project={project} />
-        </div>
-      </div>
+          </span>
+        }
+        action={
+          <div className="flex shrink-0 gap-3">
+            <EditProjectButton project={project} />
+            <DeleteProjectButton project={project} />
+          </div>
+        }
+      />
 
       <dl className="flex flex-wrap gap-x-12 gap-y-4 border-t border-border-subtle pt-4">
         <FieldValue label="Project owner" value={project.owner_name} />

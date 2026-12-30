@@ -12,9 +12,17 @@ interface DrawerProps {
   dismissible?: boolean;
   /** Dims the page behind the drawer (default). Off when another dialog should stay visible beside it. */
   dim?: boolean;
+  /** Width of the drawer: "sm" 420px, "md" 520px (default), "lg" 680px. */
+  size?: "sm" | "md" | "lg";
   className?: string;
   children: ReactNode;
 }
+
+const sizeClasses: Record<NonNullable<DrawerProps["size"]>, string> = {
+  sm: "max-w-[420px]",
+  md: "max-w-[520px]",
+  lg: "max-w-[680px]",
+};
 
 /**
  * A panel docked to the right edge of the window, opened as a native modal <dialog>.
@@ -25,7 +33,7 @@ interface DrawerProps {
  *
  * Mount it to open it, unmount it to close it.
  */
-export function Drawer({ label, onClose, dismissible = true, dim = true, className, children }: DrawerProps) {
+export function Drawer({ label, onClose, dismissible = true, dim = true, size = "md", className, children }: DrawerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -54,7 +62,8 @@ export function Drawer({ label, onClose, dismissible = true, dim = true, classNa
       onCancel={handleCancel}
       onClick={handleBackdropClick}
       className={cn(
-        "motion-slide-in m-0 ml-auto h-dvh max-h-dvh w-full max-w-[520px] overflow-hidden border-l border-border-subtle bg-surface p-0 text-fg shadow-xl",
+        "motion-slide-in m-0 ml-auto h-dvh max-h-dvh w-full overflow-hidden border-l border-border-subtle bg-surface p-0 text-fg shadow-[var(--elevation-3)]",
+        sizeClasses[size],
         dim ? "backdrop:bg-surface-overlay/60 backdrop:backdrop-blur-[2px]" : "backdrop:bg-transparent",
         className,
       )}

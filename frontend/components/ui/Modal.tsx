@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, type MouseEvent, type ReactNode, type SyntheticEvent } from "react";
 import { CloseIcon } from "@/components/icons";
 import { cn } from "@/lib/cn";
+import { Button } from "./Button";
 
 interface ModalProps {
   open: boolean;
@@ -15,12 +16,20 @@ interface ModalProps {
   className?: string;
   /** Dialog background: the card surface (default) or the page background. */
   surface?: "default" | "page";
+  /** Maximum width of the dialog. Defaults to "md" (the standard max-w-3xl dialog). */
+  size?: "sm" | "md" | "lg";
   /**
    * When false, Escape, the backdrop, and the close button are ignored.
    * Use this while work is running, such as an upload.
    */
   dismissible?: boolean;
 }
+
+const sizeClasses: Record<NonNullable<ModalProps["size"]>, string> = {
+  sm: "max-w-lg",
+  md: "max-w-3xl",
+  lg: "max-w-5xl",
+};
 
 /**
  * Dialog built on the browser's native <dialog> element.
@@ -37,6 +46,7 @@ export function Modal({
   children,
   className,
   surface = "default",
+  size = "md",
   dismissible = true,
 }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -47,6 +57,10 @@ export function Modal({
     if (!dialog) return;
     if (open && !dialog.open) dialog.showModal();
     if (!open && dialog.open) dialog.close();
+    // Next.js can keep the previous page mounted in the background; never leave a dialog open on unmount.
+    return () => {
+      if (dialog.open) dialog.close();
+    };
   }, [open]);
 
   function requestClose() {
@@ -70,7 +84,8 @@ export function Modal({
       onClose={onClose}
       onClick={handleBackdropClick}
       className={cn(
-        "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto rounded-modal border p-0 text-fg backdrop:bg-surface-overlay/60 backdrop:backdrop-blur-[2px]",
+        "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto rounded-modal border p-0 text-fg backdrop:bg-surface-overlay/60 backdrop:backdrop-blur-[2px]",
+        sizeClasses[size],
         surface === "page" ? "bg-page" : "glass-3",
         className,
       )}
@@ -81,15 +96,16 @@ export function Modal({
             <h2 id={titleId} className={cn("text-title-medium font-semibold text-fg", hideTitle && "sr-only")}>
               {title}
             </h2>
-            <button
-              type="button"
+            <Button
+              variant="subtle"
+              size="icon"
               onClick={requestClose}
               disabled={!dismissible}
               aria-label="Close"
-              className="ml-auto inline-flex size-9 shrink-0 items-center justify-center rounded-control text-icon hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-border-brand-strong disabled:pointer-events-none disabled:opacity-50 pointer-coarse:size-11"
+              className="ml-auto"
             >
               <CloseIcon className="size-5" />
-            </button>
+            </Button>
           </div>
           {children}
         </div>

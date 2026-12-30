@@ -15,6 +15,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { Spinner } from "@/components/ui/Spinner";
 import { Textarea } from "@/components/ui/Textarea";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { DrawerDemo } from "./DrawerDemo";
 import { ModalDemo } from "./ModalDemo";
 
 function Section({ title, eyebrow, children }: { title: string; eyebrow: string; children: ReactNode }) {
@@ -22,7 +23,7 @@ function Section({ title, eyebrow, children }: { title: string; eyebrow: string;
     <section className="flex flex-col gap-5 border-t border-border-subtle pt-10">
       <div>
         <EyebrowLabel rule>{eyebrow}</EyebrowLabel>
-        <h2 className="mt-2 text-heading-5 font-semibold tracking-title text-fg">{title}</h2>
+        <h2 className="mt-2 text-heading-5 font-semibold tracking-heading text-fg">{title}</h2>
       </div>
       {children}
     </section>
@@ -202,6 +203,12 @@ export function StyleGuideView() {
         </Section>
 
         <Section eyebrow="Components" title="Cards and dialogs">
+          <div className="flex flex-wrap items-center gap-3">
+            <Badge tone="brand" size="md" shape="pill" dot>Brand pill with dot</Badge>
+            <Badge tone="success" size="md" shape="pill" dot>Success pill</Badge>
+            <Badge tone="warning" shape="pill">Warning pill</Badge>
+            <Badge tone="error">Error chip</Badge>
+          </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <Card className="p-5">
               <h3 className="text-title-small font-semibold text-fg">Card surface</h3>
@@ -217,6 +224,7 @@ export function StyleGuideView() {
             </GlassPanel>
           </div>
           <ModalDemo />
+          <DrawerDemo />
         </Section>
 
         <Section eyebrow="Signature" title="The Signal">

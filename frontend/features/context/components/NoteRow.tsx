@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { Alert } from "@/components/ui/Alert";
 import { useState } from "react";
 import { NotesIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
@@ -41,7 +42,7 @@ export function NoteRow({ projectId, source, onOpen }: NoteRowProps) {
         <button
           type="button"
           onClick={() => onOpen(source.id)}
-          className="flex min-w-0 items-start gap-3 rounded-control text-left hover:opacity-80 focus-visible:outline-2 focus-visible:outline-border-brand-strong"
+          className="flex min-w-0 items-start gap-3 rounded-control text-left hover:opacity-80 focus-visible:outline-2 focus-visible:outline-focus"
         >
           <NotesIcon className="mt-0.5 size-4 shrink-0 text-icon" />
           <span className="flex min-w-0 flex-col gap-1">
@@ -60,9 +61,7 @@ export function NoteRow({ projectId, source, onOpen }: NoteRowProps) {
 
       {source.failure_reason ? <p className="text-caption text-error">{source.failure_reason}</p> : null}
       {error ? (
-        <p role="alert" className="text-caption text-error">
-          {error}
-        </p>
+        <Alert>{error}</Alert>
       ) : null}
 
       {source.processing_status === "failed" ? (

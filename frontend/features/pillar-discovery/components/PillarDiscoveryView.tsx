@@ -12,8 +12,6 @@ import { usePillarDiscovery } from "../hooks/usePillarDiscovery";
 import type { PhaseId } from "../types/pillar-discovery.types";
 import { useProjectDocumentStates } from "@/features/project-documents/hooks/useProjectDocumentStates";
 import { artifactDocumentSlug, artifactWorkspaceHref } from "../utils/artifact-workspaces";
-import { getPillarProgress } from "../utils/pillar-progress";
-import { ChecklistCard } from "./ChecklistCard";
 import { GuidedDesignThinking } from "./GuidedDesignThinking";
 import { PillarSubNav } from "./PillarSubNav";
 import { WorkflowNote } from "./WorkflowNote";
@@ -48,8 +46,6 @@ export function PillarDiscoveryView({ projectId, pillarId, sources }: PillarDisc
   if (!pillar) return <PageLoading label="Loading discovery…" />;
 
   const activePhaseId = chosenPhaseId === undefined ? (pillar.phases[0]?.id ?? null) : chosenPhaseId;
-
-  const progress = getPillarProgress(pillar.questions);
 
   /** Open a phase and scroll to it (used by the tiles and by "Get help"). */
   function showPhase(phaseId: PhaseId) {
@@ -91,24 +87,12 @@ export function PillarDiscoveryView({ projectId, pillarId, sources }: PillarDisc
 
         <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           <ContextLibraryWorkspace projectId={Number(projectId)} sources={sources}>
-            {pillarId === "USER" || pillarId === "TECH" || pillarId === "DATA" ? (
-              <UserDiscoveryChecklist
-                projectId={Number(projectId)}
-                pillar={pillarId === "TECH" ? "tech" : pillarId === "DATA" ? "data" : "user"}
-                phases={pillar.phases}
-                onGetHelp={showArtifact}
-              />
-            ) : (
-              <ChecklistCard
-                title={`${pillar.name} checklist`}
-                description={pillar.description}
-                progress={progress}
-                targetPercent={pillar.targetPercent}
-                questions={pillar.questions}
-                phases={pillar.phases}
-                onGetHelp={showPhase}
-              />
-            )}
+            <UserDiscoveryChecklist
+              projectId={Number(projectId)}
+              pillar={pillarId === "TECH" ? "tech" : pillarId === "DATA" ? "data" : "user"}
+              phases={pillar.phases}
+              onGetHelp={showArtifact}
+            />
 
             {uploadError ? <Alert>{uploadError}</Alert> : null}
 

@@ -31,14 +31,36 @@ export function Logo({ tone = "default", href = ROUTES.dashboard, showName = tru
 
   return (
     <Link href={href} className="inline-flex items-center gap-3 rounded-control">
-      <Image
-        src={isPanel ? LOGO_SOURCES.panel : LOGO_SOURCES.default}
-        alt="C5i"
-        width={LOGO_WIDTH}
-        height={LOGO_HEIGHT}
-        className="h-10 w-auto"
-        priority
-      />
+      {isPanel ? (
+        <Image
+          src={LOGO_SOURCES.panel}
+          alt="C5i"
+          width={LOGO_WIDTH}
+          height={LOGO_HEIGHT}
+          className="h-10 w-auto"
+          priority
+        />
+      ) : (
+        <>
+          {/* The dark-stroke file on light surfaces, the white-stroke file in dark mode (CSS swap). */}
+          <Image
+            src={LOGO_SOURCES.default}
+            alt="C5i"
+            width={LOGO_WIDTH}
+            height={LOGO_HEIGHT}
+            className="logo-on-light h-10 w-auto"
+            priority
+          />
+          <Image
+            src={LOGO_SOURCES.panel}
+            alt="C5i"
+            width={LOGO_WIDTH}
+            height={LOGO_HEIGHT}
+            className="logo-on-dark h-10 w-auto"
+            priority
+          />
+        </>
+      )}
       {showName ? (
         <>
           <span aria-hidden className={cn("h-6 w-px", isPanel ? "bg-panel-border" : "bg-border")} />

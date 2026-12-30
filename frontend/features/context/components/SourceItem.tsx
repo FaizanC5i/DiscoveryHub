@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { Alert } from "@/components/ui/Alert";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import type { Source } from "../types/source";
@@ -53,9 +54,7 @@ export function SourceItem({ projectId, source }: SourceItemProps) {
 
       {source.failure_reason ? <p className="text-caption text-error">{source.failure_reason}</p> : null}
       {error ? (
-        <p role="alert" className="text-caption text-error">
-          {error}
-        </p>
+        <Alert>{error}</Alert>
       ) : null}
 
       <div className="flex gap-2">

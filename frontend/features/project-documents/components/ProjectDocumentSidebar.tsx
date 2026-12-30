@@ -1,20 +1,11 @@
-import { Spinner } from "@/components/ui/Spinner";
-import { buttonClass, cardClass } from "@/features/discovery/utils/class-names";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import type { DocumentFormat, ProjectDocument } from "../types/project-document.types";
 import type { PendingAction } from "../hooks/useProjectDocument";
 import { SECTION_STATUS_LABEL, generationStateOf } from "../utils/generation-state";
 import { STATUS_META, documentActions, statusMessage } from "../utils/status";
 import type { ProjectDocumentDefinition } from "../config/document-types";
-
-/**
- * The shared button classes, but full width with wrapping labels: the sidebar is narrow and
- * "Refresh from Latest Answers" does not fit on one line.
- */
-const actionClass = {
-  primary: `${buttonClass.primary.replace("whitespace-nowrap", "whitespace-normal")} w-full text-center`,
-  secondary: `${buttonClass.secondary.replace("whitespace-nowrap", "whitespace-normal")} w-full text-center`,
-  subtle: `${buttonClass.subtle.replace("whitespace-nowrap", "whitespace-normal")} w-full text-center`,
-};
 
 interface ProjectDocumentSidebarProps {
   definition: ProjectDocumentDefinition;
@@ -44,8 +35,9 @@ function formatDate(iso: string | null): string | null {
   return new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }
 
-const sectionTitleClass = "m-0 text-(length:--font-size-body-small) leading-(--line-height-body-small) font-semibold";
-const mutedClass = "m-0 text-(length:--font-size-body-small) leading-(--line-height-body-small) text-(--color-text-default-subtle)";
+const sectionTitleClass = "m-0 text-body-small font-semibold";
+const mutedClass = "m-0 text-body-small text-fg-muted";
+const fullWidth = "w-full whitespace-normal text-center";
 
 /**
  * The side panel: status, the document's actions and the downloads. It sits beside the document
@@ -75,11 +67,11 @@ export function ProjectDocumentSidebar({
   const saveLabel = pending === "save" ? "Saving…" : isDirty ? "Unsaved changes" : document.content ? "All changes saved" : null;
 
   return (
-    <aside aria-label="Document panel" className="flex flex-col gap-(--space-4) lg:sticky lg:top-(--space-6)">
-      <section className={`${cardClass} flex flex-col gap-(--space-3) p-(--space-4)`} aria-labelledby="document-status-title">
-        <div className="flex flex-wrap items-center justify-between gap-(--space-2)">
+    <aside aria-label="Document panel" className="flex flex-col gap-4 lg:sticky lg:top-6">
+      <Card aria-labelledby="document-status-title" className="flex flex-col gap-3 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="document-status-title" className={sectionTitleClass}>Status</h2>
-          <span className={meta.badge}>{meta.label}</span>
+          <Badge tone={meta.tone}>{meta.label}</Badge>
         </div>
         <p role="status" className={saveLabel ? mutedClass : "sr-only"}>
           {saveLabel}
@@ -95,69 +87,84 @@ export function ProjectDocumentSidebar({
           {generated ? ` · Generated ${generated}` : ""}
           {approved ? ` · Approved ${approved}` : ""}
         </p>
-      </section>
+      </Card>
 
-      <section className={`${cardClass} flex flex-col gap-(--space-2) p-(--space-4)`} aria-labelledby="document-actions-title">
+      <Card aria-labelledby="document-actions-title" className="flex flex-col gap-2 p-4">
         <h2 id="document-actions-title" className={sectionTitleClass}>Actions</h2>
         {actions.canRetry && (
-          <button type="button" onClick={onRetry} disabled={pending !== null} className={actionClass.secondary}>
+          <Button
+            variant="secondary"
+            className={fullWidth}
+            onClick={onRetry}
+            disabled={pending !== null}
+            loading={pending === "generate"}
+          >
             {pending === "generate" ? "Retrying…" : "Retry Generation"}
-          </button>
+          </Button>
         )}
-        <button type="button" onClick={onRefresh} disabled={!actions.canRefresh || pending !== null} className={actionClass.secondary}>
+        <Button
+          variant="secondary"
+          className={fullWidth}
+          onClick={onRefresh}
+          disabled={!actions.canRefresh || pending !== null}
+          loading={pending === "refresh"}
+        >
           {pending === "refresh" ? "Refreshing…" : "Refresh from Latest Answers"}
-        </button>
+        </Button>
         <p className={mutedClass}>Rebuilds the document from all approved answers. This replaces the current text.</p>
-        <button type="button" onClick={onTogglePreview} disabled={!actions.canEdit} className={actionClass.subtle}>
+        <Button variant="subtle" className={fullWidth} onClick={onTogglePreview} disabled={!actions.canEdit}>
           {isPreviewing ? "Edit Markdown" : "Preview Document"}
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
+          variant="secondary"
+          className={fullWidth}
           onClick={onSave}
           disabled={!actions.canSave || pending !== null}
-          className={actionClass.secondary}
+          loading={pending === "save"}
         >
           {pending === "save" ? "Saving…" : "Save Changes"}
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
+          variant="primary"
+          className={fullWidth}
           onClick={onApprove}
           disabled={!actions.canApprove || pending !== null}
-          className={actionClass.primary}
+          loading={pending === "approve"}
         >
           {pending === "approve" ? "Approving…" : isApproved ? "Approved" : "Approve Document"}
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
+          variant="primary"
+          className={fullWidth}
           onClick={onAddToContextLibrary}
           disabled={!actions.canAddToContext || pending !== null}
-          className={actionClass.primary}
+          loading={pending === "add"}
         >
           {pending === "add" ? "Adding…" : isAdded ? "Added to Context Library" : "Add to Context Library"}
-        </button>
+        </Button>
         {isDirty && !pending && (
           <p className={mutedClass}>Save your changes before approving or adding the document.</p>
         )}
-      </section>
+      </Card>
 
-      <section className={`${cardClass} flex flex-col gap-(--space-2) p-(--space-4)`} aria-labelledby="document-download-title">
+      <Card aria-labelledby="document-download-title" className="flex flex-col gap-2 p-4">
         <h2 id="document-download-title" className={sectionTitleClass}>Download</h2>
         {FORMATS.map(({ format, label }) => (
-          <button
+          <Button
             key={format}
-            type="button"
+            variant="subtle"
+            className={fullWidth}
             onClick={() => onDownload(format)}
             disabled={!actions.canDownload || downloading !== null}
-            className={actionClass.subtle}
+            loading={downloading === format}
           >
-            {downloading === format ? <Spinner className="mr-2 inline size-4" /> : null}
             {downloading === format ? "Preparing…" : label}
-          </button>
+          </Button>
         ))}
         <p className={mutedClass}>
           {actions.canDownload ? "Downloads contain the saved text." : "Save your changes to download the document."}
         </p>
-      </section>
+      </Card>
     </aside>
   );
 }

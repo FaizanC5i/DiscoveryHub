@@ -89,22 +89,22 @@ function ProposedAnswersList({ projectId }: { projectId: number }) {
         {items.map((item) => (
           <li key={item.proposalId} className="flex flex-col gap-3 rounded-card border border-border-subtle bg-page p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="text-caption font-semibold uppercase tracking-wide text-fg-muted">
+              <span className="eyebrow">
                 {item.card.checkpoint.code} · {item.card.checkpoint.name}
               </span>
               {item.needsClarification ? (
-                <Badge tone="warning" className="rounded-full px-3">
+                <Badge tone="warning" shape="pill" className="px-3">
                   Clarification needed
                 </Badge>
               ) : null}
             </div>
-            <button
-              type="button"
+            <Button
+              variant="link"
               onClick={() => setOpenId(item.card.checkpoint.id)}
-              className="text-left text-body-small font-semibold text-fg hover:text-fg-brand focus-visible:outline-2 focus-visible:outline-border-brand-strong"
+              className="h-auto justify-start whitespace-normal text-left text-body-small text-fg"
             >
               {item.card.checkpoint.question}
-            </button>
+            </Button>
             <p className="max-h-48 overflow-y-auto whitespace-pre-line text-body-small text-fg">{item.text}</p>
             <div className="flex flex-wrap justify-end gap-2">
               <Button size="sm" variant="outline" disabled={busy} onClick={() => setOpenId(item.card.checkpoint.id)}>

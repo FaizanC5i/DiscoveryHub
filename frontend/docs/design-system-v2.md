@@ -88,7 +88,8 @@ never use glass to separate two pieces of text (only content from atmosphere).
 
 ### 1.5 Spacing, radius, elevation
 
-- Spacing: the v1 4px grid is unchanged.
+- Spacing: the v1 4px grid is unchanged and is mapped into Tailwind via
+  `@theme inline { --spacing: var(--space-1); }`.
 - Radius: v1 `xs…xl` plus `--radius-2xl` (24px), `--radius-3xl` (32px) and `--radius-pill`.
   Tailwind aliases: `rounded-card` (12), `rounded-control` (8), `rounded-panel` (16),
   `rounded-modal` (24).
@@ -109,9 +110,9 @@ APIs, consistent states) and daisyUI's semantic naming, without reproducing eith
 | `Button` | Added `xs`, `lg`, `icon` sizes and a `glass` variant; press-depression feedback; edge-light on primary; one focus-ring recipe. |
 | `Input` / `Textarea` / `Select` | Consistent `focus-visible` ring, invalid state, disabled state; `Select` gained `invalid`. |
 | `Card` | Now elevation-1; use `GlassPanel` when the card sits above atmosphere. |
-| `Badge` | Added the `signal` tone. |
+| `Badge` | Added the `signal` tone, plus `size` (`sm` default, `md`), `shape` (`chip` default, `pill`) and `dot` for status dots. |
 | `Alert` | Added `tone` (`error` default, `warning`, `success`, `info`) with correct roles. |
-| `Modal` | glass-3 surface, blurred backdrop, scale-in entry; still a native `<dialog>` for focus trapping. |
+| `Modal` | glass-3 surface, blurred backdrop, scale-in entry; native `<dialog>` for focus trapping; `size` (`sm`, `md` default, `lg`). |
 | `Skeleton` | Token-driven shimmer, disabled under reduced motion. |
 | `AppHeader` | Glass-1 sticky chrome with the theme toggle. |
 
@@ -127,6 +128,23 @@ APIs, consistent states) and daisyUI's semantic naming, without reproducing eith
 | `EyebrowLabel` | Tracked uppercase micro-label with optional rule. |
 | `AIGlow` | The generating/thinking glow wrapper. |
 | `ThemeToggle` | Segmented (settings) and icon (header) variants. |
+| `Drawer` | Right-docked native `<dialog>` panel with `size` (`sm` 420px, `md` 520px default, `lg` 680px), elevated with `--elevation-3`. Used by the checkpoint review panel. |
+| `SegmentedControl` | Mutually exclusive options on a shared track (filters, mode switches, tabs). Replaces hand-written segmented buttons. |
+| `ConfirmDialog` | Confirmation dialog built on `Modal`, for actions that need an explicit yes/no. |
+| `AgentActivity` | `InlineLoading` (spinner + label) and `AgentWorking` (Signal + label on the AI glow) for agent and section waits. |
+| `PageHeader` | Standard page header: optional eyebrow, display title, description and trailing action. |
+| `PageSubNav` / `BackLink` | Sticky glass-1 sub-navigation bar with a Back link and centred title, tabs or section switch. Used by project tabs, pillar discovery and document pages. |
+
+### Theme mapping notes
+
+- `@theme inline` in `app/globals.css` maps Tailwind's spacing multiplier to `--space-1`
+  (`--spacing: var(--space-1)`), so numeric spacing utilities follow the 4px token grid.
+- Tracking aliases: `tracking-brand` (`--tracking-display`), `tracking-heading`
+  (`--tracking-title`), `tracking-label` (`--tracking-eyebrow`).
+- Focus utilities use `outline-focus`, which resolves to `--focus-ring-color`.
+- `PageSubNav` (sticky glass-1) is the shared chrome for nested pages; `ProjectSubNav` and `PillarSubNav` compose it.
+- Standard content widths are `max-w-5xl` for standard pages, `max-w-6xl` for project pages, and full width for `(focus)` pillar/document pages.
+- Badge tones map to the semantic `--color-status-*` tokens so both themes meet AA.
 
 ### Interaction states
 

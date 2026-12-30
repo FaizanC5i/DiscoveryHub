@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
+import { YetToBeDone } from "@/components/ui/YetToBeDone";
 import { ROUTES } from "@/lib/constants";
 import type { DraftArtifact } from "@/features/artifact-studio/services/serverArtifactService";
 import { OverviewSection } from "./OverviewSection";
@@ -22,9 +23,7 @@ export function ArtifactsCard({ projectId, drafts }: ArtifactsCardProps) {
       <p className="text-body-medium text-fg-secondary">{ARTIFACT_TYPES}</p>
 
       {drafts.length === 0 ? (
-        <div className="flex items-center justify-center rounded-card border border-dashed border-border-subtle bg-page px-4 py-6">
-          <p className="text-body-medium text-fg-muted">No draft artifacts yet</p>
-        </div>
+        <YetToBeDone label="No draft artifacts yet" />
       ) : (
         <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 md:grid-cols-2 xl:grid-cols-3">
           {drafts.map((draft) => (

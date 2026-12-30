@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRightIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/Badge";
-import { buttonStyles } from "@/components/ui/Button";
+import { Button, buttonStyles } from "@/components/ui/Button";
 import { ProgressRing } from "@/components/ui/ProgressRing";
 import { SectionCard } from "@/components/ui/SectionCard";
 import type { DiscoveryReadiness } from "../types/projectOverview";
@@ -13,9 +13,6 @@ interface DiscoveryReadinessCardProps {
   /** Opens the side panel for a question. */
   onOpenQuestion: (code: string) => void;
 }
-
-// 9999px pill shape is an exception outside the radius tokens (no pill token exists).
-const pillBadgeClasses = "gap-1.5 rounded-full px-3 py-1";
 
 export function DiscoveryReadinessCard({ readiness, gapsHref, onOpenQuestion }: DiscoveryReadinessCardProps) {
   const {
@@ -56,12 +53,10 @@ export function DiscoveryReadinessCard({ readiness, gapsHref, onOpenQuestion }: 
 
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div className="flex flex-wrap gap-2">
-            <Badge tone="error" className={pillBadgeClasses}>
-              <span aria-hidden="true" className="size-2 rounded-full bg-error" />
+            <Badge tone="error" size="md" shape="pill" dot>
               {criticalGaps} critical gaps
             </Badge>
-            <Badge tone="success" className={pillBadgeClasses}>
-              <span aria-hidden="true" className="size-2 rounded-full bg-success" />
+            <Badge tone="success" size="md" shape="pill" dot>
               {verified}/{total} verified
             </Badge>
           </div>
@@ -72,16 +67,16 @@ export function DiscoveryReadinessCard({ readiness, gapsHref, onOpenQuestion }: 
           </p>
 
           {nextGap ? (
-            <button
-              type="button"
+            <Button
+              variant="link"
               onClick={() => onOpenQuestion(nextGap.code)}
-              className="cursor-pointer text-left text-body-medium text-fg-secondary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-brand-strong"
+              className="h-auto justify-start whitespace-normal text-left text-body-medium text-fg-secondary"
             >
               <span className="font-semibold text-fg">
                 Next gap · {nextGap.topic}:
               </span>{" "}
               {nextGap.question}
-            </button>
+            </Button>
           ) : null}
 
           <Link

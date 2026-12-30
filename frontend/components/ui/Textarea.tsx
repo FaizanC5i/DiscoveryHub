@@ -13,7 +13,7 @@ export function Textarea({ invalid = false, className, ...props }: TextareaProps
       className={cn(
         "min-h-32 w-full resize-y rounded-control border bg-surface px-3 py-2.5 text-body-large text-fg transition-[border-color,box-shadow] outline-none",
         "placeholder:text-fg-muted",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-brand-strong",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
         "disabled:bg-page disabled:text-fg-disabled",
         invalid
           ? "border-error focus-visible:outline-error"
