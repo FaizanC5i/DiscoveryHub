@@ -9,7 +9,6 @@ import { authService } from "../../services/authService";
 import type { SignUpValues } from "../../types/auth";
 import { PASSWORD_MIN_LENGTH, validateSignUp } from "../../utils/validation";
 import { LandingArrow } from "./LandingArrow";
-import { LandingBrand } from "./LandingBrand";
 
 interface LandingSignUpPanelProps {
   onBack: () => void;
@@ -55,10 +54,6 @@ export function LandingSignUpPanel({ onBack, onSwitchToSignIn, initialEmail = ""
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
             <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" fill="none" />
           </svg>
-        </button>
-
-        <button className="dhl-brand-button" type="button" onClick={onBack} aria-label="Back to Discovery Hub home">
-          <LandingBrand compact />
         </button>
 
         <div className="dhl-signin-panel__intro">

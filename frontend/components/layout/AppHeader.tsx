@@ -2,6 +2,7 @@ import { Logo } from "@/components/brand/Logo";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Avatar } from "@/components/ui/Avatar";
 import { LogoutButton } from "@/features/auth/components/LogoutButton";
+import { PlatformSwitcher } from "./PlatformSwitcher";
 import { cn } from "@/lib/cn";
 import type { User } from "@/types/user";
 
@@ -22,7 +23,10 @@ export function AppHeader({ user, title, width = "contained" }: AppHeaderProps) 
           width === "contained" && "max-w-5xl",
         )}
       >
-        <Logo />
+        <div className="flex items-center gap-4">
+          <Logo showName={false} />
+          <PlatformSwitcher />
+        </div>
 
         <p className="hidden max-w-[32rem] truncate text-title-small font-semibold text-fg md:block">
           {title}

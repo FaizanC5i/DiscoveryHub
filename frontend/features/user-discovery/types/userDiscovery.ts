@@ -33,7 +33,14 @@ export interface CurrentAnswer {
 }
 
 export interface CheckpointCard {
-  checkpoint: { id: number; code: string; name: string; question: string };
+  checkpoint: {
+    id: number;
+    code: string;
+    name: string;
+    question: string;
+    /** The design-thinking phase this checkpoint is answered in (e.g. "EMPATHIZE"), or null. */
+    phase_code: string | null;
+  };
   current_answer: CurrentAnswer | null;
   owner_input: string | null;
   chunk_count: number;
@@ -41,6 +48,18 @@ export interface CheckpointCard {
   pending_proposal: ProposalView | null;
   /** Artifacts that help answer this checkpoint, by name (e.g. "Solution Architecture Document"). */
   suggested_artifacts: string[];
+  /** The same artifacts with their description, the project's status and the workspace slug, for the side panel. */
+  suggested_artifact_details: SuggestedArtifactDetail[];
+}
+
+export interface SuggestedArtifactDetail {
+  name: string;
+  description: string;
+  /** The document's URL part, or null when the artifact has no workspace. */
+  slug: string | null;
+  /** The document status code (e.g. "GENERATED"), or null when there is no workspace. */
+  status: string | null;
+  status_label: string;
 }
 
 export interface UserDiscoveryOverview {

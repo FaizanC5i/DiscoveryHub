@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.dependencies.auth import CurrentUser
 from app.services import artifact_studio_service as studio
+from app.services import export_names
 from app.services import brd_service
 
 router = APIRouter(prefix="/api/projects/{project_id}", tags=["artifact-studio"])
@@ -115,4 +116,4 @@ def export(
     questions: bool = True,
 ) -> Response:
     file_name, media_type, content = studio.export(db, user.id, project_id, code, format, sources, questions)
-    return Response(content, media_type=media_type, headers={"Content-Disposition": f'attachment; filename="{file_name}"'})
+    return Response(content, media_type=media_type, headers={"Content-Disposition": export_names.content_disposition(file_name)})

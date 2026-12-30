@@ -99,6 +99,9 @@ def to_docx(doc: dict, logo: Path | None = None) -> bytes:
     run.font.size = Pt(9)
     run.font.color.rgb = GRAY
 
+    if doc.get("toc"):
+        _add_toc(document, doc["blocks"])
+
     for block in doc["blocks"]:
         kind = block[0]
         if kind == "heading":
@@ -122,6 +125,55 @@ def to_docx(doc: dict, logo: Path | None = None) -> bytes:
     buffer = io.BytesIO()
     document.save(buffer)
     return buffer.getvalue()
+
+
+def _add_toc(document, blocks: list[tuple]) -> None:
+    """A Table of Contents on its own page: a Word TOC field listing the level 1-2 headings.
+    The entries are written now, so the contents show before Word refreshes the field; settings
+    updateFields makes Word fill in the page numbers when the file is opened (Word asks first)."""
+    headings = [(block[1], block[2]) for block in blocks if block[0] == "heading" and block[1] <= 2]
+    if not headings:
+        return
+    heading = document.add_paragraph()
+    run = heading.add_run("TABLE OF CONTENTS")
+    run.bold = True
+    run.font.size = Pt(14)
+    run.font.color.rgb = NAVY
+    heading.paragraph_format.space_after = Pt(10)
+
+    entries = []
+    for level, text in headings:
+        paragraph = document.add_paragraph()
+        paragraph.paragraph_format.left_indent = Cm(0.6 * (level - 1))
+        paragraph.paragraph_format.space_after = Pt(3)
+        entries.append((paragraph, text))
+
+    first, last = entries[0][0], entries[-1][0]
+    _field_char(first, "begin")
+    _field_instr(first, 'TOC \\o "1-2" \\h \\z \\u')
+    _field_char(first, "separate")
+    for paragraph, text in entries:
+        paragraph.add_run(text)
+    _field_char(last, "end")
+
+    settings = document.settings.element
+    update = OxmlElement("w:updateFields")
+    update.set(qn("w:val"), "true")
+    settings.append(update)
+    document.add_page_break()
+
+
+def _field_char(paragraph, kind: str) -> None:
+    element = OxmlElement("w:fldChar")
+    element.set(qn("w:fldCharType"), kind)
+    paragraph.add_run()._r.append(element)
+
+
+def _field_instr(paragraph, instruction: str) -> None:
+    element = OxmlElement("w:instrText")
+    element.set(qn("xml:space"), "preserve")
+    element.text = instruction
+    paragraph.add_run()._r.append(element)
 
 
 def _source_stem(source_name: str | None) -> str:

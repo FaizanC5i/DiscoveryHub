@@ -19,8 +19,9 @@ from app.core.errors import api_error
 from app.db.session import get_db
 from app.dependencies.auth import CurrentUser
 from app.schemas.project_document import SaveDocumentBody, VersionBody
+from app.services import export_names
 from app.services import project_document_service as docs
-from app.services.document_types import DocumentType, by_slug
+from app.services.document_types import DOCUMENT_TYPES, DocumentType, by_slug
 from app.services.storage.blob_storage import BlobStorage, get_blob_storage
 
 router = APIRouter(prefix="/api/projects/{project_id}/documents/{slug}", tags=["project-documents"])
@@ -37,6 +38,14 @@ def document_type(slug: Annotated[str, Path(max_length=60)]) -> DocumentType:
 
 
 DocType = Annotated[DocumentType, Depends(document_type)]
+
+# All the project's documents in one call: the Discovery Hub reads every status at once.
+list_router = APIRouter(prefix="/api/projects/{project_id}/documents", tags=["project-documents"])
+
+
+@list_router.get("")
+def list_documents(project_id: int, user: CurrentUser, db: DbSession) -> list[dict]:
+    return [docs.get_document(db, user.id, project_id, dt) for dt in DOCUMENT_TYPES.values()]
 
 
 @router.get("")
@@ -86,4 +95,4 @@ def export(
     format: Annotated[str, Query(pattern=r"^(md|docx|pdf)$")] = "md",
 ) -> Response:
     file_name, media_type, content = docs.export(db, user.id, project_id, dt, format)
-    return Response(content, media_type=media_type, headers={"Content-Disposition": f'attachment; filename="{file_name}"'})
+    return Response(content, media_type=media_type, headers={"Content-Disposition": export_names.content_disposition(file_name)})

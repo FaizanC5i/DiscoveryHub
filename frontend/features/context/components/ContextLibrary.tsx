@@ -3,11 +3,15 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ChecklistIcon, CloseIcon } from "@/components/icons";
+import { InlineLoading } from "@/components/feedback/AgentActivity";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { DiscoveryProgressCard } from "@/features/discovery/components/DiscoveryProgressCard";
 import { useDiscoveryProgress } from "@/features/discovery/hooks/useDiscoveryProgress";
+import { QuestionSidePanel } from "@/features/user-discovery/components/QuestionSidePanel";
 import { UserDiscoveryChecklist } from "@/features/user-discovery/components/UserDiscoveryChecklist";
+import type { DiscoveryPillarKey } from "@/features/user-discovery/services/userDiscoveryService";
+import type { CheckpointCard } from "@/features/user-discovery/types/userDiscovery";
 import { usePendingProposalCount } from "@/features/user-discovery/hooks/usePendingProposalCount";
 import { useUserDiscovery } from "@/features/user-discovery/hooks/useUserDiscovery";
 import { useLiveSources } from "../hooks/useLiveSources";
@@ -40,6 +44,9 @@ export function ContextLibrary({ projectId, sources: serverSources, onHide }: Co
   const router = useRouter();
   const [isNoteDialogOpen, setIsNoteDialogOpen] = useState(false);
   const [isChecklistOpen, setIsChecklistOpen] = useState(false);
+  // A question opened from the checklists. The checklists stay open and slide left; the panel
+  // opens beside them as its own dialog, so it is never nested inside the checklists dialog.
+  const [openQuestion, setOpenQuestion] = useState<{ code: string; pillar: DiscoveryPillarKey; card: CheckpointCard } | null>(null);
   const pendingCount = usePendingProposalCount(projectId);
   const { progress, refresh: refreshProgress } = useDiscoveryProgress(projectId);
   const [selectedNoteId, setSelectedNoteId] = useState<number | null>(null);
@@ -55,6 +62,14 @@ export function ContextLibrary({ projectId, sources: serverSources, onHide }: Co
     sources.length === 0
       ? "No documents or notes yet. Add files or a note to start."
       : "Nothing matches your search or filter.";
+
+  function openFromChecklist(card: CheckpointCard, pillar: DiscoveryPillarKey) {
+    setOpenQuestion({ code: card.checkpoint.code, pillar, card });
+  }
+
+  function closeQuestion() {
+    setOpenQuestion(null);
+  }
 
   async function handleSaveNote(input: NoteInput) {
     addSaved([await createNote(projectId, input)]);
@@ -103,7 +118,7 @@ export function ContextLibrary({ projectId, sources: serverSources, onHide }: Co
           }
         />
       ) : (
-        <p className="text-body-small text-fg-muted">Loading discovery…</p>
+        <InlineLoading label="Loading discovery…" />
       )}
 
       <ContextActions projectId={projectId} onAddNote={() => setIsNoteDialogOpen(true)} onSaved={addSaved} />
@@ -141,6 +156,7 @@ export function ContextLibrary({ projectId, sources: serverSources, onHide }: Co
 
       <Modal
         open={isChecklistOpen}
+        className={`transition-transform duration-300 ease-out ${openQuestion ? "-translate-x-[200px]" : ""}`}
         onClose={() => {
           setIsChecklistOpen(false);
           void refreshProgress();
@@ -150,11 +166,24 @@ export function ContextLibrary({ projectId, sources: serverSources, onHide }: Co
         surface="page"
       >
         <div className="flex flex-col gap-8">
-          <UserDiscoveryChecklist projectId={projectId} layout="carousel" pillar="user" />
-          <UserDiscoveryChecklist projectId={projectId} layout="carousel" pillar="tech" />
-          <UserDiscoveryChecklist projectId={projectId} layout="carousel" pillar="data" />
+          <UserDiscoveryChecklist projectId={projectId} layout="carousel" pillar="user" onOpenQuestion={(card) => openFromChecklist(card, "user")} />
+          <UserDiscoveryChecklist projectId={projectId} layout="carousel" pillar="tech" onOpenQuestion={(card) => openFromChecklist(card, "tech")} />
+          <UserDiscoveryChecklist projectId={projectId} layout="carousel" pillar="data" onOpenQuestion={(card) => openFromChecklist(card, "data")} />
         </div>
       </Modal>
+
+      {openQuestion ? (
+        <QuestionSidePanel
+          key={`${openQuestion.pillar}-${openQuestion.code}`}
+          projectId={projectId}
+          code={openQuestion.code}
+          pillar={openQuestion.pillar}
+          initialCard={openQuestion.card}
+          dimBackdrop={false}
+          onClose={closeQuestion}
+          onChanged={() => void refreshProgress()}
+        />
+      ) : null}
 
       <AddNoteDialog
         open={isNoteDialogOpen}

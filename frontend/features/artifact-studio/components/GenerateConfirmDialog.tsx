@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { CloseIcon } from "@/components/icons";
-import { buttonClass } from "@/lib/ui-class-names";
+import { Spinner } from "@/components/ui/Spinner";
+import { CloseIcon } from "@/features/discovery/components/icons";
+import { buttonClass } from "@/features/discovery/utils/class-names";
 import type { ArtifactReadiness } from "../types/artifact-studio.types";
 
 interface GenerateConfirmDialogProps {
@@ -90,6 +91,7 @@ export function GenerateConfirmDialog({
             disabled={isGenerating}
             className={`${buttonClass.primary} px-(--space-5) py-(--space-3) disabled:cursor-wait disabled:opacity-70`}
           >
+            {isGenerating ? <Spinner className="mr-2 size-4" /> : null}
             {isGenerating ? "Generating…" : "Approve and generate"}
           </button>
         </div>

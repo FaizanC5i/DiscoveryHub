@@ -2,7 +2,7 @@ import type { SVGProps } from "react";
 
 type IconProps = SVGProps<SVGSVGElement>;
 
-/*
+/* meow
  * Line icons use currentColor, so they inherit the surrounding text or icon token.
  * Icons are decorative by default; pair them with a visible label or an aria-label.
  */

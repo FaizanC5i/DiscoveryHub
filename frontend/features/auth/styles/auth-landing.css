@@ -351,7 +351,7 @@
 
 .dhl-hero__copy {
   position: absolute;
-  top: 34.64%;
+  top: calc(34.64% - 28px);
   left: 4%;
   width: min(41%, 523px);
 }
@@ -1074,12 +1074,20 @@
   }
 }
 
-.dhl-signin-panel {
+/* Holds the sign-in card and, below it, the "Contact your administrator" line. */
+.dhl-signin-stack {
   position: absolute;
-  top: 6vh;
+  top: 11vh;
   left: calc(50% + 0px);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
   width: min(600px, calc(50% - 40px));
-  max-height: 93vh;
+}
+
+.dhl-signin-panel {
+  position: relative;
+  max-height: calc(90vh - 64px);
   overflow: auto;
   padding: 34px 56px 30px;
   border: 1px solid rgba(222, 215, 228, 0.9);
@@ -1090,7 +1098,7 @@
 }
 
 .dhl-signin-panel__intro {
-  padding-top: 41px;
+  padding-top: 14px;
 }
 
 .dhl-eyebrow {
@@ -1303,8 +1311,8 @@
 }
 
 @media (max-height: 760px) and (min-width: 861px) {
-  .dhl-signin-panel {
-    top: 3vh;
+  .dhl-signin-stack {
+    top: 7vh;
     transform: scale(0.92);
     transform-origin: top left;
   }
@@ -1330,9 +1338,12 @@
     transform: scale(0.68);
   }
 
-  .dhl-signin-panel {
+  .dhl-signin-stack {
     left: 47%;
     width: 50%;
+  }
+
+  .dhl-signin-panel {
     padding-inline: 38px;
   }
 }
@@ -1394,17 +1405,20 @@
     transform: translateX(-50%) scale(0.55);
   }
 
-  .dhl-signin-panel {
+  .dhl-signin-stack {
     top: 118px;
     left: 5%;
     width: 90%;
-    max-height: none;
     margin-bottom: 30px;
+  }
+
+  .dhl-signin-panel {
+    max-height: none;
     padding: 30px clamp(24px, 7vw, 56px);
   }
 
   .dhl-signin-panel__intro {
-    padding-top: 32px;
+    padding-top: 14px;
   }
 }
 
@@ -1437,10 +1451,13 @@
     transform: translateX(-50%) scale(0.45);
   }
 
-  .dhl-signin-panel {
+  .dhl-signin-stack {
     top: 80px;
     left: 16px;
     width: calc(100% - 32px);
+  }
+
+  .dhl-signin-panel {
     padding: 26px 22px;
     border-radius: 20px;
   }
@@ -1716,4 +1733,58 @@
 :root[data-theme="dark"] .dhl-signin-panel button:focus-visible,
 :root[data-theme="dark"] .dhl-primary-cta:focus-visible {
   outline-color: var(--focus-ring-color);
+}
+
+/* ---------------------------------------------------------------------------------------
+ * Updated landing screens: one-line eyebrow and footer on the hero, the brand header that
+ * stays on screen while the sign-in card is open, and the contact line under the card.
+ * ------------------------------------------------------------------------------------- */
+.dhl-hero__copy > p.dhl-hero__eyebrow {
+  margin: 0 0 14px;
+  color: var(--dhl-c-5d547c);
+  font-family: var(--dhl-font-body);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+}
+
+.dhl-hero__footnote {
+  position: absolute;
+  bottom: 22px;
+  left: 32px;
+  margin: 0;
+  color: var(--dhl-c-948a96);
+  font-family: var(--dhl-font-body);
+  font-size: 11px;
+  letter-spacing: 0.4px;
+}
+
+/* The header is above both scenes, so the brand shows on the hero and on the sign-in card. */
+.dhl-page-brand {
+  z-index: 5;
+  pointer-events: none;
+}
+
+.dhl-page-brand .dhl-brand-button {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.dhl-request-access--outside {
+  margin: 0;
+  font-size: 13px;
+}
+
+.dhl-request-access--outside strong,
+.dhl-request-access--outside a {
+  color: var(--dhl-c-6500ce);
+  font-weight: 700;
+}
+
+@media (max-width: 860px) {
+  .dhl-hero__footnote {
+    left: 20px;
+  }
 }

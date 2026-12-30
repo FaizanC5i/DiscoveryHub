@@ -1,6 +1,7 @@
 import { ChevronDownIcon, ChevronUpIcon, PlusIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/Badge";
 import { cn } from "@/lib/cn";
+import type { GenerationState } from "@/features/project-documents/utils/generation-state";
 import type { DesignPhase } from "../types/pillar-discovery.types";
 import { helpsAnswerLabel, phaseNumber } from "../utils/pillar-progress";
 import { PhaseArtifactCard } from "./PhaseArtifactCard";
@@ -13,6 +14,8 @@ interface PhasePanelProps {
   onUploadArtifact: (artifactId: string, file: File) => Promise<void>;
   /** The workspace page of an artifact, when it has one. */
   workspaceHref?: (artifactId: string) => string | undefined;
+  /** The AI generation state of an artifact, when it is AI-generated. */
+  generationOf?: (artifactId: string) => GenerationState | undefined;
 }
 
 /** One phase in the accordion. Expanded, it shows the phase's artifacts. */
@@ -23,6 +26,7 @@ export function PhasePanel({
   onToggle,
   onUploadArtifact,
   workspaceHref,
+  generationOf,
 }: PhasePanelProps) {
   const bodyId = `phase-${phase.id}-body`;
 
@@ -84,14 +88,17 @@ export function PhasePanel({
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {phase.artifacts.map((artifact, index) => (
-              <PhaseArtifactCard
-                key={artifact.id}
-                artifact={artifact}
-                position={index + 1}
-                count={phase.artifacts.length}
-                onUpload={(file) => onUploadArtifact(artifact.id, file)}
-                createHref={workspaceHref?.(artifact.id)}
-              />
+              // The anchor is where "Get help" on a checkpoint card scrolls to.
+              <div key={artifact.id} id={`artifact-${artifact.id}`} className="scroll-mt-6 min-w-0">
+                <PhaseArtifactCard
+                  artifact={artifact}
+                  position={index + 1}
+                  count={phase.artifacts.length}
+                  onUpload={(file) => onUploadArtifact(artifact.id, file)}
+                  createHref={workspaceHref?.(artifact.id)}
+                  generation={generationOf?.(artifact.id)}
+                />
+              </div>
             ))}
           </div>
 

@@ -44,7 +44,7 @@ from app.db.models import (
     User,
 )
 from app.db.session import get_session_factory
-from app.services import agent_client, agent_document_io as io, context_service, document_export
+from app.services import agent_client, agent_document_io as io, context_service, document_export, export_names
 from app.services.agent_client import AgentError
 from app.services.document_types import DocumentType
 from app.services.storage.blob_storage import BlobStorage
@@ -418,7 +418,7 @@ def export(db: Session, owner_id: int, project_id: int, dt: DocumentType, fmt: s
     project = _owned_project(db, owner_id, project_id)
     row = _ready_document(db, project_id, dt)
     ext, media = FORMATS[fmt]
-    name = f"{dt.file_stem} v{row.version}.{ext}"
+    name = export_names.file_name(project.name, dt.file_stem, ext)
     meta = f"Version {row.version}" + (f" · {row.status.title()}" if row.status else "")
     if fmt == "md":
         return name, media, document_export.to_markdown(row.content_md)

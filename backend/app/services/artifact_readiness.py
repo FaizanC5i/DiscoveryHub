@@ -22,7 +22,9 @@ from app.db.models import (
 )
 
 
-def checkpoint_states(db: Session, project_id: int, pillar_ids: set[int] | None) -> list[dict]:
+def checkpoint_states(
+    db: Session, project_id: int, pillar_ids: set[int] | None, checkpoint_ids: set[int] | None = None
+) -> list[dict]:
     """One row per active checkpoint of the pillars (all pillars when None), with its state."""
     query = (
         select(
@@ -35,6 +37,8 @@ def checkpoint_states(db: Session, project_id: int, pillar_ids: set[int] | None)
     )
     if pillar_ids is not None:
         query = query.where(DiscoveryCheckpoint.pillar_id.in_(pillar_ids))
+    if checkpoint_ids is not None:
+        query = query.where(DiscoveryCheckpoint.id.in_(checkpoint_ids))
     checkpoints = db.execute(query).all()
 
     answers = {
@@ -74,9 +78,9 @@ def checkpoint_states(db: Session, project_id: int, pillar_ids: set[int] | None)
     return rows
 
 
-def readiness(db: Session, project_id: int, pillar_ids: set[int] | None) -> dict:
+def readiness(db: Session, project_id: int, pillar_ids: set[int] | None, checkpoint_ids: set[int] | None = None) -> dict:
     """The "Review evidence readiness" card: totals, percent, and one row per pillar."""
-    return summarize(checkpoint_states(db, project_id, pillar_ids))
+    return summarize(checkpoint_states(db, project_id, pillar_ids, checkpoint_ids))
 
 
 def summarize(rows: list[dict], pillar_ids: set[int] | None = None) -> dict:
@@ -153,9 +157,9 @@ def source_count(db: Session, project_id: int) -> int:
     ) or 0
 
 
-def snapshot(db: Session, project_id: int, pillar_ids: set[int] | None) -> dict:
+def snapshot(db: Session, project_id: int, pillar_ids: set[int] | None, checkpoint_ids: set[int] | None = None) -> dict:
     """The draft banner: "x/y verified items from n sources; m missing; k unreviewed answers excluded"."""
-    ready = readiness(db, project_id, pillar_ids)
+    ready = readiness(db, project_id, pillar_ids, checkpoint_ids)
     return {
         "verified": ready["verified"],
         "total": ready["total"],

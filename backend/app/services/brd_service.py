@@ -251,6 +251,16 @@ def _brd_input_filter(db: Session, code: str = ARTIFACT_CODE):
     return or_(DiscoveryCheckpoint.pillar_id.in_(_brd_pillar_ids(db, code)), DiscoveryCheckpoint.id.in_(listed))
 
 
+def brd_checkpoint_ids(db: Session, code: str = ARTIFACT_CODE) -> set[int]:
+    """The active checkpoints the artifact is written from: the same set approved_answers() reads. The readiness
+    score and the draft banner count exactly these, so the numbers match what the document uses."""
+    return set(
+        db.scalars(
+            select(DiscoveryCheckpoint.id).where(DiscoveryCheckpoint.is_active == true(), _brd_input_filter(db, code))
+        )
+    )
+
+
 def _brd_pillar_ids(db: Session, code: str = ARTIFACT_CODE) -> set[int]:
     """The pillars whose answers the BRD is written from (artifact_type_pillars). User Discovery today.
     Read once per session (one request or one job): it is configuration and many helpers need it."""
@@ -655,7 +665,7 @@ def _run_generate(db: Session, run: AgentRun) -> None:
         answers_as_of=as_of.isoformat() if as_of else None,
         checkpoint_codes=[a["code"] for a in answers],
         # What the draft was written from, shown in the editor banner.
-        snapshot=artifact_readiness.snapshot(db, run.project_id, _brd_pillar_ids(db)),
+        snapshot=artifact_readiness.snapshot(db, run.project_id, None, brd_checkpoint_ids(db)),
     )
     run.input_payload = json.dumps(payload)
     db.commit()  # release the connection while the agent works
@@ -903,6 +913,27 @@ def _record_failure(agent_run_id: int, exc: Exception) -> None:
 # ---------------------------------------------------------------------------------------------
 # User actions (request thread)
 # ---------------------------------------------------------------------------------------------
+
+
+def brd_section_texts(db: Session, project_id: int) -> list[dict]:
+    """
+    The project's BRD sections that have text, in template order. The PRD reads all of them as input
+    (the BRD is a source document for the PRD, not an answer). Each entry says whether the section is
+    approved, so the agent can weigh approved text above a draft.
+    """
+    artifact = _find_brd(db, project_id, _brd_type(db, ARTIFACT_CODE).id)
+    if artifact is None:
+        return []
+    return [
+        {
+            "section_key": s.section.section_key,
+            "title": s.section.title,
+            "status": s.status,
+            "content": s.current_content.strip(),
+        }
+        for s in _section_rows(db, artifact.id)
+        if (s.current_content or "").strip()
+    ]
 
 
 def get_brd(db: Session, owner_id: int, project_id: int, code: str = ARTIFACT_CODE) -> dict:

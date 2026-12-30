@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { InlineLoading } from "@/components/feedback/AgentActivity";
 import { QuestionSidePanel } from "@/features/user-discovery/components/QuestionSidePanel";
 import { getDiscoveryReadiness } from "../services/projectOverviewService";
 import type { DiscoveryReadiness } from "../types/projectOverview";
@@ -56,9 +57,11 @@ export function DiscoveryCard({ projectId }: { projectId: number }) {
         </span>
       }
     >
-      <p className="text-body-medium text-fg-muted">
-        {failed ? "Could not load the discovery score. Please refresh the page." : "Loading discovery score…"}
-      </p>
+      {failed ? (
+        <p className="text-body-medium text-fg-muted">Could not load the discovery score. Please refresh the page.</p>
+      ) : (
+        <InlineLoading label="Loading discovery score…" />
+      )}
     </OverviewSection>
   );
 }

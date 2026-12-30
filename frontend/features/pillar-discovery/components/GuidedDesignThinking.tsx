@@ -1,4 +1,5 @@
 import { cn } from "@/lib/cn";
+import type { GenerationState } from "@/features/project-documents/utils/generation-state";
 import type { ChecklistQuestion, DesignPhase, PhaseId } from "../types/pillar-discovery.types";
 import { countOpenQuestions, helpsAnswerLabel, phaseNumber } from "../utils/pillar-progress";
 import { PhasePanel } from "./PhasePanel";
@@ -20,6 +21,8 @@ interface GuidedDesignThinkingProps {
   onUploadArtifact: (phaseId: PhaseId, artifactId: string, file: File) => Promise<void>;
   /** The workspace page of an artifact, when it has one. */
   workspaceHref?: (artifactId: string) => string | undefined;
+  /** The AI generation state of an artifact, when it is AI-generated. */
+  generationOf?: (artifactId: string) => GenerationState | undefined;
 }
 
 /** "Guided design thinking": the five phase tiles, then one accordion panel per phase. */
@@ -32,6 +35,7 @@ export function GuidedDesignThinking({
   onTogglePhase,
   onUploadArtifact,
   workspaceHref,
+  generationOf,
 }: GuidedDesignThinkingProps) {
   return (
     <section aria-labelledby="guided-design-thinking-title" className="flex flex-col gap-4">
@@ -81,6 +85,7 @@ export function GuidedDesignThinking({
             onToggle={() => onTogglePhase(phase.id)}
             onUploadArtifact={(artifactId, file) => onUploadArtifact(phase.id, artifactId, file)}
             workspaceHref={workspaceHref}
+            generationOf={generationOf}
           />
         ))}
       </div>

@@ -1,7 +1,9 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getDiscoveryOverview } from "@/features/discovery/services/discovery.service";
+import { notifyDiscoveryChanged } from "@/features/user-discovery/services/userDiscoveryService";
 import type { DiscoveryOverview, PillarId } from "@/features/discovery/types/discovery.types";
 import {
   getPillarDiscovery,
@@ -19,6 +21,8 @@ export function usePillarDiscovery(projectId: string, pillarId: PillarId) {
   const [pillar, setPillar] = useState<PillarDiscovery | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const router = useRouter();
 
   useEffect(() => {
     let cancelled = false;
@@ -49,7 +53,14 @@ export function usePillarDiscovery(projectId: string, pillarId: PillarId) {
     const artifact = phase?.artifacts.find((a) => a.id === artifactId);
     if (!phase || !artifact) return;
 
-    const result = await uploadPhaseArtifact(projectId, pillarId, phase, artifact, file, overview.user.name);
+    setUploadError(null);
+    let result: Awaited<ReturnType<typeof uploadPhaseArtifact>>;
+    try {
+      result = await uploadPhaseArtifact(projectId, pillarId, phase, artifact, file, overview.user.name);
+    } catch (e) {
+      setUploadError(e instanceof Error ? e.message : "The file could not be uploaded. Please try again.");
+      return;
+    }
     setPillar((current) =>
       current
         ? {
@@ -63,6 +74,10 @@ export function usePillarDiscovery(projectId: string, pillarId: PillarId) {
           }
         : current,
     );
+    // The upload is in the Context Library now: reload the server list so the library shows it,
+    // and the discovery progress numbers, which change as the file is mapped.
+    notifyDiscoveryChanged();
+    router.refresh();
   }
 
   async function addLibraryFiles(files: File[]) {
@@ -73,5 +88,5 @@ export function usePillarDiscovery(projectId: string, pillarId: PillarId) {
     );
   }
 
-  return { overview, pillar, error, retry, uploadArtifact, addLibraryFiles };
+  return { overview, pillar, error, retry, uploadArtifact, uploadError, addLibraryFiles };
 }

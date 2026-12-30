@@ -5,7 +5,7 @@ import { ArrowRightIcon, CheckAllIcon, InfoIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { Spinner } from "@/components/ui/Spinner";
+import { AgentWorking, InlineLoading } from "@/components/feedback/AgentActivity";
 import { cn } from "@/lib/cn";
 import { useUserDiscovery } from "../hooks/useUserDiscovery";
 import type { DiscoveryPillarKey } from "../services/userDiscoveryService";
@@ -41,10 +41,75 @@ interface UserDiscoveryChecklistProps {
   layout?: "carousel" | "stack";
   /** Which agent's checkpoints to list. "user" (default), "tech" or "data". */
   pillar?: DiscoveryPillarKey;
+  /** When set, a question click calls this instead of opening the panel here (the caller shows it). */
+  onOpenQuestion?: (card: CheckpointCard) => void;
+  /** The pillar's phases, to name the phase each checkpoint belongs to. */
+  phases?: { id: string; name: string }[];
+  /** "Get help" click: scroll to the artifact (by name) in the phase, or to the phase when no artifact is given. */
+  onGetHelp?: (phaseId: string | null, artifactName?: string) => void;
+}
+
+const HELP_LINK =
+  "min-w-0 max-w-full truncate text-body-small font-semibold text-fg-brand hover:text-fg-brand-strong " +
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-brand-strong";
+
+/** The "Get help" links of one card: the artifacts that answer it, or its phase when no artifact does. */
+function GetHelpLinks({
+  artifacts,
+  phaseId,
+  phaseName,
+  onGetHelp,
+}: {
+  artifacts: string[];
+  phaseId: string | null;
+  phaseName: string | null;
+  onGetHelp?: (phaseId: string | null, artifactName?: string) => void;
+}) {
+  if (artifacts.length === 0 && !phaseName) return null;
+  return (
+    <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-caption text-fg-muted">
+      <span className="font-semibold text-fg">Get help:</span>
+      {artifacts.length === 0 ? (
+        <button
+          type="button"
+          title={`Go to the ${phaseName} phase`}
+          className={HELP_LINK}
+          onClick={(event) => {
+            event.stopPropagation();
+            onGetHelp?.(phaseId);
+          }}
+        >
+          {phaseName} phase ↓
+        </button>
+      ) : (
+        artifacts.map((name) => (
+          <button
+            key={name}
+            type="button"
+            title={`Go to ${name}`}
+            className={HELP_LINK}
+            onClick={(event) => {
+              event.stopPropagation();
+              onGetHelp?.(phaseId, name);
+            }}
+          >
+            {name} ↓
+          </button>
+        ))
+      )}
+    </div>
+  );
 }
 
 /** Same layout as the pillar checklist: summary tags, open/all toggle, horizontal question cards. */
-export function UserDiscoveryChecklist({ projectId, layout = "carousel", pillar = "user" }: UserDiscoveryChecklistProps) {
+export function UserDiscoveryChecklist({
+  projectId,
+  layout = "carousel",
+  pillar = "user",
+  onOpenQuestion,
+  phases = [],
+  onGetHelp,
+}: UserDiscoveryChecklistProps) {
   const stacked = layout === "stack";
   const label = PILLAR_LABEL[pillar];
   const ud = useUserDiscovery(projectId, pillar);
@@ -54,6 +119,11 @@ export function UserDiscoveryChecklist({ projectId, layout = "carousel", pillar 
   // Every active checkpoint of the pillar, so these counts match the database and the scores.
   const cards = ud.overview?.checkpoints ?? [];
   const selected = cards.find((c) => c.checkpoint.id === openId) ?? null;
+
+  function openQuestion(card: CheckpointCard) {
+    if (onOpenQuestion) onOpenQuestion(card);
+    else setOpenId(card.checkpoint.id);
+  }
   const answeredCount = cards.filter(isApproved).length;
   const needsAttention = (c: CheckpointCard) => !isApproved(c) || c.pending_proposal !== null;
   const openCount = cards.filter(needsAttention).length;
@@ -153,9 +223,9 @@ export function UserDiscoveryChecklist({ projectId, layout = "carousel", pillar 
         </p>
       ) : null}
 
-      {ud.overview?.running ? <Spinner label={`Generating answers for the ${label} questions...`} /> : null}
+      {ud.overview?.running ? <AgentWorking label={`Generating answers for the ${label} questions…`} /> : null}
 
-      {!ud.overview ? <p className="text-body-small text-fg-muted">Loading...</p> : null}
+      {!ud.overview ? <InlineLoading label="Loading questions…" /> : null}
 
       {ud.overview && visible.length === 0 ? (
         <p className="rounded-card bg-success-subtle p-4 text-body-medium text-badge-success-fg">
@@ -184,16 +254,22 @@ export function UserDiscoveryChecklist({ projectId, layout = "carousel", pillar 
                 <article
                   aria-labelledby={`question-${card.checkpoint.id}`}
                   data-review-state={state}
-                  onClick={() => setOpenId(card.checkpoint.id)}
+                  onClick={() => openQuestion(card)}
                   className={cn(
                     "flex cursor-pointer flex-col gap-3 rounded-card hover:ring-1 hover:ring-border-disabled border border-l-4 border-border-disabled bg-(--color-bg-default-secondary) p-5",
                     stacked ? "w-full" : "w-90 shrink-0 snap-start",
+                    "min-w-0 overflow-hidden",
                     critical && "border-l-(--color-status-error)",
                   )}
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="text-caption font-semibold text-fg-muted">{card.checkpoint.code}</p>
+                      {card.checkpoint.phase_code ? (
+                        <Badge tone="neutral" className="rounded-full px-2.5">
+                          {phases.find((p) => p.id === card.checkpoint.phase_code)?.name ?? card.checkpoint.phase_code}
+                        </Badge>
+                      ) : null}
                       {critical ? (
                         <Badge tone="error" className="rounded-full px-3">
                           Critical
@@ -224,14 +300,31 @@ export function UserDiscoveryChecklist({ projectId, layout = "carousel", pillar 
                     <span>Source:</span>
                     {sources.length === 0 ? <span>None yet</span> : null}
                     {sources.map((source) => (
-                      <Badge key={source} tone="neutral" className="rounded-full px-2.5">
+                      <Badge key={source} tone="neutral" className="max-w-full truncate rounded-full px-2.5" title={source}>
                         {source}
                       </Badge>
                     ))}
                   </div>
 
-                  <div className="mt-auto flex flex-wrap items-center justify-end gap-4 border-t border-border-disabled pt-4">
-                    <Button variant="brand" size="sm" onClick={() => setOpenId(card.checkpoint.id)}>
+                  {(card.suggested_artifact_details ?? []).length > 0 ? (
+                    <div className="flex min-w-0 flex-wrap items-center gap-2 text-caption text-fg-muted">
+                      <span>Artifacts:</span>
+                      {(card.suggested_artifact_details ?? []).map((artifact) => (
+                        <Badge key={artifact.name} tone="brand" className="max-w-full truncate rounded-full px-2.5" title={artifact.name}>
+                          {artifact.name}
+                        </Badge>
+                      ))}
+                    </div>
+                  ) : null}
+
+                  <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t border-border-disabled pt-4">
+                    <GetHelpLinks
+                      artifacts={card.suggested_artifacts}
+                      phaseId={card.checkpoint.phase_code}
+                      phaseName={phases.find((p) => p.id === card.checkpoint.phase_code)?.name ?? null}
+                      onGetHelp={onGetHelp}
+                    />
+                    <Button variant="brand" size="sm" onClick={() => openQuestion(card)}>
                       {card.pending_proposal ? "Review" : approved ? "View answer" : "Answer"}
                       <ArrowRightIcon className="size-4" />
                     </Button>

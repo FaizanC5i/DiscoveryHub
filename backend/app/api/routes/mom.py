@@ -14,7 +14,7 @@ from app.api.routes.context import queue_source_mapping
 from app.core.errors import api_error
 from app.db.session import get_db
 from app.dependencies.auth import CurrentUser
-from app.services import context_service
+from app.services import context_service, export_names
 from app.services import mom_documents
 from app.services.agent_client import (
     AgentConfigurationError,
@@ -166,25 +166,19 @@ def download(body: DownloadBody, user: CurrentUser) -> Response:
         body.output, body_part, body.project_name or project_title, body.source_name, body.document
     )
 
-    base = (body.source_name or "meeting").rsplit(".", 1)[0]
-    safe_base = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in base).strip("_") or "meeting"
-    suffix = "MoM" if body.document == "mom" else "Detailed_Summary"
-    filename = f"{safe_base}_{suffix}.{body.format}"
+    filename = export_names.file_name(document["project_name"], document["title"], body.format)
+    disposition = export_names.content_disposition(filename)
 
     if body.format == "json":
-        return Response(
-            mom_documents.to_json(document),
-            media_type="application/json",
-            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
-        )
+        return Response(mom_documents.to_json(document), media_type="application/json", headers={"Content-Disposition": disposition})
     if body.format == "md":
         return Response(
             mom_documents.to_markdown(document).encode("utf-8"),
             media_type="text/markdown; charset=utf-8",
-            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+            headers={"Content-Disposition": disposition},
         )
     return Response(
         mom_documents.to_docx(document),
         media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        headers={"Content-Disposition": disposition},
     )

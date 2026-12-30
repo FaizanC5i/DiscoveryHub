@@ -7,6 +7,22 @@ const SLUG_TO_PILLAR: Record<string, PillarId> = {
   tech: "TECH",
 };
 
+const PILLAR_TO_SLUG: Record<PillarId, string> = {
+  USER: "user",
+  DATA: "data",
+  TECH: "tech",
+};
+
 export function pillarIdFromSlug(slug: string): PillarId | null {
   return SLUG_TO_PILLAR[slug.toLowerCase()] ?? null;
+}
+
+/** The URL slug of a pillar, e.g. "TECH" -> "tech". */
+export function pillarSlug(pillarId: PillarId): string {
+  return PILLAR_TO_SLUG[pillarId];
+}
+
+/** The discovery page of a pillar: /projects/{projectId}/discovery/{slug}. */
+export function discoveryPageHref(projectId: string, pillarId: PillarId): string {
+  return `/projects/${encodeURIComponent(projectId)}/discovery/${pillarSlug(pillarId)}`;
 }

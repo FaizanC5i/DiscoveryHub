@@ -4,6 +4,8 @@ import "@fontsource-variable/manrope";
 import "@fontsource-variable/dm-sans";
 import "../../styles/auth-landing.css";
 import { useEffect, useRef, useState } from "react";
+import { ADMIN_CONTACT_EMAIL } from "@/lib/constants";
+import { LandingBrand } from "./LandingBrand";
 import { LandingHero } from "./LandingHero";
 import { LandingSignInPanel } from "./LandingSignInPanel";
 import { LandingSignUpPanel } from "./LandingSignUpPanel";
@@ -67,6 +69,12 @@ export function AuthLanding({ initialMode = "hero", initialEmail = "" }: AuthLan
       <div className="dhl-background-glow" aria-hidden="true" />
       <div className="dhl-background-grid" aria-hidden="true" />
 
+      <header className="dhl-hero__header dhl-page-brand">
+        <button className="dhl-brand-button" type="button" onClick={() => setMode("hero")} aria-label="Back to the start">
+          <LandingBrand />
+        </button>
+      </header>
+
       <div className={`dhl-scene dhl-scene--hero ${isPanel ? "dhl-scene--hidden" : ""}`} inert={isPanel}>
         <LandingHero onEnter={() => setMode("signin")} enterButtonRef={enterButtonRef} />
       </div>
@@ -74,6 +82,7 @@ export function AuthLanding({ initialMode = "hero", initialEmail = "" }: AuthLan
       <WorkspaceIllustration signIn={isPanel} />
 
       <div className={`dhl-scene dhl-scene--signin ${isPanel ? "dhl-scene--visible" : ""}`} inert={!isPanel}>
+        <div className="dhl-signin-stack">
         {mode === "signup" ? (
           <LandingSignUpPanel
             key={signUpEmail}
@@ -89,6 +98,17 @@ export function AuthLanding({ initialMode = "hero", initialEmail = "" }: AuthLan
             emailInputRef={emailInputRef}
           />
         )}
+        {mode === "signin" ? (
+          <p className="dhl-request-access dhl-request-access--outside">
+            Need access to the workspace?{" "}
+            {ADMIN_CONTACT_EMAIL ? (
+              <a href={`mailto:${ADMIN_CONTACT_EMAIL}`}>Contact your administrator</a>
+            ) : (
+              <strong>Contact your administrator</strong>
+            )}
+          </p>
+        ) : null}
+        </div>
       </div>
     </main>
   );

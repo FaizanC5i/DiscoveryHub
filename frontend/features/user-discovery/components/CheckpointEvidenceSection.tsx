@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { InlineLoading } from "@/components/feedback/AgentActivity";
 import { Badge } from "@/components/ui/Badge";
 import { ExpandableContent } from "@/components/ui/ExpandableContent";
 import { type DiscoveryPillarKey, getCheckpointEvidence } from "../services/userDiscoveryService";
@@ -79,7 +80,7 @@ export function CheckpointEvidenceSection({ projectId, checkpointId, pillar, ref
           {error}
         </p>
       ) : null}
-      {!data && !error ? <p className="text-caption text-fg-muted">Loading evidence…</p> : null}
+      {!data && !error ? <InlineLoading label="Loading evidence…" /> : null}
       {data && data.total_chunks === 0 ? (
         <p className="text-body-small text-fg-muted">No evidence has been mapped to this question yet.</p>
       ) : null}

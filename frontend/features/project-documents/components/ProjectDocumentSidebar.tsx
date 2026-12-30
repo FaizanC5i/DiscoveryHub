@@ -1,8 +1,20 @@
-import { buttonClass, cardClass } from "@/lib/ui-class-names";
+import { Spinner } from "@/components/ui/Spinner";
+import { buttonClass, cardClass } from "@/features/discovery/utils/class-names";
 import type { DocumentFormat, ProjectDocument } from "../types/project-document.types";
 import type { PendingAction } from "../hooks/useProjectDocument";
+import { SECTION_STATUS_LABEL, generationStateOf } from "../utils/generation-state";
 import { STATUS_META, documentActions, statusMessage } from "../utils/status";
 import type { ProjectDocumentDefinition } from "../config/document-types";
+
+/**
+ * The shared button classes, but full width with wrapping labels: the sidebar is narrow and
+ * "Refresh from Latest Answers" does not fit on one line.
+ */
+const actionClass = {
+  primary: `${buttonClass.primary.replace("whitespace-nowrap", "whitespace-normal")} w-full text-center`,
+  secondary: `${buttonClass.secondary.replace("whitespace-nowrap", "whitespace-normal")} w-full text-center`,
+  subtle: `${buttonClass.subtle.replace("whitespace-nowrap", "whitespace-normal")} w-full text-center`,
+};
 
 interface ProjectDocumentSidebarProps {
   definition: ProjectDocumentDefinition;
@@ -72,6 +84,9 @@ export function ProjectDocumentSidebar({
         <p role="status" className={saveLabel ? mutedClass : "sr-only"}>
           {saveLabel}
         </p>
+        <p className={mutedClass}>
+          Section status: <span className="font-semibold text-fg">{SECTION_STATUS_LABEL[generationStateOf(document.status)]}</span>
+        </p>
         <p className={mutedClass}>{statusMessage(document, isDirty, definition)}</p>
         <p className={mutedClass}>
           {document.approvedAnswerCount} approved discovery {document.approvedAnswerCount === 1 ? "answer" : "answers"}
@@ -85,22 +100,22 @@ export function ProjectDocumentSidebar({
       <section className={`${cardClass} flex flex-col gap-(--space-2) p-(--space-4)`} aria-labelledby="document-actions-title">
         <h2 id="document-actions-title" className={sectionTitleClass}>Actions</h2>
         {actions.canRetry && (
-          <button type="button" onClick={onRetry} disabled={pending !== null} className={buttonClass.secondary}>
+          <button type="button" onClick={onRetry} disabled={pending !== null} className={actionClass.secondary}>
             {pending === "generate" ? "Retrying…" : "Retry Generation"}
           </button>
         )}
-        <button type="button" onClick={onRefresh} disabled={!actions.canRefresh || pending !== null} className={buttonClass.secondary}>
+        <button type="button" onClick={onRefresh} disabled={!actions.canRefresh || pending !== null} className={actionClass.secondary}>
           {pending === "refresh" ? "Refreshing…" : "Refresh from Latest Answers"}
         </button>
         <p className={mutedClass}>Rebuilds the document from all approved answers. This replaces the current text.</p>
-        <button type="button" onClick={onTogglePreview} disabled={!actions.canEdit} className={buttonClass.subtle}>
+        <button type="button" onClick={onTogglePreview} disabled={!actions.canEdit} className={actionClass.subtle}>
           {isPreviewing ? "Edit Markdown" : "Preview Document"}
         </button>
         <button
           type="button"
           onClick={onSave}
           disabled={!actions.canSave || pending !== null}
-          className={buttonClass.secondary}
+          className={actionClass.secondary}
         >
           {pending === "save" ? "Saving…" : "Save Changes"}
         </button>
@@ -108,7 +123,7 @@ export function ProjectDocumentSidebar({
           type="button"
           onClick={onApprove}
           disabled={!actions.canApprove || pending !== null}
-          className={buttonClass.primary}
+          className={actionClass.primary}
         >
           {pending === "approve" ? "Approving…" : isApproved ? "Approved" : "Approve Document"}
         </button>
@@ -116,7 +131,7 @@ export function ProjectDocumentSidebar({
           type="button"
           onClick={onAddToContextLibrary}
           disabled={!actions.canAddToContext || pending !== null}
-          className={buttonClass.primary}
+          className={actionClass.primary}
         >
           {pending === "add" ? "Adding…" : isAdded ? "Added to Context Library" : "Add to Context Library"}
         </button>
@@ -133,8 +148,9 @@ export function ProjectDocumentSidebar({
             type="button"
             onClick={() => onDownload(format)}
             disabled={!actions.canDownload || downloading !== null}
-            className={buttonClass.subtle}
+            className={actionClass.subtle}
           >
+            {downloading === format ? <Spinner className="mr-2 inline size-4" /> : null}
             {downloading === format ? "Preparing…" : label}
           </button>
         ))}

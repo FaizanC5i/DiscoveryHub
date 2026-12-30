@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { badgeClass } from "@/lib/ui-class-names";
-import { ExpandableContent } from "@/components/ui/ExpandableContent";
+import { AgentWorking } from "@/components/feedback/AgentActivity";
+import { badgeClass } from "@/features/discovery/utils/class-names";
 import { MarkdownPreview } from "@/features/mom-assistant/components/MarkdownPreview";
 import type { ClarificationAnswer, DraftSection } from "../types/artifact-studio.types";
 import { SECTION_STATUS, sectionNumber } from "../utils/section-status";
@@ -157,9 +157,7 @@ export function DraftSectionContent({
 
       <div className="flex flex-col gap-(--space-3)">
         {section.isWorking && (
-          <p className={`${noteClass} text-(--color-text-brand-primary)`}>
-            The agent is working on this section. It will update by itself when it is done.
-          </p>
+          <AgentWorking label="The agent is working on this section. It will update by itself when it is done." />
         )}
         {section.lastError && !section.isWorking && (
           <p role="alert" className={`${noteClass} text-(--color-status-error)`}>{section.lastError}</p>
@@ -194,9 +192,8 @@ export function DraftSectionContent({
           </div>
         ) : content.trim() ? (
           <>
-            <ExpandableContent>
-              <MarkdownPreview markdown={content} />
-            </ExpandableContent>
+            {/* Shown in full: a clipped table or list hides rows the reviewer has to check. */}
+            <MarkdownPreview markdown={content} />
             <div>
               <span className={section.status === "APPROVED" ? badgeClass.success : badgeClass.warning}>
                 {section.status === "APPROVED" ? "Approved content" : "Draft content · Review required"}

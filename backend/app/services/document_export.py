@@ -46,6 +46,7 @@ def to_docx(title: str, project_name: str, meta_line: str, content: str) -> byte
             "meta_line": meta_line,
             "blocks": markdown_blocks(content),
             "output": None,
+            "toc": True,
         },
         logo=C5I_LOGO,
     )
