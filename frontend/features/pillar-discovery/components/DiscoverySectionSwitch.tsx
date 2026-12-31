@@ -27,9 +27,9 @@ export function DiscoverySectionSwitch({ projectId, active }: DiscoverySectionSw
             href={discoveryPageHref(projectId, pillarId)}
             aria-current={isActive ? "page" : undefined}
             className={cn(
-              "rounded-control px-3 py-1.5 text-title-small transition-colors",
-              "focus-visible:outline-2 focus-visible:outline-border-brand-strong",
-              isActive ? "bg-surface font-semibold text-fg-brand shadow-sm" : "font-normal text-fg-muted hover:text-fg-secondary",
+              "rounded-control px-3 py-1.5 text-title-small motion-interactive",
+              "focus-visible:outline-2 focus-visible:outline-focus",
+              isActive ? "bg-surface font-semibold text-fg-brand shadow-[var(--elevation-1)]" : "font-normal text-fg-muted hover:text-fg-secondary",
             )}
           >
             {label}

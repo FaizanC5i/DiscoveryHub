@@ -20,7 +20,7 @@ export function StartChoiceModal({ open, onDiscover, onClose }: StartChoiceModal
       <div className="flex flex-col gap-6">
         {/* Pulled up beside the close button, so the eyebrow and heading sit at the top as in the design. */}
         <div className="-mt-14 flex flex-col gap-2 pr-12">
-          <p className="m-0 text-caption font-semibold uppercase tracking-[0.18em] text-fg-muted">Sign in successful</p>
+          <p className="eyebrow m-0">Sign in successful</p>
           <p
             aria-hidden="true"
             className="m-0 text-heading-4 font-normal tracking-tight text-fg"
@@ -36,16 +36,16 @@ export function StartChoiceModal({ open, onDiscover, onClose }: StartChoiceModal
           <button
             type="button"
             onClick={onDiscover}
-            className="group flex flex-col gap-4 rounded-card border border-border-subtle bg-surface p-5 text-left transition-colors hover:border-border-brand-strong focus-visible:outline-2 focus-visible:outline-border-brand-strong"
+            className="pressable group flex flex-col gap-4 rounded-card border border-border-subtle bg-surface p-5 text-left hover:border-border-brand-strong focus-visible:outline-2 focus-visible:outline-focus"
           >
             <span className="flex items-center justify-between">
               <span className="inline-flex size-11 items-center justify-center rounded-card bg-surface-brand-subtle text-accent">
                 <SparkleIcon />
               </span>
-              <ArrowIcon className="text-accent transition-transform group-hover:translate-x-1" />
+              <ArrowIcon className="text-accent motion-interactive group-hover:translate-x-1" />
             </span>
             <span className="flex flex-col gap-1.5">
-              <span className="text-caption font-semibold uppercase tracking-[0.14em] text-fg-muted">Project intelligence</span>
+              <span className="eyebrow">Project intelligence</span>
               <span className="text-title-small font-semibold text-fg">Discover</span>
               <span className="text-body-small text-fg-muted">Shape project context into validated requirements and essential artefacts.</span>
             </span>
@@ -59,7 +59,7 @@ export function StartChoiceModal({ open, onDiscover, onClose }: StartChoiceModal
               <ArrowIcon className="text-accent" />
             </span>
             <span className="flex flex-col gap-1.5">
-              <span className="text-caption font-semibold uppercase tracking-[0.14em] text-fg-muted">AI-driven delivery</span>
+              <span className="eyebrow">AI-driven delivery</span>
               <span className="text-title-small font-semibold text-fg">Build</span>
               <span className="text-body-small text-fg-muted">Turn approved requirements into planned, reviewed, and built applications.</span>
             </span>

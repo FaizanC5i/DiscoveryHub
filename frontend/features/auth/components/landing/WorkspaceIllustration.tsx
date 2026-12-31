@@ -32,10 +32,10 @@ export function WorkspaceIllustration({ signIn }: { signIn: boolean }) {
         <div className="dhl-float-card dhl-float-card--velocity">
           <b>BUILD PROGRESS</b>
           <div className="dhl-velocity-chart">
-            <span style={{ height: "18%" }} />
-            <span style={{ height: "45%" }} />
-            <span style={{ height: "36%" }} />
-            <span style={{ height: "76%" }} />
+            <span />
+            <span />
+            <span />
+            <span />
           </div>
           <div className="dhl-velocity-line">
             <i />

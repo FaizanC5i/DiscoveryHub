@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Alert } from "@/components/ui/Alert";
 import { InlineLoading } from "@/components/feedback/AgentActivity";
 import { Badge } from "@/components/ui/Badge";
 import { ExpandableContent } from "@/components/ui/ExpandableContent";
@@ -76,9 +77,7 @@ export function CheckpointEvidenceSection({ projectId, checkpointId, pillar, ref
       </div>
 
       {error ? (
-        <p role="alert" className="text-caption text-error">
-          {error}
-        </p>
+        <Alert>{error}</Alert>
       ) : null}
       {!data && !error ? <InlineLoading label="Loading evidence…" /> : null}
       {data && data.total_chunks === 0 ? (

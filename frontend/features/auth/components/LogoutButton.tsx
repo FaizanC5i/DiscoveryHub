@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Alert } from "@/components/ui/Alert";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { ROUTES } from "@/lib/constants";
@@ -34,9 +35,7 @@ export function LogoutButton() {
   return (
     <div className="flex items-center gap-2">
       {error ? (
-        <p role="alert" className="text-caption text-error">
-          {error}
-        </p>
+        <Alert>{error}</Alert>
       ) : null}
       <Button variant="subtle" size="sm" onClick={handleSignOut} loading={isSigningOut}>
         Sign out

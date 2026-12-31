@@ -176,7 +176,7 @@
   );
   background-size: 220% 220%;
   filter: blur(10px);
-  animation: ai-glow-shift 6s linear infinite;
+  animation: ai-glow-shift calc(var(--motion-duration-ambient) / 3) linear infinite;
   opacity: 0.6;
 }
 

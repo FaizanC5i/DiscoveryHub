@@ -1,4 +1,5 @@
-import { buttonClass, cardClass } from "@/lib/ui-class-names";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import type { DraftVersion } from "../types/artifact-studio.types";
 
 interface DraftVersionsCardProps {
@@ -12,28 +13,22 @@ export function DraftVersionsCard({ versions, isSaving, onSaveVersion }: DraftVe
   const current = versions.find((v) => v.isCurrent) ?? versions[versions.length - 1];
 
   return (
-    <section aria-labelledby="versions-title" className={`${cardClass} flex flex-col gap-(--space-3) p-(--space-5)`}>
-      <h2
-        id="versions-title"
-        className="m-0 text-caption font-semibold uppercase text-(--color-text-default-subtle)"
-      >
+    <Card aria-labelledby="versions-title" className="flex flex-col gap-3 p-5">
+      <h2 id="versions-title" className="eyebrow m-0">
         Versions
       </h2>
-      <p className="m-0 text-body-small ">
+      <p className="m-0 text-body-small">
         {current ? `v${current.number} · Current · ${current.label}` : "No versions yet"}{" "}
         {/* PLACEHOLDER: version history has no design yet. */}
-        <button
-          type="button"
-          className="cursor-pointer border-0 bg-transparent p-0 font-semibold text-(--color-text-brand-primary) hover:underline"
-        >
+        <Button variant="link" className="text-body-small">
           View history
-        </button>
+        </Button>
       </p>
       <div>
-        <button type="button" onClick={onSaveVersion} disabled={isSaving} className={`${buttonClass.subtle} disabled:opacity-70`}>
+        <Button variant="subtle" onClick={onSaveVersion} disabled={isSaving} loading={isSaving}>
           {isSaving ? "Saving…" : "Save new version"}
-        </button>
+        </Button>
       </div>
-    </section>
+    </Card>
   );
 }

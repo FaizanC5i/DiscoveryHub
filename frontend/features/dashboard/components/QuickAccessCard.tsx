@@ -21,7 +21,7 @@ export function QuickAccessCard({ item }: QuickAccessCardProps) {
       href={item.href}
       className={cn(
         cardStyles,
-        "group flex items-center gap-4 p-5 transition-colors hover:border-border-brand",
+        "group flex items-center gap-4 p-5 motion-interactive hover:border-border-brand",
       )}
     >
       <span className="flex size-10 shrink-0 items-center justify-center rounded-chip bg-surface-brand-subtle text-fg-brand">
@@ -31,7 +31,7 @@ export function QuickAccessCard({ item }: QuickAccessCardProps) {
         <span className="text-body-large font-semibold text-fg">{item.title}</span>
         <span className="text-body-small text-fg-muted">{item.description}</span>
       </span>
-      <ArrowRightIcon className="size-4 shrink-0 text-icon transition-transform group-hover:translate-x-0.5" />
+      <ArrowRightIcon className="size-4 shrink-0 text-icon motion-interactive group-hover:translate-x-0.5" />
     </Link>
   );
 }

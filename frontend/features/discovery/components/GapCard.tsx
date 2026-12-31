@@ -3,10 +3,10 @@ import type { Gap, GapStatus } from "../types/discovery.types";
 
 /** Left accent per status: red for open gaps, yellow awaiting approval, violet updated. */
 const STATUS_ACCENT: Record<GapStatus, string> = {
-  "no-evidence": "border-l-(--color-status-error)",
-  "needs-answer": "border-l-(--color-status-error)",
-  "awaiting-review": "border-l-(--color-status-warning)",
-  "updated-after-approval": "border-l-(--color-status-info)",
+  "no-evidence": "border-l-error",
+  "needs-answer": "border-l-error",
+  "awaiting-review": "border-l-warning",
+  "updated-after-approval": "border-l-info",
 };
 
 /** A gap counts as answered once a response exists, even if it still needs approval. */
@@ -24,9 +24,9 @@ export function GapCard({ gap, onOpen }: { gap: Gap; onOpen: () => void }) {
     <button
       type="button"
       onClick={onOpen}
-      className={`flex h-full w-full cursor-pointer flex-col gap-(--space-1) text-left hover:bg-(--color-bg-default-primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary-default) rounded-(--radius-lg) border border-l-(length:--space-1) border-(--color-border-default-disabled) bg-(--color-bg-default-secondary) px-(--space-4) pt-(--space-3) pb-(--space-2) ${accent}`}
+      className={`flex h-full w-full cursor-pointer flex-col gap-1 rounded-card border border-l-4 border-border-disabled bg-page px-4 pt-3 pb-2 text-left hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${accent}`}
     >
-      <div className="mb-(--space-1) flex flex-wrap items-center gap-(--space-2) text-(length:--font-size-caption) leading-(--line-height-caption)">
+      <div className="mb-1 flex flex-wrap items-center gap-2 text-caption">
         <Badge tone={isCritical ? "error" : "warning"}>
           {isCritical ? "Critical gap" : "Recommended"}
         </Badge>
@@ -35,7 +35,7 @@ export function GapCard({ gap, onOpen }: { gap: Gap; onOpen: () => void }) {
         {gap.question}
       </p>
       {isAnswered && (
-        <div className="mt-auto flex flex-wrap items-center gap-(--space-2) text-(length:--font-size-caption) leading-(--line-height-caption)">
+        <div className="mt-auto flex flex-wrap items-center gap-2 text-caption">
           <Badge tone="success">Answered</Badge>
         </div>
       )}

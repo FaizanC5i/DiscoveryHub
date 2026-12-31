@@ -11,11 +11,13 @@ type ButtonSize = "xs" | "sm" | "md" | "lg" | "icon";
  * - secondary: Button/Secondary/* (brand border, active = Selected state)
  * - outline:   Button/Subtle hover with Border/Default/Primary (neutral outline)
  * - subtle:    Button/Subtle/*
+ * - brand:     text/brand primary, transparent until hover (quiet brand action)
  * - link:      Button/Link/* (text only, ignores size)
+ * - glass:     glass-1 surface for use over the Horizon field
  */
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "edge-glow bg-surface-brand text-[var(--color-text-on-brand)] hover:bg-surface-brand-hover active:bg-surface-brand-pressed disabled:bg-surface-disabled disabled:text-fg-disabled",
+    "edge-glow bg-surface-brand text-fg-on-brand hover:bg-surface-brand-hover active:bg-surface-brand-pressed disabled:bg-surface-disabled disabled:text-fg-disabled",
   secondary:
     "border border-border-brand bg-surface text-fg-brand hover:border-border-brand-strong hover:text-fg-brand-strong active:bg-surface-brand-subtle active:text-fg-brand-strong disabled:border-border-brand-subtle disabled:text-fg-brand-subtle",
   outline:
@@ -52,7 +54,7 @@ export function buttonStyles({
 }: ButtonStyleOptions = {}) {
   return cn(
     "pressable inline-flex items-center justify-center rounded-control font-semibold whitespace-nowrap",
-    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-brand-strong",
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
     "disabled:cursor-not-allowed",
     variantClasses[variant],
     variant !== "link" && sizeClasses[size],

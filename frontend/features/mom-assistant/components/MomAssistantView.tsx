@@ -3,10 +3,12 @@
 import { useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeftIcon } from "@/components/icons";
+import { PageHeader } from "@/components/navigation/PageHeader";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { ProgressBar } from "@/components/ui/ProgressBar";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Spinner } from "@/components/ui/Spinner";
 import { Textarea } from "@/components/ui/Textarea";
 import { ROUTES } from "@/lib/constants";
@@ -65,13 +67,6 @@ function extensionOf(name: string): string {
   const dot = name.lastIndexOf(".");
   return dot === -1 ? "FILE" : name.slice(dot + 1).toUpperCase();
 }
-
-const segmentClass = (active: boolean) =>
-  cn(
-    "h-9 rounded-control px-4 text-body-medium font-semibold transition-colors",
-    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-brand-strong",
-    active ? "bg-surface text-fg-brand" : "text-fg hover:text-fg-muted",
-  );
 
 /** Upload or paste a transcript, then one click creates the Minutes of Meeting and the detailed summary. */
 export function MomAssistantView() {
@@ -230,32 +225,22 @@ export function MomAssistantView() {
             Back
           </Button>
         </div>
-        <div className="flex flex-col gap-2">
-          <h1 className="text-title-large font-semibold text-fg">MOM Assistant</h1>
-          <p className="max-w-3xl text-body-large text-fg-muted">
-            Upload or paste a meeting transcript. One click creates the Minutes of Meeting and a detailed summary.
-            Download either one as Word, Markdown or JSON.
-          </p>
-        </div>
+        <PageHeader
+          title="MOM Assistant"
+          description="Upload or paste a meeting transcript. One click creates the Minutes of Meeting and a detailed summary. Download either one as Word, Markdown or JSON."
+        />
       </header>
 
       <Card className="flex flex-col gap-6 p-6 lg:p-8">
         <div className="flex flex-col gap-4">
           <h2 className="text-title-small font-semibold text-fg">Meeting Transcript</h2>
-          <div role="group" aria-label="Transcript input" className="flex w-fit rounded-control bg-surface-muted p-1">
-            {INPUT_MODES.map((mode) => (
-              <button
-                key={mode.key}
-                type="button"
-                aria-pressed={inputMode === mode.key}
-                disabled={isBusy}
-                onClick={() => setInputMode(mode.key)}
-                className={segmentClass(inputMode === mode.key)}
-              >
-                {mode.label}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl<"upload" | "paste">
+            label="Transcript input"
+            options={INPUT_MODES.map((mode) => ({ value: mode.key, label: mode.label }))}
+            value={inputMode}
+            onChange={setInputMode}
+            className="w-fit"
+          />
         </div>
 
         {inputMode === "upload" ? (
@@ -272,7 +257,7 @@ export function MomAssistantView() {
               onDragLeave={() => setDragging(false)}
               onDrop={onDrop}
               className={cn(
-                "flex flex-col items-center gap-3 rounded-card border-2 border-dashed p-8 text-center transition-colors",
+                "flex flex-col items-center gap-3 rounded-card border-2 border-dashed p-8 text-center motion-interactive",
                 dragging ? "border-border-brand bg-surface-brand-subtle" : "border-border bg-page",
               )}
             >
@@ -366,19 +351,13 @@ export function MomAssistantView() {
 
       {hasResults ? (
         <Card className="flex flex-col gap-6 p-6 lg:p-8">
-          <div role="group" aria-label="Meeting output" className="flex w-fit flex-wrap rounded-control bg-surface-muted p-1">
-            {OUTPUT_TABS.map((item) => (
-              <button
-                key={item.kind}
-                type="button"
-                aria-pressed={tab === item.kind}
-                onClick={() => setTab(item.kind)}
-                className={segmentClass(tab === item.kind)}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl<DocumentKind>
+            label="Meeting output"
+            options={OUTPUT_TABS.map((item) => ({ value: item.kind, label: item.label }))}
+            value={tab}
+            onChange={setTab}
+            className="w-fit flex-wrap"
+          />
 
           <OutputPanel
             doc={tab === "mom" ? mom : detailed}

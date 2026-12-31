@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRightIcon, FolderIcon } from "@/components/icons";
+import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Modal } from "@/components/ui/Modal";
 import { ROUTES } from "@/lib/constants";
@@ -48,13 +49,13 @@ export function ProjectCard({ project }: ProjectCardProps) {
           </p>
           <div className="flex h-6 items-center">
             {isClipped ? (
-              <button
-                type="button"
+              <Button
+                variant="link"
+                className="text-body-small text-fg-brand"
                 onClick={() => setIsPreviewOpen(true)}
-                className="text-body-small font-semibold text-fg-brand hover:text-fg-brand-strong"
               >
                 Read more
-              </button>
+              </Button>
             ) : null}
           </div>
         </div>

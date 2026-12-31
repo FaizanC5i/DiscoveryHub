@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ContextLibraryWorkspace } from "@/features/context/components/ContextLibraryWorkspace";
+import { PageHeader } from "@/components/navigation/PageHeader";
 import type { Source } from "@/features/context/types/source";
 import { PageError, PageLoading } from "@/features/discovery/components/PageStatus";
 import { useDiscoveryOverview } from "@/features/discovery/hooks/useDiscoveryOverview";
@@ -64,19 +65,15 @@ export function ArtifactStudioView({ projectId, sources, initialArtifact }: Arti
     <ContextLibraryWorkspace projectId={Number(projectId)} sources={sources}>
       <AvailableArtifacts projectId={projectId} artifacts={studio.availableArtifacts} types={studio.artifactTypes} />
 
-      <div>
-        <h1 className="m-0 mb-(--space-2) text-heading-4 font-semibold">
-          Turn context into a useful working draft
-        </h1>
-        <p className="m-0 max-w-[72ch] font-(family-name:--font-family-secondary) text-body-large text-(--color-text-default-subtle)">
-          Select an artifact, review how ready your sources are, and choose whether to resolve gaps first or knowingly
-          generate an incomplete draft.
-        </p>
-      </div>
+      <PageHeader
+        size="lg"
+        title="Turn context into a useful working draft"
+        description="Select an artifact, review how ready your sources are, and choose whether to resolve gaps first or knowingly generate an incomplete draft."
+      />
 
       <ArtifactTypePicker types={studio.artifactTypes} selected={selected.code} onSelect={setSelectedCode} />
 
-      <div className="grid grid-cols-1 items-start gap-(--space-5) lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
         <EvidenceReadiness projectId={projectId} artifactName={selected.name} readiness={studio.readiness[selected.code]} />
         <DraftConfigForm
           key={selected.code}
@@ -88,8 +85,8 @@ export function ArtifactStudioView({ projectId, sources, initialArtifact }: Arti
         />
       </div>
 
-      <p className="m-0 rounded-(--radius-lg) border border-dashed border-(--color-border-default-primary) bg-(--color-bg-default-primary) p-(--space-4) font-(family-name:--font-family-secondary) text-body-medium text-(--color-text-default-secondary)">
-        <strong className="font-semibold text-(--color-text-default-primary)">Library reads and generation.</strong>{" "}
+      <p className="m-0 rounded-card border border-dashed border-border bg-surface p-4 text-body-medium text-fg-secondary">
+        <strong className="font-semibold text-fg">Library reads and generation.</strong>{" "}
         Studio reads the same project library visible at right. Generating snapshots the selected sources and the
         current coverage. Opening a draft does not change discovery counts.
       </p>

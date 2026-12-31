@@ -76,21 +76,19 @@ export function CheckpointReviewPanel({
       <div className="flex h-full flex-col">
         <div className="flex shrink-0 items-start justify-between gap-4 border-b border-border-subtle p-6">
           <div className="flex min-w-0 flex-col gap-1.5">
-            <span className="text-caption font-medium uppercase tracking-wide text-fg-muted">
-              {card.checkpoint.code}
-            </span>
+            <span className="eyebrow">{card.checkpoint.code}</span>
             <h2 className="text-title-small font-semibold text-fg">{card.checkpoint.name}</h2>
             <Badge tone={status.tone}>{status.label}</Badge>
           </div>
-          <button
-            type="button"
+          <Button
+            variant="subtle"
+            size="icon"
             onClick={onClose}
             disabled={busy}
             aria-label="Close panel"
-            className="inline-flex size-9 shrink-0 items-center justify-center rounded-control text-icon hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-border-brand-strong disabled:opacity-50"
           >
             <CloseIcon className="size-5" />
-          </button>
+          </Button>
         </div>
 
         <div className="flex flex-1 flex-col gap-6 overflow-y-auto p-6">
@@ -108,7 +106,7 @@ export function CheckpointReviewPanel({
                     <li key={artifact.name} className="flex flex-col gap-2 rounded-card border border-border-subtle bg-page p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <p className="m-0 text-body-medium font-semibold text-fg">{artifact.name}</p>
-                        <Badge tone={artifactTone(artifact.status)} className="rounded-full px-3">
+                        <Badge tone={artifactTone(artifact.status)} shape="pill" className="px-3">
                           {artifact.status_label}
                         </Badge>
                       </div>

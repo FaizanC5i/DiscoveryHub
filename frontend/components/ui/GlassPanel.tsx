@@ -23,10 +23,10 @@ interface GlassPanelProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const radiusClass: Record<NonNullable<GlassPanelProps["radius"]>, string> = {
-  md: "rounded-[var(--radius-md)]",
-  lg: "rounded-[var(--radius-lg)]",
-  xl: "rounded-[var(--radius-xl)]",
-  "2xl": "rounded-[var(--radius-2xl)]",
+  md: "rounded-control",
+  lg: "rounded-card",
+  xl: "rounded-panel",
+  "2xl": "rounded-modal",
   "3xl": "rounded-[var(--radius-3xl)]",
 };
 

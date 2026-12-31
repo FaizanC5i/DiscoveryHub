@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/Badge";
 import { cn } from "@/lib/cn";
 import type { GenerationState } from "@/features/project-documents/utils/generation-state";
 import type { ChecklistQuestion, DesignPhase, PhaseId } from "../types/pillar-discovery.types";
@@ -56,8 +57,8 @@ export function GuidedDesignThinking({
                 onClick={() => onSelectPhase(phase.id)}
                 aria-pressed={isActive}
                 className={cn(
-                  "flex h-full w-full min-w-0 flex-col items-start gap-2 rounded-card border p-4 text-left transition-colors",
-                  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-brand-strong",
+                  "flex h-full w-full min-w-0 flex-col items-start gap-2 rounded-card border p-4 text-left motion-interactive",
+                  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
                   isActive
                     ? "border-border-brand bg-surface-brand-subtle"
                     : "border-border-disabled bg-surface hover:border-border-brand-subtle",
@@ -65,10 +66,9 @@ export function GuidedDesignThinking({
               >
                 <span className="text-caption text-fg-muted">{phaseNumber(phase.number)}</span>
                 <span className="text-title-small font-medium text-fg">{phase.name}</span>
-                {/* Same colours as the brand Badge, but allowed to wrap so it never leaves the tile. */}
-                <span className="max-w-full rounded-full bg-badge-brand-bg px-2.5 py-0.5 text-caption font-medium text-badge-brand-fg">
+                <Badge tone="brand" shape="pill" className="max-w-full">
                   {helpsAnswerLabel(countOpenQuestions(phase, questions))}
-                </span>
+                </Badge>
               </button>
             </li>
           );

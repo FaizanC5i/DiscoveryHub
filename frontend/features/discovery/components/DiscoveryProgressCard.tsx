@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Card } from "@/components/ui/Card";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import type { DiscoveryStats, Pillar } from "../types/discovery.types";
 
@@ -12,7 +13,7 @@ interface DiscoveryProgressCardProps {
 /** Headline %, one bar per pillar, and what is still open. Used in the context library. */
 export function DiscoveryProgressCard({ pillars, stats, action }: DiscoveryProgressCardProps) {
   return (
-    <section aria-label="Discovery progress" className="flex flex-col gap-3 rounded-card border border-border-disabled p-4">
+    <Card aria-label="Discovery progress" className="flex flex-col gap-3 p-4">
       <div className="flex items-start justify-between gap-3">
         <p className="text-body-large font-semibold text-fg">
           Discovery · {stats.percent}% · {stats.verified}/{stats.total} reviewed
@@ -34,6 +35,6 @@ export function DiscoveryProgressCard({ pillars, stats, action }: DiscoveryProgr
         {stats.unresolved} unresolved · {stats.awaitingReview} awaiting review
       </p>
       <p className="text-caption text-fg-muted">Reviewed coverage, not AI confidence.</p>
-    </section>
+    </Card>
   );
 }

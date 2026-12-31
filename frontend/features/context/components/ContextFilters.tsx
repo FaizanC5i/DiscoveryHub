@@ -1,5 +1,6 @@
 import { Input } from "@/components/ui/Input";
-import { cn } from "@/lib/cn";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Select } from "@/components/ui/Select";
 import type { SourceTypeFilter } from "../utils/sourceFilters";
 
 interface ContextFiltersProps {
@@ -23,25 +24,13 @@ export function ContextFilters({ query, onQueryChange, typeFilter, onTypeFilterC
         <PlaceholderSelect label="All pillars" />
         <PlaceholderSelect label="Created by" />
       </div>
-      <div role="group" aria-label="Filter by source type" className="grid grid-cols-3 gap-1 rounded-control bg-page p-1">
-        {TYPE_OPTIONS.map((option) => {
-          const selected = typeFilter === option.value;
-          return (
-            <button
-              key={option.value}
-              type="button"
-              aria-pressed={selected}
-              onClick={() => onTypeFilterChange(option.value)}
-              className={cn(
-                "h-7 rounded-control text-body-small focus-visible:outline-2 focus-visible:outline-border-brand-strong",
-                selected ? "bg-surface font-semibold text-fg" : "text-fg-muted hover:text-fg",
-              )}
-            >
-              {option.label}
-            </button>
-          );
-        })}
-      </div>
+      <SegmentedControl
+        label="Filter by source type"
+        options={TYPE_OPTIONS}
+        value={typeFilter}
+        onChange={onTypeFilterChange}
+        className="w-full justify-between"
+      />
       <Input
         type="search"
         name="search"
@@ -56,13 +45,8 @@ export function ContextFilters({ query, onQueryChange, typeFilter, onTypeFilterC
 
 function PlaceholderSelect({ label }: { label: string }) {
   return (
-    <select
-      disabled
-      aria-label={label}
-      title="Yet to be done"
-      className="h-9 rounded-control border border-border bg-surface-disabled px-3 text-body-small text-fg-disabled"
-    >
+    <Select disabled aria-label={label} title="Yet to be done" className="h-9 text-body-small">
       <option>{label}</option>
-    </select>
+    </Select>
   );
 }

@@ -13,7 +13,7 @@ export function Input({ invalid = false, className, ...props }: InputProps) {
       className={cn(
         "h-11 w-full rounded-control border bg-surface px-3 text-body-large text-fg transition-[border-color,box-shadow] outline-none",
         "placeholder:text-fg-muted",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-brand-strong",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
         "disabled:bg-page disabled:text-fg-disabled",
         invalid
           ? "border-error focus-visible:outline-error"

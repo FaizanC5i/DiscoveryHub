@@ -13,8 +13,8 @@ export function Select({ className, children, invalid = false, ...props }: Selec
       <select
         aria-invalid={invalid || undefined}
         className={cn(
-          "h-11 w-full appearance-none rounded-control border border-border bg-surface pr-9 pl-3 text-body-medium text-fg transition-[border-color,box-shadow] outline-none",
-          "hover:border-border-brand focus:border-border-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-brand-strong",
+          "h-11 w-full appearance-none rounded-control border border-border bg-surface pr-9 pl-3 text-body-large text-fg transition-[border-color,box-shadow] outline-none",
+          "hover:border-border-brand focus:border-border-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
           "disabled:border-border-disabled disabled:bg-surface-disabled disabled:text-fg-disabled",
           invalid && "border-error focus-visible:outline-error",
           className,

@@ -118,7 +118,7 @@ Use this file as the single source of truth for colors, typography, spacing, and
 | Radius/lg | 12 |
 | Radius/xl | 16 |
 
-No full/pill radius token exists. Use a large value such as `9999px` only for pills, and note it is outside the system.
+v1 had no full/pill radius token; v2 adds `--radius-pill: 9999px` (see `tokens-v2.css`). Use `--radius-pill` (or Tailwind's `rounded-full`) for pills.
 
 ---
 

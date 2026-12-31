@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { InlineLoading } from "@/components/feedback/AgentActivity";
 
 type MermaidApi = typeof import("mermaid").default;
 
@@ -84,9 +85,7 @@ export function MermaidDiagram({ code }: { code: string }) {
   return (
     <div className="overflow-x-auto rounded-control border border-border-subtle bg-page p-4">
       {state.status === "loading" ? (
-        <p role="status" className="m-0 text-body-small text-fg-muted">
-          Drawing diagram…
-        </p>
+        <InlineLoading label="Drawing diagram…" />
       ) : (
         <div
           ref={containerRef}

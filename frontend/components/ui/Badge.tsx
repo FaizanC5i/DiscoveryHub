@@ -16,17 +16,46 @@ const toneClasses: Record<BadgeTone, string> = {
 
 interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   tone?: BadgeTone;
+  /** "sm" is the default chip; "md" is the larger summary pill. */
+  size?: "sm" | "md";
+  /** "chip" uses the rounded-chip radius; "pill" is fully rounded. */
+  shape?: "chip" | "pill";
+  /** Shows a leading status dot in the current text colour. */
+  dot?: boolean;
 }
 
-export function Badge({ tone = "neutral", className, ...props }: BadgeProps) {
+const sizeClasses: Record<NonNullable<BadgeProps["size"]>, string> = {
+  sm: "px-2 py-0.5 text-caption",
+  md: "px-3 py-1 text-body-small",
+};
+
+const shapeClasses: Record<NonNullable<BadgeProps["shape"]>, string> = {
+  chip: "rounded-chip",
+  pill: "rounded-pill",
+};
+
+export function Badge({
+  tone = "neutral",
+  size = "sm",
+  shape = "chip",
+  dot = false,
+  className,
+  children,
+  ...props
+}: BadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-chip px-2 py-0.5 text-caption font-medium whitespace-nowrap",
+        "inline-flex items-center gap-1.5 whitespace-nowrap font-medium",
+        sizeClasses[size],
+        shapeClasses[shape],
         toneClasses[tone],
         className,
       )}
       {...props}
-    />
+    >
+      {dot ? <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-current" /> : null}
+      {children}
+    </span>
   );
 }

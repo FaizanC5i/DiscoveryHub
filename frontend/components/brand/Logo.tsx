@@ -42,7 +42,7 @@ export function Logo({ tone = "default", href = ROUTES.dashboard, showName = tru
         />
       ) : (
         <>
-          {/* The two files swap with the theme in CSS, so this stays a server component. */}
+          {/* The dark-stroke file on light surfaces, the white-stroke file in dark mode (CSS swap). */}
           <Image
             src={LOGO_SOURCES.default}
             alt="C5i"

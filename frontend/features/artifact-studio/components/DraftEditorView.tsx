@@ -2,9 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { PageSubNav } from "@/components/navigation/PageSubNav";
+import { Alert } from "@/components/ui/Alert";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { Spinner } from "@/components/ui/Spinner";
 import { PageError, PageLoading } from "@/features/discovery/components/PageStatus";
-import { badgeClass, cardClass } from "@/lib/ui-class-names";
+
 import {
   exportArtifactDraft,
   getArtifactDraft,
@@ -138,61 +142,55 @@ export function DraftEditorView({ projectId, artifactSlug }: DraftEditorViewProp
     <>
       <PageSubNav backHref={`/projects/${projectId}/studio`} backLabel="Back to Artifact Studio" title={draft.artifactName} />
 
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-(--space-6) px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
 
         {/* Status + versions */}
-        <div className="grid grid-cols-1 gap-(--space-5) lg:grid-cols-[minmax(0,1fr)_var(--space-56)]">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_var(--space-56)]">
           <DraftStatusBanner projectId={projectId} draft={draft} />
           <DraftVersionsCard versions={draft.versions} isSaving={isSavingVersion} onSaveVersion={() => void handleSaveVersion()} />
         </div>
 
         {/* Sections + document */}
-        <div className={`${cardClass} grid grid-cols-1 overflow-hidden bg-(--color-bg-default-secondary) lg:grid-cols-[var(--space-56)_minmax(0,1fr)]`}>
+        <Card className="grid grid-cols-1 overflow-hidden bg-page lg:grid-cols-[var(--space-56)_minmax(0,1fr)]">
           <DraftSectionNav sections={draft.sections} activeId={activeSection.id} onSelect={goToSection} />
 
-          <div className="p-(--space-4) lg:p-(--space-7)">
-            <article className={`${cardClass} p-(--space-5) lg:p-(--space-7)`}>
-              <header className="mb-(--space-6) border-b-2 border-(--color-border-default-subtle) pb-(--space-6)">
-                <img src="/brand/c5i-logo.png" alt="C5i Human • AI • Impact" className="mb-(--space-4) h-12 w-auto" />
+          <div className="p-4 lg:p-7">
+            <Card className="p-5 lg:p-7">
+              <header className="mb-6 border-b-2 border-border-subtle pb-6">
+                <img src="/brand/c5i-logo.png" alt="C5i Human • AI • Impact" className="mb-4 h-12 w-auto" />
                 <h1 className="m-0 text-heading-5 font-medium">
                   {draft.title}
                 </h1>
-                <p className="m-0 mb-(--space-2) text-body-large ">
+                <p className="m-0 mb-2 text-body-large">
                   {isEditing ? "Editing…" : "✓ Saved"}
                 </p>
-                <p className="m-0 mb-(--space-3) font-(family-name:--font-family-secondary) text-body-medium text-(--color-text-default-subtle)">
+                <p className="m-0 mb-3 text-body-medium text-fg-muted">
                   {draft.description}
                 </p>
-                <span className={badgeClass.brand}>{draft.status}</span>
+                <Badge tone="brand">{draft.status}</Badge>
               </header>
 
               {/* Refresh: use the answers approved since this draft was generated. */}
-              <div className="mb-(--space-6) flex flex-wrap items-center justify-between gap-(--space-3) rounded-(--radius-md) border border-(--color-border-default-disabled) bg-(--color-bg-default-secondary) px-(--space-4) py-(--space-3)">
-                <p className="m-0 font-(family-name:--font-family-secondary) text-body-medium ">
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-control border border-border-disabled bg-page px-4 py-3">
+                <p className="m-0 text-body-medium">
                   {draft.status === "Generating"
                     ? <><Spinner className="mr-2 inline size-4 align-[-3px] text-signal" />The agent is updating this draft…</>
                     : draft.isOutdated
                       ? `${draft.newAnswerCount ?? 0} answer${draft.newAnswerCount === 1 ? " was" : "s were"} approved since this draft was generated. Refresh to include ${draft.newAnswerCount === 1 ? "it" : "them"}.`
                       : "This draft uses all approved answers."}
                 </p>
-                <button
-                  type="button"
+                <Button
                   onClick={() => void handleRefresh()}
                   disabled={isRefreshing || draft.status === "Generating"}
-                  className="inline-flex cursor-pointer items-center rounded-(--radius-md) border border-transparent bg-(--color-bg-brand-primary) px-(--space-4) py-(--space-2) text-body-medium font-semibold text-(--color-text-default-inverse) hover:bg-(--color-bg-brand-secondary) disabled:cursor-not-allowed disabled:opacity-60"
+                  loading={isRefreshing}
                 >
-                  {isRefreshing ? <Spinner className="mr-2 size-4" /> : null}
                   {isRefreshing ? "Refreshing…" : "Refresh"}
-                </button>
-                {refreshError && (
-                  <p role="alert" className="m-0 w-full text-body-small text-(--color-red-700)">
-                    {refreshError}
-                  </p>
-                )}
+                </Button>
+                {refreshError && <Alert className="w-full">{refreshError}</Alert>}
               </div>
 
               {/* All sections on one scrolling page, as in the original BRD tool. */}
-              <div className="flex flex-col gap-(--space-12)">
+              <div className="flex flex-col gap-12">
                 {draft.sections.map((section) => (
                   <DraftSectionContent
                     key={section.id}
@@ -205,9 +203,9 @@ export function DraftEditorView({ projectId, artifactSlug }: DraftEditorViewProp
                   />
                 ))}
               </div>
-            </article>
+            </Card>
           </div>
-        </div>
+        </Card>
 
       <DraftExportBar isClientReady={draft.isClientReady} onExport={handleExport} />
     </div>

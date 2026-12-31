@@ -24,15 +24,15 @@ export function PillarCard({ projectId, pillar, onOpenGap }: PillarCardProps) {
   return (
     <article
       aria-labelledby={titleId}
-      className={`${cardStyles} grid min-w-0 gap-(--space-5) p-(--space-5) lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]`}
+      className={`${cardStyles} grid min-w-0 gap-5 p-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]`}
     >
-      <div className="flex min-w-0 flex-col gap-(--space-4)">
-        <div className="flex items-start justify-between gap-(--space-3)">
+      <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex items-start justify-between gap-3">
           <div>
             <h3 id={titleId} className="m-0 text-title-medium font-semibold">
               {pillar.name}
             </h3>
-            <p className="m-0 mt-(--space-1) font-(family-name:--font-family-secondary) text-body-medium text-(--color-text-default-subtle)">
+            <p className="m-0 mt-1 text-body-medium text-fg-muted">
               {pillar.description}
             </p>
           </div>
@@ -43,8 +43,8 @@ export function PillarCard({ projectId, pillar, onOpenGap }: PillarCardProps) {
           >
             <span
               aria-hidden="true"
-              className={`text-(length:--font-size-caption) leading-(--line-height-caption) font-semibold ${
-                percent === 0 ? "text-(--color-text-default-subtle)" : "text-(--color-primary-default)"
+              className={`tabular text-caption font-semibold ${
+                percent === 0 ? "text-fg-muted" : "text-accent"
               }`}
             >
               {percent}%
@@ -54,7 +54,7 @@ export function PillarCard({ projectId, pillar, onOpenGap }: PillarCardProps) {
 
         {pillar.gaps.length > 0 && (
           <div className="flex items-center justify-between">
-            <h4 className="m-0 uppercase text-caption font-semibold text-(--color-text-default-subtle)">
+            <h4 className="m-0 uppercase text-caption font-semibold text-fg-muted">
               What&apos;s missing ({pillar.gaps.length})
             </h4>
             {criticalCount > 0 && <Badge tone="error">{criticalCount} critical</Badge>}
@@ -65,7 +65,7 @@ export function PillarCard({ projectId, pillar, onOpenGap }: PillarCardProps) {
           {/* PLACEHOLDER route: the per-pillar page is not designed yet. */}
           <Link
             href={`/projects/${projectId}/discovery/${pillar.id.toLowerCase()}`}
-            className={`${buttonStyles({ variant: "primary" })} w-full px-(--space-5) py-(--space-3) uppercase`}
+            className={buttonStyles({ variant: "primary", size: "md", fullWidth: true, className: "uppercase" })}
           >
             Open {pillar.name}
             <ArrowRightIcon />
@@ -78,7 +78,7 @@ export function PillarCard({ projectId, pillar, onOpenGap }: PillarCardProps) {
         <ul
           tabIndex={0}
           aria-label={`${pillar.name} gaps`}
-          className="m-0 flex min-w-0 list-none gap-(--space-3) overflow-x-auto p-0 pb-(--space-1)"
+          className="m-0 flex min-w-0 list-none gap-3 overflow-x-auto p-0 pb-1"
         >
           {pillar.gaps.map((gap) => (
             <li key={gap.id} className="w-[min(20rem,85%)] shrink-0">
@@ -87,7 +87,7 @@ export function PillarCard({ projectId, pillar, onOpenGap }: PillarCardProps) {
           ))}
         </ul>
       ) : (
-        <p className="m-0 self-start rounded-(--radius-lg) bg-(--color-status-success-light) p-(--space-4) text-(--color-status-success)">
+        <p className="m-0 self-start rounded-card bg-success-subtle p-4 text-success">
           Every checkpoint in this pillar is verified.
         </p>
       )}

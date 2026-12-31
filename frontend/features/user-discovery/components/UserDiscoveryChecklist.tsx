@@ -1,10 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { Alert } from "@/components/ui/Alert";
 import { ArrowRightIcon, CheckAllIcon, InfoIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { AgentWorking, InlineLoading } from "@/components/feedback/AgentActivity";
 import { cn } from "@/lib/cn";
 import { useUserDiscovery } from "../hooks/useUserDiscovery";
@@ -51,7 +54,7 @@ interface UserDiscoveryChecklistProps {
 
 const HELP_LINK =
   "min-w-0 max-w-full truncate text-body-small font-semibold text-fg-brand hover:text-fg-brand-strong " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-brand-strong";
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 /** The "Get help" links of one card: the artifacts that answer it, or its phase when no artifact does. */
 function GetHelpLinks({
@@ -70,8 +73,8 @@ function GetHelpLinks({
     <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-caption text-fg-muted">
       <span className="font-semibold text-fg">Get help:</span>
       {artifacts.length === 0 ? (
-        <button
-          type="button"
+        <Button
+          variant="link"
           title={`Go to the ${phaseName} phase`}
           className={HELP_LINK}
           onClick={(event) => {
@@ -80,12 +83,12 @@ function GetHelpLinks({
           }}
         >
           {phaseName} phase ↓
-        </button>
+        </Button>
       ) : (
         artifacts.map((name) => (
-          <button
+          <Button
             key={name}
-            type="button"
+            variant="link"
             title={`Go to ${name}`}
             className={HELP_LINK}
             onClick={(event) => {
@@ -94,7 +97,7 @@ function GetHelpLinks({
             }}
           >
             {name} ↓
-          </button>
+          </Button>
         ))
       )}
     </div>
@@ -115,6 +118,7 @@ export function UserDiscoveryChecklist({
   const ud = useUserDiscovery(projectId, pillar);
   const [openId, setOpenId] = useState<number | null>(null);
   const [filter, setFilter] = useState<Filter>("open");
+  const [confirmApproveAllOpen, setConfirmApproveAllOpen] = useState(false);
 
   // Every active checkpoint of the pillar, so these counts match the database and the scores.
   const cards = ud.overview?.checkpoints ?? [];
@@ -133,12 +137,17 @@ export function UserDiscoveryChecklist({
 
   const pendingTotal = cards.filter((c) => c.pending_proposal !== null).length;
 
-  async function handleApproveAll() {
+  function handleApproveAll() {
     if (pendingTotal === 0) return;
-    const noun = pendingTotal === 1 ? "proposed answer" : "proposed answers";
-    if (!window.confirm(`Approve all ${pendingTotal} ${noun} in the ${label} without reviewing each one?`)) return;
+    setConfirmApproveAllOpen(true);
+  }
+
+  async function approveAllConfirmed() {
+    setConfirmApproveAllOpen(false);
     await ud.approveAll();
   }
+
+  const pendingNoun = pendingTotal === 1 ? "proposed answer" : "proposed answers";
 
   async function handleApprove(proposalId: number, text: string, proposedText: string) {
     const edited = text.trim() !== proposedText.trim();
@@ -146,29 +155,19 @@ export function UserDiscoveryChecklist({
     if (ok) setOpenId(null);
   }
 
-  const toggleClass = (active: boolean) =>
-    cn(
-      "h-9 rounded-control px-4 text-body-medium font-semibold transition-colors",
-      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-brand-strong",
-      active ? "bg-surface text-fg-brand" : "text-fg hover:text-fg-muted",
-    );
-
   return (
     <Card className="flex flex-col gap-6 p-6 lg:p-8">
       <div className="flex flex-col gap-4">
         <h2 className="text-title-large font-semibold text-fg">{label}</h2>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="brand" className="gap-2 rounded-full px-3 py-1 text-body-small">
-            <span aria-hidden="true" className="size-2 rounded-full bg-accent" />
+          <Badge tone="brand" size="md" shape="pill" dot>
             {percent}% answered
           </Badge>
-          <Badge tone="error" className="gap-2 rounded-full px-3 py-1 text-body-small">
-            <span aria-hidden="true" className="size-2 rounded-full bg-error" />
+          <Badge tone="error" size="md" shape="pill" dot>
             {criticalCount} critical gaps
           </Badge>
-          <Badge tone="success" className="gap-2 rounded-full px-3 py-1 text-body-small">
-            <span aria-hidden="true" className="size-2 rounded-full bg-success" />
+          <Badge tone="success" size="md" shape="pill" dot>
             {answeredCount} / {cards.length} answered
           </Badge>
           <span
@@ -179,16 +178,17 @@ export function UserDiscoveryChecklist({
           >
             <InfoIcon className="size-5" />
           </span>
-          <button
-            type="button"
+          <Button
+            variant="subtle"
+            size="icon"
             onClick={handleApproveAll}
             disabled={pendingTotal === 0 || ud.busy}
             aria-label={`Approve all ${pendingTotal} proposed answers`}
             title={pendingTotal === 0 ? "No proposals waiting for approval" : "Approve all proposed answers"}
-            className="ml-auto inline-flex size-8 shrink-0 items-center justify-center rounded-control text-icon hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-border-brand-strong disabled:opacity-40"
+            className="ml-auto"
           >
             <CheckAllIcon className="size-4" />
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -197,30 +197,19 @@ export function UserDiscoveryChecklist({
           Questions for each {label} checkpoint. Open a question to review the agent&apos;s answer or add your own.
         </p>
 
-        <div role="group" aria-label="Show questions" className="flex shrink-0 rounded-control bg-surface-muted p-1">
-          <button
-            type="button"
-            aria-pressed={filter === "open"}
-            onClick={() => setFilter("open")}
-            className={toggleClass(filter === "open")}
-          >
-            Open questions ({openCount})
-          </button>
-          <button
-            type="button"
-            aria-pressed={filter === "all"}
-            onClick={() => setFilter("all")}
-            className={toggleClass(filter === "all")}
-          >
-            All items ({cards.length})
-          </button>
-        </div>
+        <SegmentedControl<Filter>
+          label="Show questions"
+          options={[
+            { value: "open", label: `Open questions (${openCount})` },
+            { value: "all", label: `All items (${cards.length})` },
+          ]}
+          value={filter}
+          onChange={setFilter}
+        />
       </div>
 
       {ud.error ? (
-        <p role="alert" className="text-body-small text-error">
-          {ud.error}
-        </p>
+        <Alert>{ud.error}</Alert>
       ) : null}
 
       {ud.overview?.running ? <AgentWorking label={`Generating answers for the ${label} questions…`} /> : null}
@@ -235,8 +224,7 @@ export function UserDiscoveryChecklist({
         <ul
           aria-label="Checklist questions"
           tabIndex={0}
-          className={cn(
-            "focus-visible:outline-2 focus-visible:outline-border-brand-strong",
+          className={cn( "focus-visible:outline-2 focus-visible:outline-focus",
             stacked
               ? "flex flex-col gap-4"
               : "-mx-1 flex snap-x gap-4 overflow-x-auto px-1 pb-3",
@@ -255,33 +243,31 @@ export function UserDiscoveryChecklist({
                   aria-labelledby={`question-${card.checkpoint.id}`}
                   data-review-state={state}
                   onClick={() => openQuestion(card)}
-                  className={cn(
-                    "flex cursor-pointer flex-col gap-3 rounded-card hover:ring-1 hover:ring-border-disabled border border-l-4 border-border-disabled bg-(--color-bg-default-secondary) p-5",
-                    stacked ? "w-full" : "w-90 shrink-0 snap-start",
-                    "min-w-0 overflow-hidden",
-                    critical && "border-l-(--color-status-error)",
+                  className={cn( "flex cursor-pointer flex-col gap-3 rounded-card hover:ring-1 hover:ring-border-disabled border border-l-4 border-border-disabled bg-page p-5",
+                    stacked ? "w-full" : "w-90 shrink-0 snap-start", "min-w-0 overflow-hidden",
+                    critical && "border-l-error",
                   )}
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="text-caption font-semibold text-fg-muted">{card.checkpoint.code}</p>
                       {card.checkpoint.phase_code ? (
-                        <Badge tone="neutral" className="rounded-full px-2.5">
+                        <Badge tone="neutral" shape="pill" className="px-2.5">
                           {phases.find((p) => p.id === card.checkpoint.phase_code)?.name ?? card.checkpoint.phase_code}
                         </Badge>
                       ) : null}
                       {critical ? (
-                        <Badge tone="error" className="rounded-full px-3">
+                        <Badge tone="error" shape="pill" className="px-3">
                           Critical
                         </Badge>
                       ) : null}
                     </div>
                     {approved ? (
-                      <Badge tone="success" className="rounded-full px-3">
+                      <Badge tone="success" shape="pill" className="px-3">
                         Approved
                       </Badge>
                     ) : answered ? (
-                      <Badge tone="brand" className="rounded-full px-3">
+                      <Badge tone="brand" shape="pill" className="px-3">
                         Answered
                       </Badge>
                     ) : null}
@@ -300,7 +286,7 @@ export function UserDiscoveryChecklist({
                     <span>Source:</span>
                     {sources.length === 0 ? <span>None yet</span> : null}
                     {sources.map((source) => (
-                      <Badge key={source} tone="neutral" className="max-w-full truncate rounded-full px-2.5" title={source}>
+                      <Badge key={source} tone="neutral" shape="pill" className="max-w-full truncate px-2.5" title={source}>
                         {source}
                       </Badge>
                     ))}
@@ -310,7 +296,7 @@ export function UserDiscoveryChecklist({
                     <div className="flex min-w-0 flex-wrap items-center gap-2 text-caption text-fg-muted">
                       <span>Artifacts:</span>
                       {(card.suggested_artifact_details ?? []).map((artifact) => (
-                        <Badge key={artifact.name} tone="brand" className="max-w-full truncate rounded-full px-2.5" title={artifact.name}>
+                        <Badge key={artifact.name} tone="brand" shape="pill" className="max-w-full truncate px-2.5" title={artifact.name}>
                           {artifact.name}
                         </Badge>
                       ))}
@@ -354,6 +340,16 @@ export function UserDiscoveryChecklist({
           }}
         />
       ) : null}
+
+      <ConfirmDialog
+        open={confirmApproveAllOpen}
+        title={`Approve all ${pendingTotal} ${pendingNoun}?`}
+        description={`Approve all ${pendingTotal} ${pendingNoun} in the ${label} without reviewing each one?`}
+        confirmLabel="Approve all"
+        isConfirming={ud.busy}
+        onConfirm={() => void approveAllConfirmed()}
+        onClose={() => setConfirmApproveAllOpen(false)}
+      />
     </Card>
   );
 }

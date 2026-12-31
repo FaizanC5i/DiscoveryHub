@@ -13,6 +13,9 @@
 @theme inline {
   --font-sans: var(--font-family-primary);
 
+  /* Spacing: Tailwind's numeric spacing scale is anchored to the 4px design token grid. */
+  --spacing: var(--space-1);
+
   /* Surfaces */
   --color-page: var(--color-bg-default-secondary);
   --color-surface: var(--color-bg-default-primary);
@@ -31,6 +34,7 @@
   --color-fg-muted: var(--color-text-default-subtle);
   --color-fg-disabled: var(--color-text-default-disabled);
   --color-fg-inverse: var(--color-text-default-inverse);
+  --color-fg-on-brand: var(--color-text-on-brand);
   --color-fg-brand: var(--color-text-brand-primary);
   --color-fg-brand-strong: var(--color-text-brand-strong);
   --color-fg-brand-subtle: var(--color-text-brand-subtle);
@@ -58,6 +62,8 @@
   --color-warning-subtle: var(--color-status-warning-light);
   --color-error: var(--color-status-error);
   --color-error-subtle: var(--color-status-error-light);
+  --color-info: var(--color-status-info);
+  --color-info-subtle: var(--color-status-info-light);
 
   /* Badges (component tokens: Badges/*) */
   --color-badge-brand-bg: var(--color-bg-brand-subtle);
@@ -65,11 +71,11 @@
   --color-badge-neutral-bg: var(--color-bg-default-subtle);
   --color-badge-neutral-fg: var(--color-text-default-secondary);
   --color-badge-success-bg: var(--color-status-success-light);
-  --color-badge-success-fg: var(--color-green-700);
+  --color-badge-success-fg: var(--color-status-success);
   --color-badge-warning-bg: var(--color-status-warning-light);
-  --color-badge-warning-fg: var(--color-yellow-700);
+  --color-badge-warning-fg: var(--color-status-warning);
   --color-badge-error-bg: var(--color-status-error-light);
-  --color-badge-error-fg: var(--color-red-700);
+  --color-badge-error-fg: var(--color-status-error);
   --color-badge-violet-bg: var(--color-status-info-light);
   --color-badge-violet-fg: var(--color-status-info);
 
@@ -118,7 +124,7 @@
   --text-heading-1: var(--font-size-heading-1);
   --text-heading-1--line-height: var(--line-height-heading-1);
 
-  --animate-context-shimmer: context-shimmer 1.6s ease-in-out infinite;
+  --animate-context-shimmer: context-shimmer calc(var(--motion-duration-slow) * 5) var(--motion-ease-standard) infinite;
 
   /* v2 additions: Signal, data-visualisation and extended radii */
   --color-signal: var(--color-signal-default);
@@ -132,6 +138,15 @@
   --color-chart-6: var(--color-data-6);
   --radius-panel: var(--radius-xl);
   --radius-modal: var(--radius-2xl);
+  --radius-pill: 9999px;
+
+  /* Tracking aliases (distinct keys avoid colliding with the root token names). */
+  --tracking-heading: var(--tracking-title);
+  --tracking-brand: var(--tracking-display);
+  --tracking-label: var(--tracking-eyebrow);
+
+  /* Focus ring colour exposed as a Tailwind colour utility: outline-focus. */
+  --color-focus: var(--focus-ring-color);
 
   /* Motion mapped to Tailwind's transition utilities */
   --ease-standard: var(--motion-ease-standard);
@@ -176,6 +191,7 @@ h6,
  * C5i logo: the dark-stroke file on light surfaces, the white-stroke file in dark mode.
  * Driven by CSS so the Logo stays a server component.
  */
+
 .logo-on-dark {
   display: none;
 }

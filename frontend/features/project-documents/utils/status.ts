@@ -1,15 +1,15 @@
-import { badgeClass } from "@/lib/ui-class-names";
+import type { BadgeTone } from "@/components/ui/Badge";
 import type { ProjectDocumentDefinition } from "../config/document-types";
 import type { ProjectDocument, ProjectDocumentStatus } from "../types/project-document.types";
 
-export const STATUS_META: Record<ProjectDocumentStatus, { label: string; badge: string }> = {
-  NOT_STARTED: { label: "Not Started", badge: badgeClass.grey },
-  GENERATING: { label: "Generating", badge: badgeClass.brand },
-  GENERATED: { label: "Generated", badge: badgeClass.brand },
-  DRAFT: { label: "Draft", badge: badgeClass.warning },
-  APPROVED: { label: "Approved", badge: badgeClass.success },
-  ADDED_TO_CONTEXT_LIBRARY: { label: "Added to Context Library", badge: badgeClass.success },
-  GENERATION_FAILED: { label: "Generation Failed", badge: badgeClass.error },
+export const STATUS_META: Record<ProjectDocumentStatus, { label: string; tone: BadgeTone }> = {
+  NOT_STARTED: { label: "Not Started", tone: "neutral" },
+  GENERATING: { label: "Generating", tone: "brand" },
+  GENERATED: { label: "Generated", tone: "brand" },
+  DRAFT: { label: "Draft", tone: "warning" },
+  APPROVED: { label: "Approved", tone: "success" },
+  ADDED_TO_CONTEXT_LIBRARY: { label: "Added to Context Library", tone: "success" },
+  GENERATION_FAILED: { label: "Generation Failed", tone: "error" },
 };
 
 /** One line in the status card: what the user should expect or do next. */

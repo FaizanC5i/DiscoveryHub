@@ -44,13 +44,13 @@ export function PhasePanel({
         onClick={onToggle}
         aria-expanded={isExpanded}
         aria-controls={bodyId}
-        className="flex w-full items-start gap-4 rounded-card p-6 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-border-brand-strong"
+        className="flex w-full items-start gap-4 rounded-card p-6 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
       >
         <span
           aria-hidden="true"
           className={cn(
             "inline-flex size-10 shrink-0 items-center justify-center rounded-control text-body-large font-bold",
-            isExpanded ? "bg-surface-brand text-[var(--color-text-on-brand)]" : "bg-surface-muted text-fg",
+            isExpanded ? "bg-surface-brand text-fg-on-brand" : "bg-surface-muted text-fg",
           )}
         >
           {phaseNumber(phase.number)}
@@ -73,7 +73,7 @@ export function PhasePanel({
           {phase.description ? <p className="text-body-large text-fg">{phase.description}</p> : null}
 
           <div className="flex flex-wrap items-center gap-2">
-            <Badge tone="brand" className="rounded-full px-3 py-1 text-body-small">
+            <Badge tone="brand" size="md" shape="pill">
               {helpsAnswerLabel(openQuestionCount)}
             </Badge>
             {phase.questionIds.map((id) => (
@@ -105,7 +105,7 @@ export function PhasePanel({
           {/* PLACEHOLDER: adding a custom artifact has no design yet. */}
           <button
             type="button"
-            className="flex flex-col items-center gap-1 rounded-card border border-dashed border-border px-4 py-8 text-center hover:bg-page focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-brand-strong"
+            className="flex flex-col items-center gap-1 rounded-card border border-dashed border-border px-4 py-8 text-center hover:bg-page focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             <PlusIcon className="size-5 text-fg-brand" />
             <span className="text-body-large font-semibold text-fg-brand">Add artifact</span>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BackLink } from "@/components/navigation/BackLink";
+import { PageHeader } from "@/components/navigation/PageHeader";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { getCurrentUser } from "@/features/auth/services/currentUser";
 import { ProjectCard } from "@/features/dashboard/components/ProjectCard";
@@ -21,16 +22,12 @@ export default async function AllProjectsPage() {
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-4">
         <BackLink href={ROUTES.dashboard} label="Back to dashboard" />
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <header className="flex flex-col gap-2">
-            <h1 className="text-heading-6 font-semibold tracking-title text-fg">All projects</h1>
-            <p className="text-body-large text-fg-muted">
-              {projects.length} {projects.length === 1 ? "project" : "projects"}
-              {user.name ? ` for ${user.name}` : ""}, most recently updated first.
-            </p>
-          </header>
-          <CreateProjectButton className="self-start sm:self-auto" />
-        </div>
+        <PageHeader
+          eyebrow="Projects"
+          title="All projects"
+          description={`${projects.length} ${projects.length === 1 ? "project" : "projects"}${user.name ? ` for ${user.name}` : ""}, most recently updated first.`}
+          action={<CreateProjectButton className="self-start sm:self-auto" />}
+        />
       </div>
 
       {projects.length > 0 ? (

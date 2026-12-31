@@ -1,6 +1,7 @@
 "use client";
 
 import { MonitorIcon, MoonIcon, SunIcon } from "@/components/icons";
+import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { THEME_LABELS, type ThemePreference } from "@/lib/theme";
 import { useTheme } from "./ThemeProvider";
@@ -30,18 +31,16 @@ export function ThemeToggle({ variant = "segmented", className }: ThemeTogglePro
     const Icon = mounted ? current.Icon : MonitorIcon;
 
     return (
-      <button
-        type="button"
+      <Button
+        variant="outline"
+        size="icon"
         onClick={() => setPreference(next.value)}
         aria-label={`Theme: ${THEME_LABELS[preference]}. Switch to ${THEME_LABELS[next.value]}.`}
         title={`Theme: ${THEME_LABELS[preference]}`}
-        className={cn(
-          "inline-flex size-9 items-center justify-center rounded-control border border-border-subtle bg-surface text-icon transition-colors hover:bg-surface-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-brand-strong pointer-coarse:size-11",
-          className,
-        )}
+        className={className}
       >
         <Icon className="size-4" />
-      </button>
+      </Button>
     );
   }
 
@@ -64,7 +63,8 @@ export function ThemeToggle({ variant = "segmented", className }: ThemeTogglePro
             onClick={() => setPreference(value)}
             aria-pressed={active}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-[calc(var(--radius-md)-2px)] px-2.5 py-1.5 text-body-small font-medium transition-colors",
+              "motion-interactive inline-flex items-center gap-1.5 rounded-control px-2.5 py-1.5 text-body-small font-medium",
+              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
               active
                 ? "bg-surface text-fg shadow-[var(--elevation-1)]"
                 : "text-fg-muted hover:text-fg",

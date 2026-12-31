@@ -26,7 +26,7 @@ export function RecentProjects({ projects, emptyAction }: RecentProjectsProps) {
           href={ROUTES.projects}
           aria-label="View all projects"
           title="View all projects"
-          className="inline-flex size-10 shrink-0 items-center justify-center rounded-control border border-border-subtle bg-surface text-icon transition-colors hover:border-border-brand hover:text-fg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-brand-strong pointer-coarse:size-11"
+          className="inline-flex size-10 shrink-0 items-center justify-center rounded-control border border-border-subtle bg-surface text-icon motion-interactive hover:border-border-brand hover:text-fg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:size-11"
         >
           <FolderIcon className="size-5" />
         </Link>
