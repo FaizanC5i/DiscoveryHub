@@ -117,3 +117,21 @@ def export(
 ) -> Response:
     file_name, media_type, content = studio.export(db, user.id, project_id, code, format, sources, questions)
     return Response(content, media_type=media_type, headers={"Content-Disposition": export_names.content_disposition(file_name)})
+
+
+@router.get("/artifacts/{code}/versions/{version_number}/export")
+def export_version(
+    project_id: int,
+    code: Code,
+    version_number: Annotated[int, Path(ge=1, le=100000)],
+    user: CurrentUser,
+    db: DbSession,
+    format: Annotated[str, Query(pattern=r"^(md|docx|pdf)$")] = "md",
+    sources: bool = True,
+    questions: bool = True,
+) -> Response:
+    """One saved version of the BRD or PRD, as Markdown, Word or PDF."""
+    file_name, media_type, content = studio.export_version(
+        db, user.id, project_id, code, version_number, format, sources, questions
+    )
+    return Response(content, media_type=media_type, headers={"Content-Disposition": export_names.content_disposition(file_name)})

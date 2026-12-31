@@ -58,6 +58,7 @@ from app.db.models import (
     ArtifactType,
     ArtifactTypeCheckpoint,
     ArtifactTypePillar,
+    ContextSource,
     DiscoveryCheckpoint,
     DiscoveryPillar,
     Project,
@@ -1079,15 +1080,15 @@ def save_new_version(
     db: Session, owner_id: int, project_id: int, approve: bool = False, code: str = ARTIFACT_CODE
 ) -> dict:
     """
-    Save the BRD as a new version. Like the checkpoint answers, the CURRENT version always lives in
-    project_artifact_sections and project_artifact_versions holds only OLDER versions:
-    1. the version being replaced (current content, number current_version) is copied to the
-       versions table, with who saved it and when;
+    Save the BRD as a new version:
+    1. (backfill) a version saved before snapshots existed is copied to the versions table first;
     2. every draft waiting for review becomes its section's current content;
-    3. current_version goes up by one.
-    approve=True also marks the BRD APPROVED (the "Approve BRD" action).
+    3. current_version goes up by one;
+    4. the saved content is frozen in the versions table as that version's snapshot, so edits made
+       afterwards never change it.
+    The sections hold the live, editable text. approve=True also marks the BRD APPROVED.
     """
-    _owned_project(db, owner_id, project_id)
+    project = _owned_project(db, owner_id, project_id)
     artifact = _find_brd(db, project_id, _brd_type(db, code).id)
     if artifact is None:
         raise api_error(404, f"{code}_NOT_FOUND", f"This project has no {code} yet")
@@ -1107,7 +1108,8 @@ def save_new_version(
         raise api_error(409, "NOTHING_TO_SAVE", f"Generate the {code} before saving a version")
 
     now = utc_now()
-    # 1. The version being replaced goes to the versions table (it holds older versions only).
+    # 1. Backfill: a version saved before snapshots were taken at save time has no stored copy yet.
+    #    Its content is still in the sections, so it is copied now, before the sections change.
     if artifact.current_version >= 1:
         already_kept = db.scalar(
             select(ProjectArtifactVersion.id).where(
@@ -1120,7 +1122,10 @@ def save_new_version(
                 ProjectArtifactVersion(
                     project_artifact_id=artifact.id,
                     version_number=artifact.current_version,
-                    snapshot=json.dumps(_current_snapshot(rows), ensure_ascii=False),
+                    snapshot=json.dumps(
+                        {"sections": _current_snapshot(rows), "meta": _version_meta(db, project, artifact)},
+                        ensure_ascii=False,
+                    ),
                     approved_by=artifact.approved_by or owner_id,
                     approved_at=artifact.approved_at or artifact.updated_at or now,
                 )
@@ -1140,6 +1145,19 @@ def save_new_version(
     artifact.updated_at = now
     if approve:
         artifact.status = "APPROVED"
+    # 4. Freeze the saved version now. Edits made to the sections after this save never change it.
+    db.add(
+        ProjectArtifactVersion(
+            project_artifact_id=artifact.id,
+            version_number=artifact.current_version,
+            snapshot=json.dumps(
+                {"sections": _current_snapshot(rows), "meta": _version_meta(db, project, artifact)},
+                ensure_ascii=False,
+            ),
+            approved_by=owner_id,
+            approved_at=now,
+        )
+    )
     db.commit()
     return {"version_number": artifact.current_version, "approved_at": now}
 
@@ -1149,39 +1167,37 @@ def approve_brd(db: Session, owner_id: int, project_id: int) -> dict:
     return save_new_version(db, owner_id, project_id, approve=True)
 
 
-def list_versions(db: Session, owner_id: int, project_id: int) -> list[dict]:
-    """The current version (from the sections) first, then the older ones (from the versions table)."""
+def list_versions(db: Session, owner_id: int, project_id: int, code: str = ARTIFACT_CODE) -> list[dict]:
+    """Every saved version, newest first. The current one is listed even before its first snapshot."""
     _owned_project(db, owner_id, project_id)
-    artifact = _find_brd(db, project_id, _brd_type(db).id)
+    artifact = _find_brd(db, project_id, _brd_type(db, code).id)
     if artifact is None:
         return []
-    out = []
-    if artifact.current_version >= 1:
-        out.append({"version_number": artifact.current_version, "approved_by": artifact.approved_by,
-                    "approved_at": artifact.approved_at or artifact.updated_at})
-    for v in db.scalars(
-        select(ProjectArtifactVersion)
-        .where(
-            ProjectArtifactVersion.project_artifact_id == artifact.id,
-            ProjectArtifactVersion.version_number < artifact.current_version,
+    out = [
+        {"version_number": v.version_number, "approved_by": v.approved_by, "approved_at": v.approved_at}
+        for v in db.scalars(
+            select(ProjectArtifactVersion)
+            .where(
+                ProjectArtifactVersion.project_artifact_id == artifact.id,
+                ProjectArtifactVersion.version_number <= artifact.current_version,
+            )
+            .order_by(ProjectArtifactVersion.version_number.desc())
         )
-        .order_by(ProjectArtifactVersion.version_number.desc())
-    ):
-        out.append({"version_number": v.version_number, "approved_by": v.approved_by, "approved_at": v.approved_at})
+    ]
+    if artifact.current_version >= 1 and all(v["version_number"] != artifact.current_version for v in out):
+        out.insert(0, {"version_number": artifact.current_version, "approved_by": artifact.approved_by,
+                       "approved_at": artifact.approved_at or artifact.updated_at})
     return out
 
 
-def get_version(db: Session, owner_id: int, project_id: int, version_number: int) -> dict:
-    """The current version is read from the sections; older ones from the versions table."""
+def get_version(db: Session, owner_id: int, project_id: int, version_number: int, code: str = ARTIFACT_CODE) -> dict:
+    """
+    A saved version, from its snapshot. `meta` (title, audience, scope, sources) is None for
+    snapshots saved before it was added. `live` is True only for a current version that has no
+    snapshot yet: its sections are read as they are now.
+    """
     _owned_project(db, owner_id, project_id)
-    artifact = _find_brd(db, project_id, _brd_type(db).id)
-    if artifact is not None and version_number == artifact.current_version and version_number >= 1:
-        return {
-            "version_number": version_number,
-            "approved_by": artifact.approved_by,
-            "approved_at": artifact.approved_at or artifact.updated_at,
-            "sections": _current_snapshot(_section_rows(db, artifact.id)),
-        }
+    artifact = _find_brd(db, project_id, _brd_type(db, code).id)
     version = None
     if artifact is not None:
         version = db.scalar(
@@ -1190,13 +1206,49 @@ def get_version(db: Session, owner_id: int, project_id: int, version_number: int
                 ProjectArtifactVersion.version_number == version_number,
             )
         )
-    if version is None:
-        raise api_error(404, "VERSION_NOT_FOUND", "BRD version not found")
+    if version is not None:
+        stored = json.loads(version.snapshot)
+        if isinstance(stored, list):  # saved before the metadata was added
+            sections, meta = stored, None
+        else:
+            sections, meta = stored.get("sections", []), stored.get("meta")
+        return {
+            "version_number": version.version_number,
+            "approved_by": version.approved_by,
+            "approved_at": version.approved_at,
+            "sections": sections,
+            "meta": meta,
+            "live": False,
+        }
+    if artifact is not None and version_number == artifact.current_version and version_number >= 1:
+        return {
+            "version_number": version_number,
+            "approved_by": artifact.approved_by,
+            "approved_at": artifact.approved_at or artifact.updated_at,
+            "sections": _current_snapshot(_section_rows(db, artifact.id)),
+            "meta": None,
+            "live": True,
+        }
+    raise api_error(404, "VERSION_NOT_FOUND", f"{code} version not found")
+
+
+def source_titles(db: Session, project_id: int) -> list[str]:
+    """The titles of the project's Context Library sources, oldest first."""
+    return list(db.scalars(
+        select(ContextSource.title)
+        .where(ContextSource.project_id == project_id, ContextSource.deleted_at.is_(None))
+        .order_by(ContextSource.created_at)
+    ))
+
+
+def _version_meta(db: Session, project: Project, artifact: ProjectArtifact) -> dict:
+    """What a saved version needs to be exported as it was: its title, settings and sources."""
     return {
-        "version_number": version.version_number,
-        "approved_by": version.approved_by,
-        "approved_at": version.approved_at,
-        "sections": json.loads(version.snapshot),
+        "title": artifact.title or project.name,
+        "description": project.description or "",
+        "audience": artifact.audience,
+        "scope": artifact.scope,
+        "sources": source_titles(db, project.id),
     }
 
 

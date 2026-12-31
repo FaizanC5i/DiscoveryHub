@@ -112,3 +112,21 @@ def test_refresh_puts_new_answers_first_and_marks_them_as_priority():
 
 def test_refresh_without_new_answers_is_the_normal_list():
     assert io.build_refresh_source_text([], ANSWERS) == io.build_source_text(ANSWERS)
+
+
+def test_echoed_template_token_is_not_stored_as_section_content():
+    inner = {
+        "mode": "generate_all",
+        "sections": {
+            "business_objectives": {"status": "complete", "content": "<Markdown content>"},
+            "scope": {"status": "complete", "content": "<Markdown content>\n- Real point"},
+            "risks": "<Markdown content>",
+        },
+    }
+    result = io.normalize_agent_response({"output": json.dumps(inner)}, KEYS, io.MODE_GENERATE_ALL)
+
+    assert result["sections"]["business_objectives"]["status"] == "insufficient"
+    assert result["sections"]["business_objectives"]["content"] == ""
+    assert result["sections"]["risks"]["status"] == "insufficient"
+    # Real text that merely starts with a token is kept.
+    assert result["sections"]["scope"]["content"] == "<Markdown content>\n- Real point"

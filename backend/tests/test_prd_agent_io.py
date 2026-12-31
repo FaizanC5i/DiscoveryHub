@@ -71,3 +71,11 @@ def test_single_section_object_without_array_is_read():
 def test_reply_without_sections_is_an_error():
     with pytest.raises(prd_io.PrdReplyError):
         prd_io.normalize_reply({"message": "I could not do it"}, NUMBERS)
+
+
+def test_echoed_template_token_is_treated_as_no_content():
+    raw = {"result": {"section_id": 3, "proposed_answer": "<Markdown content>"}}
+    out = prd_io.normalize_reply(raw, NUMBERS)
+
+    assert out["problem_objectives"]["status"] == "insufficient"
+    assert out["problem_objectives"]["content"] == ""

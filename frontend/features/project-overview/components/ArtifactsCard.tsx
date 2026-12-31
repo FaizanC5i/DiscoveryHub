@@ -1,8 +1,7 @@
-import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { YetToBeDone } from "@/components/ui/YetToBeDone";
-import { ROUTES } from "@/lib/constants";
 import type { DraftArtifact } from "@/features/artifact-studio/services/serverArtifactService";
+import { DraftArtifactRow } from "./DraftArtifactRow";
 import { OverviewSection } from "./OverviewSection";
 
 const ARTIFACT_TYPES =
@@ -27,22 +26,7 @@ export function ArtifactsCard({ projectId, drafts }: ArtifactsCardProps) {
       ) : (
         <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 md:grid-cols-2 xl:grid-cols-3">
           {drafts.map((draft) => (
-            <li
-              key={draft.code}
-              className="flex items-center justify-between gap-3 rounded-control border border-border-subtle bg-page p-4"
-            >
-              <div className="flex min-w-0 flex-col gap-1">
-                <span className="text-body-medium font-semibold text-fg">{draft.name}</span>
-                <span className="text-caption text-fg-muted">{draft.description}</span>
-              </div>
-              <Link
-                href={ROUTES.projectSection(projectId, `studio/${draft.code.toLowerCase()}`)}
-                className="shrink-0 text-body-medium font-semibold text-fg-brand hover:underline"
-                aria-label={`Open draft ${draft.name}`}
-              >
-                Open →
-              </Link>
-            </li>
+            <DraftArtifactRow key={draft.code} projectId={projectId} draft={draft} />
           ))}
         </ul>
       )}

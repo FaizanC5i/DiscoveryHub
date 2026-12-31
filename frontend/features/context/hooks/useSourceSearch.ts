@@ -27,7 +27,10 @@ export function useSourceSearch(projectId: number, query: string, sources: Sourc
           setError(null);
         })
         .catch(() => {
-          if (active) setError("Search could not run. Try again.");
+          // Drop the last results too: they belong to an earlier query and would mislead.
+          if (!active) return;
+          setResults(null);
+          setError("Search could not run. Try again.");
         });
     }, SEARCH_DELAY_MS);
     return () => {

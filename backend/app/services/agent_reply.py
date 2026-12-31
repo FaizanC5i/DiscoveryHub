@@ -141,3 +141,13 @@ def find_json_object(raw: Any, accepts: Callable[[dict], bool], depth: int = 0) 
                 pass
             index = text.find("{", index + 1)
     return None
+
+
+# A whole reply that is only a template token, e.g. "<Markdown content>" copied from the agent's
+# output format instead of real text. Stored as content, it would show as a finished section.
+_TEMPLATE_PLACEHOLDER = re.compile(r"^<[^<>\n]{1,60}>$")
+
+
+def is_template_placeholder(text: str) -> bool:
+    """True when the text is just an unfilled template token such as <Markdown content>."""
+    return bool(_TEMPLATE_PLACEHOLDER.match(text.strip()))

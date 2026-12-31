@@ -25,7 +25,7 @@ normalize_reply() turns it into the per-section shape the BRD code already store
 import json
 from typing import Any
 
-from app.services.agent_reply import find_json_objects
+from app.services.agent_reply import find_json_objects, is_template_placeholder
 
 ACTION_GENERATE = "generate"
 ACTION_CLARIFY = "clarify"
@@ -230,6 +230,8 @@ def normalize_reply(raw: Any, numbers: dict[int, str]) -> dict[str, dict]:
             continue  # not asked for, or a duplicate: the first one wins
         content = item.get("proposed_answer") or item.get("current_answer") or ""
         content = content.strip() if isinstance(content, str) else json.dumps(content, ensure_ascii=False)
+        if is_template_placeholder(content):
+            content = ""  # the agent echoed its format token instead of writing the section
         missing = _clean_list(item.get("missing_information"))
         out[key] = {
             "status": "complete" if content else "insufficient",

@@ -156,3 +156,40 @@ def test_another_users_file_returns_404(make_user, storage):
     response = bob.client.get(f"/api/projects/{project_id}/sources/{source['id']}/file")
 
     assert response.status_code == 404
+
+
+def test_search_matches_file_name_and_text(make_user, storage):
+    alice = make_user("src-search-basic")
+    project_id = _project(alice.client)
+    _upload(alice.client, project_id, "Q3-Budget.txt", b"Revenue forecast")
+    _upload(alice.client, project_id, "kickoff.txt", b"The budget was approved")
+    _upload(alice.client, project_id, "other.txt", b"Nothing relevant")
+
+    def names(query: str) -> set[str]:
+        items = alice.client.get(f"/api/projects/{project_id}/sources", params={"q": query}).json()
+        return {item["title"] for item in items}
+
+    assert names("budget") == {"Q3-Budget", "kickoff"}
+    assert names("BUDGET") == {"Q3-Budget", "kickoff"}
+    assert names("Q3-Budget.txt") == {"Q3-Budget"}
+    assert names("forecast") == {"Q3-Budget"}
+    assert names("missing") == set()
+
+
+def test_search_matches_every_word_in_any_order(make_user, storage):
+    alice = make_user("src-search-words")
+    project_id = _project(alice.client)
+    _upload(alice.client, project_id, "plan.txt", b"The scope\nof the document is set")
+    _upload(alice.client, project_id, "scope-only.txt", b"scope without the other word")
+
+    items = alice.client.get(
+        f"/api/projects/{project_id}/sources", params={"q": "  document   scope  "}
+    ).json()
+
+    assert [item["title"] for item in items] == ["plan"]
+
+
+def test_search_terms_split_on_any_whitespace():
+    assert context_service.search_terms("  scope\n document\t plan ") == ["scope", "document", "plan"]
+    assert context_service.search_terms("   ") == []
+    assert context_service.search_terms(None) == []

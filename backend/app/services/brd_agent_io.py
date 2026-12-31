@@ -15,7 +15,7 @@ import json
 import re
 from typing import Any
 
-from app.services.agent_reply import find_json_objects
+from app.services.agent_reply import find_json_objects, is_template_placeholder
 
 MODE_GENERATE_ALL = "generate_all"
 MODE_REGENERATE_SECTION = "regenerate_section"
@@ -189,12 +189,14 @@ def normalize_agent_response(raw: Any, section_keys: list[str], mode: str, targe
     for key in section_keys:
         item = raw_sections.get(key, {})
         if not isinstance(item, dict):
-            content = clean_text(item)
+            content = "" if is_template_placeholder(clean_text(item)) else clean_text(item)
             item = {"status": "complete" if content else "insufficient", "content": content}
         status = item.get("status", "insufficient")
         if status not in SECTION_STATUSES:
             status = "insufficient"
         content = clean_text(item.get("content", ""))
+        if is_template_placeholder(content):
+            content = ""  # the agent echoed its format token instead of writing the section
         message = clean_text(item.get("message", ""))
 
         if status == "complete" and not content:

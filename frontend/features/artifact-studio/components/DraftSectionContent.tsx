@@ -11,6 +11,7 @@ import { MarkdownPreview } from "@/features/mom-assistant/components/MarkdownPre
 import type { ClarificationAnswer, DraftSection } from "../types/artifact-studio.types";
 import { SECTION_STATUS, sectionNumber } from "../utils/section-status";
 import { ClarifyDialog } from "./ClarifyDialog";
+import { REQUESTED_CHANGE_QUESTION, RegenerateDialog } from "./RegenerateDialog";
 
 interface DraftSectionContentProps {
   section: DraftSection;
@@ -24,7 +25,8 @@ interface DraftSectionContentProps {
 
 /**
  * One section of the draft: title, Regenerate / Clarify / Edit, and its text.
- * Regenerate: the agent rewrites the section (saved answers are reused).
+ * Regenerate: a dialog asks what must change or what new information there is; the agent rewrites
+ * the section from that text and the current section (saved answers are reused).
  * Clarify: a dialog with the agent's questions (fetched first if there are none), an answer box
  * each, and Generate, which sends the answers to the agent to rewrite the section.
  */
@@ -42,6 +44,9 @@ export function DraftSectionContent({
   const [notice, setNotice] = useState<string | null>(null);
   const [isClarifyOpen, setIsClarifyOpen] = useState(false);
   const [dialogError, setDialogError] = useState<string | null>(null);
+  const [isRegenerateOpen, setIsRegenerateOpen] = useState(false);
+  const [regenerateError, setRegenerateError] = useState<string | null>(null);
+  const [isRegenerateSending, setIsRegenerateSending] = useState(false);
   /** Questions shown when we asked the agent for new ones; cleared when different ones arrive. */
   const [waitingFrom, setWaitingFrom] = useState<string | null>(null);
 
@@ -97,6 +102,26 @@ export function DraftSectionContent({
     if (questions.length === 0 && !section.isWorking) void askForQuestions();
   }
 
+  function openRegenerate() {
+    setNotice(null);
+    setRegenerateError(null);
+    setIsRegenerateOpen(true);
+  }
+
+  /** The instruction goes to the agent as one answer, with the section's current text. */
+  async function regenerateWithInstruction(instruction: string) {
+    setIsRegenerateSending(true);
+    setRegenerateError(null);
+    try {
+      await onRegenerate([{ question: REQUESTED_CHANGE_QUESTION, answer: instruction }]);
+      setIsRegenerateOpen(false);
+    } catch (e) {
+      setRegenerateError(e instanceof Error ? e.message : "Could not start the regeneration. Please try again.");
+    } finally {
+      setIsRegenerateSending(false);
+    }
+  }
+
   async function generateWithAnswers(answers: ClarificationAnswer[]) {
     setIsSending(true);
     setDialogError(null);
@@ -130,7 +155,7 @@ export function DraftSectionContent({
               size="xs"
               disabled={actionsDisabled}
               loading={isSending}
-              onClick={() => void run(() => onRegenerate([]))}
+              onClick={openRegenerate}
             >
               Regenerate
             </Button>
@@ -214,6 +239,15 @@ export function DraftSectionContent({
           </p>
         )}
       </div>
+
+      <RegenerateDialog
+        open={isRegenerateOpen}
+        sectionTitle={section.title}
+        isSending={isRegenerateSending}
+        error={regenerateError}
+        onSubmit={(instruction) => void regenerateWithInstruction(instruction)}
+        onClose={() => setIsRegenerateOpen(false)}
+      />
 
       <ClarifyDialog
         open={isClarifyOpen}

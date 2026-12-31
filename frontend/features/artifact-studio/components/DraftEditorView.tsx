@@ -124,7 +124,7 @@ export function DraftEditorView({ projectId, artifactSlug }: DraftEditorViewProp
 
   async function handleExport(options: ExportOptions) {
     if (!draft) return;
-    const { fileName, blob } = await exportArtifactDraft(projectId, draft, options);
+    const { fileName, blob } = await exportArtifactDraft(projectId, code, options);
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -147,7 +147,14 @@ export function DraftEditorView({ projectId, artifactSlug }: DraftEditorViewProp
         {/* Status + versions */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_var(--space-56)]">
           <DraftStatusBanner projectId={projectId} draft={draft} />
-          <DraftVersionsCard versions={draft.versions} isSaving={isSavingVersion} onSaveVersion={() => void handleSaveVersion()} />
+          <DraftVersionsCard
+            projectId={projectId}
+            code={code}
+            artifactName={draft.artifactName}
+            versions={draft.versions}
+            isSaving={isSavingVersion}
+            onSaveVersion={() => void handleSaveVersion()}
+          />
         </div>
 
         {/* Sections + document */}

@@ -105,7 +105,7 @@ def list_sources(
 ) -> list[ContextSource]:
     """
     Files and notes of a project, newest first. A query matches titles, file names
-    and note text in the database, so the full text never has to reach the browser.
+    and text in the database, so the full text never has to reach the browser.
     """
     _require_project(db, owner_id, project_id)
     statement = (
@@ -114,14 +114,20 @@ def list_sources(
         .where(ContextSource.project_id == project_id, ContextSource.deleted_at.is_(None))
         .order_by(ContextSource.created_at.desc(), ContextSource.id.desc())
     )
-    needle = (query or "").strip()
-    if needle:
+    for term in search_terms(query):
+        # Each word must appear somewhere (name or text), in any order. Matching the whole
+        # query as one phrase would miss documents where the words are apart or line-wrapped.
         statement = statement.where(
-            ContextSource.title.contains(needle, autoescape=True)
-            | ContextSource.original_filename.contains(needle, autoescape=True)
-            | ContextContent.content_text.contains(needle, autoescape=True)
+            ContextSource.title.contains(term, autoescape=True)
+            | ContextSource.original_filename.contains(term, autoescape=True)
+            | ContextContent.content_text.contains(term, autoescape=True)
         )
     return list(db.scalars(statement))
+
+
+def search_terms(query: str | None) -> list[str]:
+    """The words of a search. Splitting on any whitespace also ignores line breaks in extracted text."""
+    return (query or "").split()
 
 
 def reprocess_source(

@@ -129,24 +129,36 @@ export async function saveDraftVersion(projectId: string, code: ArtifactCode, cu
   return saved.versionNumber;
 }
 
+/** The Markdown export with sources and open questions: what Download and Preview use outside the editor. */
+export const MARKDOWN_EXPORT_OPTIONS: ExportOptions = {
+  format: "md",
+  includeSourceReferences: true,
+  includeOpenQuestions: true,
+};
+
 /**
  * Export the draft as a file (Markdown, Word or PDF), built by the backend.
  * Backend: GET /api/projects/{projectId}/artifacts/{code}/export?format=md&sources=true&questions=true
  */
 export async function exportArtifactDraft(
   projectId: string,
-  draft: ArtifactDraft,
+  code: ArtifactCode,
   options: ExportOptions,
+  /** A saved version's number. Omitted: the current draft. */
+  version?: number,
 ): Promise<{ fileName: string; blob: Blob }> {
   const query = new URLSearchParams({
     format: options.format,
     sources: String(options.includeSourceReferences),
     questions: String(options.includeOpenQuestions),
   });
+  const exportPath = version
+    ? `${artifactPath(projectId, code)}/versions/${version}/export`
+    : `${artifactPath(projectId, code)}/export`;
   // A file, not JSON, so this uses fetch directly with the session cookies.
   let response: Response;
   try {
-    response = await fetch(`${API_BASE_URL}${artifactPath(projectId, draft.artifactCode)}/export?${query}`, {
+    response = await fetch(`${API_BASE_URL}${exportPath}?${query}`, {
       credentials: "include",
     });
   } catch {
@@ -166,6 +178,6 @@ export async function exportArtifactDraft(
   }
   const disposition = response.headers.get("Content-Disposition") ?? "";
   const fileName =
-    /filename="([^"]+)"/.exec(disposition)?.[1] ?? `${draft.artifactCode.toLowerCase()}-draft.${options.format}`;
+    /filename="([^"]+)"/.exec(disposition)?.[1] ?? `${code.toLowerCase()}-draft.${options.format}`;
   return { fileName, blob: await response.blob() };
 }

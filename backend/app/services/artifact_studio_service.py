@@ -25,7 +25,6 @@ from sqlalchemy.orm import Session
 from app.core.errors import api_error
 from app.db.models import (
     ArtifactType,
-    ContextSource,
     Project,
     ProjectArtifact,
     ProjectArtifactVersion,
@@ -224,8 +223,8 @@ def clarify_section(db: Session, owner_id: int, project_id: int, code: str, sect
 def save_version(db: Session, owner_id: int, project_id: int, code: str) -> dict:
     """
     POST /api/projects/{id}/artifacts/{code}/versions -> the new version number.
-    The previous version moves to the versions table; the drafts on screen become the current
-    content (see brd_service.save_new_version).
+    The drafts on screen become the current content and are frozen as that version
+    (see brd_service.save_new_version).
     """
     code = _require_generated(code)
     saved = brd_service.save_new_version(db, owner_id, project_id, code=code)
@@ -249,7 +248,34 @@ def export(
     doc = _export_model(current, sources, include_questions)
     artifact = _artifact(db, project_id, code)
     version = max(artifact.current_version if artifact else 0, 1)
-    project_name = _owned_project(db, owner_id, project_id).name
+    return _render(doc, fmt, _owned_project(db, owner_id, project_id).name, code, version)
+
+
+def export_version(
+    db: Session, owner_id: int, project_id: int, code: str, version_number: int, fmt: str,
+    include_sources: bool, include_questions: bool,
+) -> tuple[str, str, bytes]:
+    """
+    GET /api/projects/{id}/artifacts/{code}/versions/{n}/export -> (file name, media type, bytes).
+    A saved version is exported from its snapshot, with the title, settings and sources it was saved
+    with. Only a current version with no snapshot yet is exported live, as the editor's export does.
+    """
+    if fmt not in EXPORT_FORMATS:
+        raise api_error(422, "UNKNOWN_FORMAT", "format must be md, docx or pdf")
+    code = _require_generated(code)
+    project = _owned_project(db, owner_id, project_id)
+    version = brd_service.get_version(db, owner_id, project_id, version_number, code)
+    if version["live"]:
+        return export(db, owner_id, project_id, code, fmt, include_sources, include_questions)
+
+    meta = version["meta"] or {}
+    past = _version_draft(version, code, meta, project.name)
+    sources = list(meta.get("sources") or []) if include_sources else []
+    doc = _export_model(past, sources, include_questions)
+    return _render(doc, fmt, project.name, code, version_number)
+
+
+def _render(doc: dict, fmt: str, project_name: str, code: str, version: int) -> tuple[str, str, bytes]:
     if fmt == "md":
         name = export_names.file_name(project_name, NAMES[code], "md", version)
         return name, "text/markdown; charset=utf-8", _export_md(doc).encode("utf-8")
@@ -258,6 +284,33 @@ def export(
         return (name, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", _export_docx(doc))
     name = export_names.file_name(project_name, NAMES[code], "pdf", version)
     return name, "application/pdf", _export_pdf(doc)
+
+
+def _version_draft(version: dict, code: str, meta: dict, project_name: str) -> dict:
+    """A saved version's sections in the editor's shape, so the same export code can write it."""
+    sections = []
+    for s in version["sections"]:
+        content = s.get("content") or ""
+        sections.append({
+            "id": s["section_key"],
+            "number": s["sort_order"],
+            "title": s["title"],
+            "content": content,
+            "bullets": markdown_to_bullets(content),
+            "missingReason": None,
+            "clarificationQuestions": [],  # open questions are live state, not part of a saved version
+        })
+    return {
+        "artifactCode": code,
+        "artifactName": NAMES[code],
+        "title": meta.get("title") or project_name,
+        "description": meta.get("description") or "",
+        "isClientReady": True,  # no warning on a saved version: its readiness was not recorded
+        "snapshot": {},
+        "audience": meta.get("audience"),
+        "scope": meta.get("scope"),
+        "sections": sections,
+    }
 
 
 def _export_model(current: dict, sources: list[str], include_questions: bool) -> dict:
@@ -443,19 +496,26 @@ def _generation_snapshot(db: Session, artifact: ProjectArtifact | None) -> dict 
 
 
 def _versions(db: Session, artifact: ProjectArtifact | None) -> list[dict]:
+    """Every saved version, oldest first. The current one is listed even before its first snapshot."""
     if artifact is None:
         return []
-    # Older versions come from the versions table; the current one is the content in the sections.
-    older = db.scalars(
+    saved = db.scalars(
         select(ProjectArtifactVersion)
         .where(
             ProjectArtifactVersion.project_artifact_id == artifact.id,
-            ProjectArtifactVersion.version_number < artifact.current_version,
+            ProjectArtifactVersion.version_number <= artifact.current_version,
         )
         .order_by(ProjectArtifactVersion.version_number)
     )
-    versions = [{"number": v.version_number, "label": _version_label(v.approved_at), "isCurrent": False} for v in older]
-    if artifact.current_version >= 1:
+    versions = [
+        {
+            "number": v.version_number,
+            "label": _version_label(v.approved_at),
+            "isCurrent": v.version_number == artifact.current_version,
+        }
+        for v in saved
+    ]
+    if artifact.current_version >= 1 and all(v["number"] != artifact.current_version for v in versions):
         versions.append({
             "number": artifact.current_version,
             "label": _version_label(artifact.approved_at or artifact.updated_at),
@@ -471,9 +531,6 @@ def _version_label(moment: datetime) -> str:
 
 
 def _source_titles(db: Session, project_id: int) -> list[str]:
-    return list(db.scalars(
-        select(ContextSource.title)
-        .where(ContextSource.project_id == project_id, ContextSource.deleted_at.is_(None))
-        .order_by(ContextSource.created_at)
-    ))
+    return brd_service.source_titles(db, project_id)
+
 
